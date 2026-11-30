@@ -4,14 +4,15 @@
 //
 // A file is skipped (with a warning) only when it can't be served at all:
 // not JSON, or missing what the API itself needs (id, title, steps,
-// questions). Smaller problems are logged but the pack still loads, so one
-// missing praise line never takes the whole lesson away. The full content
-// check is scripts/checks/validatePacks.ts.
+// questions). A board-only pack (app "none") has no practice, so no steps.
+// Smaller problems are logged but the pack still loads, so one missing
+// praise line never takes the whole lesson away. The full content check is
+// scripts/checks/validatePacks.ts.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { isLanguageCode } from "../../shared/languages";
-import { summarizePack, type PackSummary, type SkillPack } from "../../shared/pack";
+import { DEFAULT_CATEGORY, summarizePack, type PackSummary, type SkillPack } from "../../shared/pack";
 
 export type PackStore = {
   readonly directory: string | null;
@@ -39,8 +40,10 @@ export function checkPack(value: unknown): Problems {
   }
   if (typeof value.id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/i.test(value.id)) problems.fatal.push('"id" must be a short string like "gst-sales-invoice"');
   if (!hasEnglish(value.title)) problems.fatal.push('"title.en" is missing');
+  // A board-only pack teaches on the board and quizzes by voice: no practice app, no steps.
+  const boardOnly = value.app === "none";
   const practice = value.practice;
-  if (!isRecord(practice) || !Array.isArray(practice.steps)) problems.fatal.push('"practice.steps" must be a list');
+  if (!boardOnly && (!isRecord(practice) || !Array.isArray(practice.steps))) problems.fatal.push('"practice.steps" must be a list');
   const quiz = value.quiz;
   if (!isRecord(quiz) || !Array.isArray(quiz.questions)) problems.fatal.push('"quiz.questions" must be a list');
   if (problems.fatal.length > 0) return problems;
@@ -48,11 +51,14 @@ export function checkPack(value: unknown): Problems {
   if (value.version !== 1) problems.minor.push('"version" should be 1');
   for (const field of ["subtitle", "jobRoles", "intro"]) if (!hasEnglish(value[field])) problems.minor.push(`"${field}.en" is missing`);
   if (typeof value.skill !== "string") problems.minor.push('"skill" is missing');
-  if (value.app !== "hisaab") problems.minor.push('"app" should be "hisaab"');
+  if (!hasEnglish(value.category)) problems.minor.push('"category.en" is missing (listed under "More skills")');
+  if (value.app !== "hisaab" && value.app !== "none") problems.minor.push('"app" should be "hisaab" or "none"');
+  if (boardOnly && practice !== undefined) problems.minor.push('"practice" is ignored when "app" is "none"');
   if (!Array.isArray(value.languages) || !value.languages.every(isLanguageCode)) problems.minor.push('"languages" should list language codes (kn, hi, en, ta, te)');
   const concept = value.concept;
   if (!isRecord(concept) || !hasEnglish(concept.narration)) problems.minor.push('"concept.narration.en" is missing');
-  (practice as { steps: unknown[] }).steps.forEach((step, index) => {
+  const steps = isRecord(practice) && Array.isArray(practice.steps) ? practice.steps : [];
+  if (!boardOnly) steps.forEach((step, index) => {
     if (!isRecord(step) || typeof step.id !== "string" || typeof step.target !== "string" || !hasEnglish(step.say) || !Array.isArray(step.doneWhen)) {
       problems.minor.push(`practice step ${index + 1} needs id, target, say.en and doneWhen`);
     }
@@ -67,10 +73,11 @@ export function checkPack(value: unknown): Problems {
   return problems;
 }
 
-/** Fills the list fields the web app iterates over, so a pack with a gap never crashes a .map(). */
+/** Fills the list fields the web app iterates over (and the category it groups by), so a pack with a gap never crashes a .map(). */
 function withSafeDefaults(value: Record<string, unknown>): SkillPack {
   return {
     ...value,
+    category: hasEnglish(value.category) ? value.category : DEFAULT_CATEGORY,
     languages: Array.isArray(value.languages) ? value.languages.filter(isLanguageCode) : ["en"],
     faq: Array.isArray(value.faq) ? value.faq : [],
     triggers: Array.isArray(value.triggers) ? value.triggers : [],

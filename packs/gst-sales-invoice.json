@@ -1,6 +1,11 @@
 {
   "id": "gst-sales-invoice",
   "version": 1,
+  "category": {
+    "en": "Billing and accounts",
+    "kn": "ಬಿಲ್ಲಿಂಗ್ ಮತ್ತು ಲೆಕ್ಕಪತ್ರ",
+    "hi": "बिलिंग और हिसाब-किताब"
+  },
   "title": {
     "en": "Make a GST sales invoice",
     "kn": "GST Sales Invoice ಮಾಡೋದು",

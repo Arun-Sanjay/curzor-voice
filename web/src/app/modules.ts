@@ -6,7 +6,7 @@ import type { PackSummary, QuizQuestion, SkillPack } from "../../../shared/pack"
 import type { ServerConfig, TutorRequest, TutorStreamEvent } from "../../../shared/protocol";
 import { pickLocalized, type LanguageCode } from "../../../shared/languages";
 import { fetchConfig, fetchPack, fetchPacks, streamTutor } from "../api/client";
-import { detectIntent, gradeAnswerOffline, matchFaq, matchPackForQuestion } from "../demo/intents";
+import { detectIntent, gradeAnswerOffline, matchFaq, matchPackForQuestion, quizCommand } from "../demo/intents";
 import type { Intent, OfflineGrade } from "../contracts";
 
 /** Where the session gets its config and packs (the API, or ?mock=1 data in development). */
@@ -42,6 +42,11 @@ export function faqAnswer(pack: SkillPack | null, text: string, language: Langua
 
 export function gradeOffline(question: QuizQuestion, answer: string): OfflineGrade {
   return gradeAnswerOffline(question, answer);
+}
+
+/** In the quiz: the command the learner gave, or null when the words are the answer (accepted keywords first). */
+export function quizCommandOf(question: QuizQuestion | null, text: string): Intent | null {
+  return quizCommand(question, text);
 }
 
 export function packForRequest(packs: PackSummary[], text: string): string | null {

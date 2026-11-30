@@ -1,5 +1,8 @@
 // Validates every skill pack in packs/*.json and fails loudly (exit code 1):
 //   - shape: every field of shared/pack.ts SkillPack, with the right types;
+//     a category on every pack (packs in one category word for word alike);
+//     app "hisaab" with practice steps, or app "none" (board-only: no
+//     practice key, no point or show:practice markers, no mention of Hisaab);
 //   - languages: every Localized has en and every language the pack declares;
 //   - markers: every marker in every spoken text parses (ReplyMarkerStreamParser,
 //     parseCanvasMarker / parseDrawMarker, the web point grammar), sits between
@@ -7,7 +10,7 @@
 //     point targets are HISAAB_TARGETS ids or inv.line-N.(item|qty|rate|remove);
 //   - concept: the narration opens a board first, draws only things already
 //     named, keeps board labels in English, and lays out without overlaps;
-//   - practice: step targets, recover targets, allowed targets and every
+//   - practice (Hisaab packs): step targets, recover targets, allowed targets and every
 //     doneWhen / whenState path exist on a sample initial HisaabState; then the
 //     steps are played on a small Hisaab model (the right action for each step,
 //     every mistake, and the recovery) to prove each step can be done in order;
@@ -16,7 +19,8 @@
 // If web/src/board/boardController.ts exists, the concept markers are also
 // fed to createBoardController() to check that every one applies.
 //
-// Run from the repo root:  server/node_modules/.bin/tsx scripts/checks/validatePacks.ts
+// Run from the repo root:  server/node_modules/.bin/tsx scripts/checks/validatePacks.ts [--packs DIR] [-v]
+// (--packs: another folder of pack files, e.g. a draft or a test fixture)
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -27,10 +31,20 @@ import { isLanguageCode, LANGUAGES, type LanguageCode, type Localized } from "..
 import { parseCanvasMarker, parseDrawMarker } from "../../shared/markers/canvasMarkers";
 import { ReplyMarkerStreamParser, type ReplyMarkerName, type ReplyStreamPiece } from "../../shared/markers/replyMarkers";
 import { allConditionsHold, readStatePath, type PracticeMistake, type PracticeStep, type SkillPack, type StateCondition } from "../../shared/pack";
+
+/** A Hisaab pack's steps; none for a board-only pack (app "none"). */
+function practiceSteps(pack: SkillPack): PracticeStep[] {
+  return pack.practice?.steps ?? [];
+}
+
+function isBoardOnly(pack: SkillPack): boolean {
+  return pack.app === "none";
+}
 import { gradeAnswerOffline, matchFaq } from "../../web/src/demo/intents";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const packsFolder = path.join(repoRoot, "packs");
+const packsArgument = process.argv.indexOf("--packs");
+const packsFolder = packsArgument >= 0 && process.argv[packsArgument + 1] ? path.resolve(process.argv[packsArgument + 1]) : path.join(repoRoot, "packs");
 const boardControllerPath = path.join(repoRoot, "web/src/board/boardController.ts");
 
 /** The web form of a point marker (web/src/contracts.ts, CONTRACTS.md). */
@@ -45,6 +59,8 @@ const knownLanguageKeys = new Set<string>(LANGUAGES.map((language) => language.c
 class Report {
   readonly problems: string[] = [];
   readonly notes: string[] = [];
+  /** The pack, once its shape is valid (for the checks across packs). */
+  pack: SkillPack | null = null;
   problem(where: string, message: string): void {
     this.problems.push(`${where}: ${message}`);
   }
@@ -148,11 +164,12 @@ function validateShape(report: Report, raw: unknown, fileName: string): SkillPac
       else report.problem("languages", `"${code}" is not a language code (${[...knownLanguageKeys].join(", ")})`);
     }
   }
+  expectLocalized(report, raw.category, "category", languages);
   expectLocalized(report, raw.title, "title", languages);
   expectLocalized(report, raw.subtitle, "subtitle", languages);
   expectString(report, raw.skill, "skill");
   expectLocalized(report, raw.jobRoles, "jobRoles", languages);
-  if (raw.app !== "hisaab") report.problem("app", `must be "hisaab" (found ${JSON.stringify(raw.app)})`);
+  if (raw.app !== "hisaab" && raw.app !== "none") report.problem("app", `must be "hisaab" (practice steps in Hisaab) or "none" (board-only) (found ${JSON.stringify(raw.app)})`);
   if (typeof raw.minutes !== "number" || !(raw.minutes > 0)) report.problem("minutes", "must be a positive number");
   expectLocalized(report, raw.intro, "intro", languages);
 
@@ -161,7 +178,10 @@ function validateShape(report: Report, raw: unknown, fileName: string): SkillPac
   else for (const key of ["title", "narration", "outro"]) expectLocalized(report, concept[key], `concept.${key}`, languages);
 
   const practice = raw.practice;
-  if (!isObject(practice)) report.problem("practice", "is missing");
+  if (raw.app === "none") {
+    // A board-only pack teaches on the board and quizzes by voice: concept → quiz.
+    if (practice !== undefined) report.problem("practice", 'must be left out when app is "none" (a board-only pack has no practice app)');
+  } else if (!isObject(practice)) report.problem("practice", "is missing");
   else {
     expectLocalized(report, practice.intro, "practice.intro", languages);
     expectLocalized(report, practice.outro, "practice.outro", languages);
@@ -511,7 +531,7 @@ function actionForStep(step: PracticeStep): HisaabAction | null {
  */
 function simulatePractice(report: Report, pack: SkillPack): HisaabState {
   let state = initialHisaabState();
-  pack.practice.steps.forEach((step, index) => {
+  practiceSteps(pack).forEach((step, index) => {
     const where = `practice.steps[${index}] (${step.id})`;
     const action = actionForStep(step);
     if (!action) {
@@ -677,7 +697,7 @@ function isBoardSafe(text: string): boolean {
 }
 
 /** Checks one text in one language; returns the markers (raw) in order. */
-function checkSpokenText(report: Report, where: string, text: string, allowed: MarkerName[]): string[] {
+function checkSpokenText(report: Report, where: string, text: string, allowed: MarkerName[], boardOnly = false): string[] {
   // Silence the parser's own logging of dropped markers: we report them ourselves.
   const consoleError = console.error;
   console.error = () => {};
@@ -712,6 +732,7 @@ function checkSpokenText(report: Report, where: string, text: string, allowed: M
       else if (match[2] && match[2] !== hisaabTargetLabel(match[1])) report.problem(where, `${piece.raw}: the label should be the on-screen text "${hisaabTargetLabel(match[1])}"`);
     } else if (piece.name === "show") {
       if (!showMarkerPattern.test(piece.raw)) report.problem(where, `${piece.raw} must be [[show:board]] or [[show:practice]]`);
+      else if (boardOnly && piece.raw.includes("practice")) report.problem(where, `${piece.raw}: a board-only pack has no practice app to show`);
     } else if (piece.name === "canvas") {
       const marker = parseCanvasMarker(piece.raw);
       if (!marker) report.problem(where, `${piece.raw} doesn't parse as a canvas marker`);
@@ -761,12 +782,14 @@ function spokenFields(pack: SkillPack): SpokenField[] {
     { where: "intro", text: pack.intro, allowed: ["show"] },
     { where: "concept.narration", text: pack.concept.narration, allowed: ["canvas", "draw"], isNarration: true },
     { where: "concept.outro", text: pack.concept.outro, allowed: ["show"] },
-    { where: "practice.intro", text: pack.practice.intro, allowed: ["show", "point"] },
-    { where: "practice.outro", text: pack.practice.outro, allowed: ["show", "point"] },
     { where: "quiz.intro", text: pack.quiz.intro, allowed: ["show"] },
     { where: "quiz.outro", text: pack.quiz.outro, allowed: ["show"] },
   ];
-  pack.practice.steps.forEach((step, index) => {
+  if (pack.practice) {
+    fields.push({ where: "practice.intro", text: pack.practice.intro, allowed: ["show", "point"] });
+    fields.push({ where: "practice.outro", text: pack.practice.outro, allowed: ["show", "point"] });
+  }
+  practiceSteps(pack).forEach((step, index) => {
     const where = `practice.steps[${index}] (${step.id})`;
     fields.push({ where: `${where}.say`, text: step.say, allowed: ["point", "show"] });
     if (step.praise) fields.push({ where: `${where}.praise`, text: step.praise, allowed: ["point"] });
@@ -781,7 +804,8 @@ function spokenFields(pack: SkillPack): SpokenField[] {
     fields.push({ where: `${where}.otherAngle`, text: question.otherAngle, allowed: ["draw"] });
     fields.push({ where: `${where}.praise`, text: question.praise, allowed: [] });
   });
-  pack.faq.forEach((entry, index) => fields.push({ where: `faq[${index}] (${entry.id}).answer`, text: entry.answer, allowed: ["draw", "point"] }));
+  // A board-only pack has nothing to point at.
+  pack.faq.forEach((entry, index) => fields.push({ where: `faq[${index}] (${entry.id}).answer`, text: entry.answer, allowed: isBoardOnly(pack) ? ["draw"] : ["draw", "point"] }));
   return fields;
 }
 
@@ -795,7 +819,12 @@ function checkAllSpokenText(report: Report, pack: SkillPack): void {
     for (const code of languagesOf(pack)) {
       const text = field.text[code];
       if (typeof text !== "string") continue;
-      markersByLanguage.set(code, checkSpokenText(report, `${field.where}.${code}`, text, field.allowed));
+      markersByLanguage.set(code, checkSpokenText(report, `${field.where}.${code}`, text, field.allowed, isBoardOnly(pack)));
+      // Copied from a Hisaab lesson? A board-only pack never sends the learner to Hisaab. (Packs write the
+      // app's name in Latin script in every language; "हिसाब" on its own is just the Hindi word for a calculation.)
+      if (isBoardOnly(pack) && /\bhisaab\b/i.test(markerFreeText(text))) {
+        report.problem(`${field.where}.${code}`, "mentions Hisaab, but a board-only pack has no practice app");
+      }
     }
     const english = JSON.stringify(markersByLanguage.get("en") ?? []);
     for (const [code, markers] of markersByLanguage) {
@@ -930,7 +959,7 @@ function checkFaqBoardMarkers(report: Report, pack: SkillPack, conceptRaws: stri
 function checkSteps(report: Report, pack: SkillPack): void {
   const sample = initialHisaabState();
   const stepIds = new Set<string>();
-  pack.practice.steps.forEach((step, index) => {
+  practiceSteps(pack).forEach((step, index) => {
     const where = `practice.steps[${index}] (${step.id})`;
     if (stepIds.has(step.id)) report.problem(where, "has a duplicate id");
     stepIds.add(step.id);
@@ -1022,9 +1051,9 @@ function checkPracticeAmounts(report: Report, pack: SkillPack, finalState: Hisaa
   const invoice = finalState.invoice;
   const amounts = new Set<number>([invoice.taxable, invoice.total, invoice.cgst, invoice.sgst, invoice.igst, Math.floor(invoice.cgst), Math.floor(invoice.sgst), Math.floor(invoice.igst), ...invoice.lines.flatMap((line) => [line.rate, line.taxable])]);
   const texts: Array<{ where: string; text: string }> = [
-    { where: "practice.intro", text: pack.practice.intro.en },
-    { where: "practice.outro", text: pack.practice.outro.en },
-    ...pack.practice.steps.flatMap((step, index) => [
+    { where: "practice.intro", text: pack.practice?.intro.en ?? "" },
+    { where: "practice.outro", text: pack.practice?.outro.en ?? "" },
+    ...practiceSteps(pack).flatMap((step, index) => [
       { where: `practice.steps[${index}].say`, text: step.say.en },
       { where: `practice.steps[${index}].praise`, text: step.praise?.en ?? "" },
     ]),
@@ -1196,7 +1225,7 @@ function startLesson(modules: RealModules, pack: SkillPack, stepIndex: number, l
   const events: EngineEvent[] = [];
   engine.subscribe((event) => events.push(event));
   engine.start();
-  for (const step of pack.practice.steps.slice(0, stepIndex)) {
+  for (const step of practiceSteps(pack).slice(0, stepIndex)) {
     const action = actionForStep(step);
     if (action) performOnApp(app, action);
   }
@@ -1206,7 +1235,7 @@ function startLesson(modules: RealModules, pack: SkillPack, stepIndex: number, l
 async function checkWithRealApp(report: Report, pack: SkillPack): Promise<void> {
   const modules = await loadRealModules(report);
   if (!modules) return;
-  const steps = pack.practice.steps;
+  const steps = practiceSteps(pack);
 
   // The right path: every step ticked by the engine, in order, with no correction on the way.
   const { app, engine, events } = startLesson(modules, pack, 0, "en");
@@ -1294,16 +1323,40 @@ async function validatePackFile(fileName: string): Promise<Report> {
   }
   const pack = validateShape(report, raw, fileName);
   if (!pack) return report;
+  report.pack = pack;
   checkAllSpokenText(report, pack);
   const conceptRaws = checkConcept(report, pack);
   checkFaqBoardMarkers(report, pack, conceptRaws);
-  checkSteps(report, pack);
   checkQuizAndFaq(report, pack);
-  const finalState = simulatePractice(report, pack);
-  checkPracticeAmounts(report, pack, finalState);
-  await checkWithRealApp(report, pack);
+  if (isBoardOnly(pack)) {
+    report.note("  board-only: no practice app; the lesson goes concept → quiz");
+  } else {
+    checkSteps(report, pack);
+    const finalState = simulatePractice(report, pack);
+    checkPracticeAmounts(report, pack, finalState);
+    await checkWithRealApp(report, pack);
+  }
   await checkWithBoardController(report, pack, conceptRaws);
   return report;
+}
+
+/** The home screen groups lessons by category: packs in one category (same English name) must name it alike in every language. */
+function checkCategories(reports: Map<string, Report>): void {
+  const firstByName = new Map<string, { file: string; category: Localized }>();
+  for (const [file, report] of reports) {
+    const category = report.pack?.category;
+    if (!category) continue;
+    const first = firstByName.get(category.en);
+    if (!first) {
+      firstByName.set(category.en, { file, category });
+      continue;
+    }
+    for (const code of new Set([...Object.keys(first.category), ...Object.keys(category)])) {
+      const mine = category[code as LanguageCode];
+      const theirs = first.category[code as LanguageCode];
+      if (mine !== theirs) report.problem(`category.${code}`, `is ${JSON.stringify(mine)}, but ${first.file} names the same category "${category.en}" ${JSON.stringify(theirs)}`);
+    }
+  }
 }
 
 async function main(): Promise<void> {
@@ -1313,8 +1366,10 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   let failed = false;
-  for (const file of files) {
-    const report = await validatePackFile(file);
+  const reports = new Map<string, Report>();
+  for (const file of files) reports.set(file, await validatePackFile(file));
+  checkCategories(reports);
+  for (const [file, report] of reports) {
     const verbose = process.argv.includes("--verbose") || process.argv.includes("-v");
     if (report.problems.length === 0) {
       console.log(`✓ ${file}`);

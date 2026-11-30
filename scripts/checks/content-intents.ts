@@ -1,16 +1,19 @@
 // Tests the keyless helpers in web/src/demo/intents.ts with a table of real
 // utterances in English, Kannada, Hindi, Tamil and Telugu (native script,
 // romanised, and English words as Indic recognisers write them), against the
-// GST pack in packs/. Fails (exit 1) on any mismatch.
+// GST pack in packs/. Routing is checked against every pack, listed as
+// /api/packs lists them (sorted by file name): each job skill's requests and
+// the Home example chips must open their own lesson. Fails (exit 1) on any
+// mismatch.
 //
 // Run from the repo root:  server/node_modules/.bin/tsx scripts/checks/content-intents.ts
 
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { QuizQuestion, SkillPack } from "../../shared/pack";
 import type { Intent } from "../../web/src/contracts";
-import { detectIntent, gradeAnswerOffline, matchFaq, matchPackForQuestion, normalizeSpeech } from "../../web/src/demo/intents";
+import { detectIntent, gradeAnswerOffline, matchFaq, matchPackForQuestion, normalizeSpeech, quizCommand } from "../../web/src/demo/intents";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const pack = JSON.parse(readFileSync(path.join(repoRoot, "packs/gst-sales-invoice.json"), "utf8")) as SkillPack;
@@ -151,6 +154,84 @@ const packCases: Array<[typeof packs, string, string | null]> = [
 ];
 for (const [candidates, text, expected] of packCases) expectEqual(`matchPackForQuestion(${JSON.stringify(text)})`, matchPackForQuestion(candidates, text), expected);
 
+// ── Routing across the job skills ──────────────────────────────────────────
+// Billing is one skill among several: a request picks its own lesson from all
+// the packs. A pack file not written yet is stood in for by its expected
+// triggers (noted below), so the routing rules can be checked either way.
+
+const expectedSkillTriggers: Record<string, string[]> = {
+  "spreadsheet-sum": ["excel", "spreadsheet", "sheet", "sum", "total", "column", "formula", "autosum", "ಎಕ್ಸೆಲ್", "एक्सेल", "எக்செல்", "ఎక్సెల్"],
+  "upi-payment": ["upi", "payment", "qr", "qr code", "gpay", "phonepe", "paytm", "ಯುಪಿಐ", "यूपीआई", "யுபிஐ", "యూపీఐ"],
+  "interview-intro": ["interview", "tell me about yourself", "about yourself", "yourself", "introduce yourself", "ಇಂಟರ್ವ್ಯೂ", "ನನ್ನ ಬಗ್ಗೆ", "इंटरव्यू", "अपने बारे में"],
+};
+const packFiles = readdirSync(path.join(repoRoot, "packs")).filter((name) => name.endsWith(".json")).sort();
+const allPacks = packFiles.map((name) => {
+  const loaded = JSON.parse(readFileSync(path.join(repoRoot, "packs", name), "utf8")) as SkillPack;
+  return { id: loaded.id, triggers: loaded.triggers };
+});
+const standIns: string[] = [];
+for (const [id, triggers] of Object.entries(expectedSkillTriggers)) {
+  if (existsSync(path.join(repoRoot, "packs", `${id}.json`))) continue;
+  standIns.push(id);
+  allPacks.push({ id, triggers });
+}
+// File names are <id>.json: the same order as the server's sorted listing.
+allPacks.sort((first, second) => (first.id < second.id ? -1 : first.id > second.id ? 1 : 0));
+
+const GST = pack.id;
+const SUM = "spreadsheet-sum";
+const UPI = "upi-payment";
+const INTERVIEW = "interview-intro";
+const skillCases: Array<[string, string]> = [
+  ["Excel nalli SUM hege maadodu?", SUM], ["how do I total a column", SUM], ["UPI payment kaise check karein", UPI],
+  ["how do I answer tell me about yourself", INTERVIEW], ["GST bill hege maadodu", GST], ["GST bill hege maadodu?", GST],
+  // The Home example chips, as sent by submitText (kn, hi, en, ta, te): GST, SUM, UPI, interview.
+  ["GST ಬಿಲ್ ಹೇಗೆ ಮಾಡೋದು?", GST], ["Excel ನಲ್ಲಿ SUM ಹೇಗೆ ಮಾಡೋದು?", SUM], ["UPI payment ಹೇಗೆ check ಮಾಡೋದು?", UPI], ["Interview ನಲ್ಲಿ ನನ್ನ ಬಗ್ಗೆ ಹೇಗೆ ಹೇಳೋದು?", INTERVIEW],
+  ["GST बिल कैसे बनाते हैं?", GST], ["Excel में SUM कैसे करें?", SUM], ["UPI payment कैसे check करें?", UPI], ["Interview में अपने बारे में क्या बोलूँ?", INTERVIEW],
+  ["How do I make a GST bill?", GST], ["How do I total a column in Excel?", SUM], ["How do I check a UPI payment?", UPI], ["How do I answer tell me about yourself?", INTERVIEW],
+  ["GST பில் எப்படி போடுவது?", GST], ["Excel-இல் SUM எப்படி?", SUM], ["UPI payment எப்படி check செய்வது?", UPI],
+  ["GST బిల్ ఎలా చేయాలి?", GST], ["Excel లో SUM ఎలా?", SUM], ["UPI payment ఎలా check చేయాలి?", UPI],
+  // The billing lessons keep their own requests.
+  ["ಜಿಎಸ್ಟಿ ಬಿಲ್ ಹೇಗೆ ಮಾಡೋದು", GST], ["बिल कैसे बनाते हैं", GST], ["IGST bill hege maadodu", igstPack.id], ["other state customer invoice", igstPack.id],
+  // Nothing to do with any lesson: no pack (Ask mode with a key, a suggestion without).
+  ["photosynthesis explain maadi", "none"], ["बिलकुल ठीक", "none"],
+];
+for (const [text, expected] of skillCases) {
+  expectEqual(`matchPackForQuestion(all packs, ${JSON.stringify(text)})`, matchPackForQuestion(allPacks, text) ?? "none", expected);
+}
+
+// ── Quiz: answers that hold a command word ─────────────────────────────────
+// ಸಾಕು and बस also mean stop: "ಒಂದು ನಿಮಿಷ ಸಾಕು" (one minute is enough) is an
+// answer, graded, never a stop. A command said on its own stays a command.
+
+const interviewPath = path.join(repoRoot, "packs/interview-intro.json");
+const interviewQuestions: QuizQuestion[] = existsSync(interviewPath)
+  ? (JSON.parse(readFileSync(interviewPath, "utf8")) as SkillPack).quiz.questions
+  : [
+      // Stand-ins with the interview pack's keywords, until its file exists.
+      { id: "about-1-minute", acceptKeywords: ["1 minute", "one minute", "ek minute", "ಒಂದು ನಿಮಿಷ", "एक मिनट"], ask: { en: "" }, idealAnswer: { en: "" }, hint: { en: "" }, otherAngle: { en: "" }, praise: { en: "" } },
+      { id: "one-example-not-resume", acceptKeywords: ["one thing", "example", "एक चीज़", "ಒಂದು ವಿಷಯ"], ask: { en: "" }, idealAnswer: { en: "" }, hint: { en: "" }, otherAngle: { en: "" }, praise: { en: "" } },
+    ];
+const interviewQuestion = (id: string) => interviewQuestions.find((question) => question.id === id) ?? null;
+const quizCommandCases: Array<[QuizQuestion | null, string, Intent | null]> = [
+  // Answers with an accepted keyword: graded (null), whatever command word is in them.
+  [interviewQuestion("about-1-minute"), "ಒಂದು ನಿಮಿಷ ಸಾಕು", null], [interviewQuestion("about-1-minute"), "बस एक मिनट", null],
+  [interviewQuestion("one-example-not-resume"), "बस एक चीज़", null], [interviewQuestion("about-1-minute"), "one minute is enough", null],
+  [interviewQuestion("about-1-minute"), "ek minute bas", null], [questionById.get("other-state-tax")!, "IGST, stop", null],
+  // Wrong answers are answers too (graded wrong, never a command).
+  [interviewQuestion("about-1-minute"), "two hours", null], [questionById.get("cgst-amount")!, "180 rupees", null],
+  // A command said on its own, or a short command with no accepted keyword: still the command.
+  [interviewQuestion("about-1-minute"), "ಸಾಕು", "stop"], [interviewQuestion("about-1-minute"), "बस", "stop"], [interviewQuestion("about-1-minute"), "stop", "stop"],
+  [interviewQuestion("about-1-minute"), "next", "next"], [interviewQuestion("about-1-minute"), "repeat", "repeat"], [interviewQuestion("about-1-minute"), "help", "help"],
+  [interviewQuestion("about-1-minute"), "ಮುಂದೆ", "next"], [interviewQuestion("about-1-minute"), "matte heli", "repeat"], [interviewQuestion("about-1-minute"), "I don't know", "help"],
+  [interviewQuestion("about-1-minute"), "phir se bolo", "repeat"], [interviewQuestion("about-1-minute"), "ಗೊತ್ತಿಲ್ಲ", "help"], [questionById.get("other-state-tax")!, "go back", "back"],
+  [null, "बस एक मिनट", "stop"],
+];
+for (const [question, text, expected] of quizCommandCases) {
+  if (question === null && expected === null) failures.push(`quizCommand case ${JSON.stringify(text)}: no question`);
+  expectEqual(`quizCommand(${question?.id ?? "no question"}, ${JSON.stringify(text)})`, quizCommand(question, text), expected);
+}
+
 // ── normalizeSpeech ────────────────────────────────────────────────────────
 
 const normalizeCases: Array<[string, string]> = [
@@ -164,4 +245,5 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log(`✓ content intents: ${passed} checks passed (intents ${intentCases.length}, FAQ ${faqCases.length}, grading ${gradeCases.length}, packs ${packCases.length}, normalising ${normalizeCases.length})`);
+console.log(`✓ content intents: ${passed} checks passed (intents ${intentCases.length}, FAQ ${faqCases.length}, grading ${gradeCases.length}, packs ${packCases.length}, job skills ${skillCases.length} across ${allPacks.length} packs, quiz commands ${quizCommandCases.length}, normalising ${normalizeCases.length})`);
+if (standIns.length > 0) console.log(`  note: ${standIns.join(", ")} not in packs/ yet; routed with stand-in triggers`);

@@ -4,6 +4,12 @@
 //        ─ "next" ─▶ practice (Hisaab, steps checked from the app's state)
 //        ─▶ quiz (spoken answers, graded) ─▶ done (skill card)
 //
+// A board-only pack (app "none", no practice; packPractice() is null) skips
+// practice: "next" after the concept goes to the quiz, the view stays on the
+// board (the tutor's point and show:practice markers are ignored), and no
+// step engine is created, so its steps list is empty and the skill card
+// counts 0 steps.
+//
 // It owns the voice (capture, speech, turn player), the board, the practice
 // app and, per lesson, a step engine. React reads it through subscribe /
 // getSnapshot (useSyncExternalStore); the mic level has its own tiny store so
@@ -17,7 +23,7 @@
 import { hisaabTargetLabel } from "../../../shared/hisaab";
 import { isLanguageCode, languageInfo, pickLocalized, type LanguageCode, type Localized } from "../../../shared/languages";
 import { parseGuideMarker } from "../../../shared/markers/guideMarkers";
-import type { PackSummary, PracticeStep, QuizQuestion, SkillPack } from "../../../shared/pack";
+import { packPractice, type PackSummary, type PracticeStep, type QuizQuestion, type SkillPack } from "../../../shared/pack";
 import type { ServerConfig, TutorHistoryEntry, TutorMode, TutorRequest } from "../../../shared/protocol";
 import { createBoardController } from "../board/boardController";
 import type {
@@ -40,7 +46,7 @@ import { createHisaabController } from "../practice/hisaab/controller";
 import { createVoiceCapture } from "../voice/capture";
 import { createSpeechOutput, unlockAudio } from "../voice/speech";
 import { createTurnPlayer } from "../voice/turnPlayer";
-import { faqAnswer, gradeOffline, intentOf, packForRequest, tutorEvents, type SessionDataSource } from "./modules";
+import { faqAnswer, gradeOffline, intentOf, packForRequest, quizCommandOf, tutorEvents, type SessionDataSource } from "./modules";
 import { line, t } from "./strings";
 
 // ── Snapshot ────────────────────────────────────────────────────────────────
@@ -107,7 +113,7 @@ export type SessionSnapshot = {
   toast: Toast | null;
   /** Something was held back by an interrupt: the Carry on chip is shown. */
   canCarryOn: boolean;
-  /** The concept is over; Curzor waits for "next" before practice. */
+  /** The concept is over; Curzor waits for "next" before practice (or the quiz, in a board-only pack). */
   waitingForNext: boolean;
   speechMode: "server" | "browser" | "silent";
   browserSttAvailable: boolean;
@@ -397,8 +403,9 @@ export class SessionController {
     if (wasLesson && this.held) this.carryOn();
   }
 
-  /** The learner switched Board | Hisaab. */
+  /** The learner switched Board | Hisaab. A board-only lesson has no Hisaab to switch to. */
   setView(view: WorkspaceView): void {
+    if (view === "practice" && this.isBoardOnlyLesson()) return;
     if (view !== this.state.view) this.set({ view });
   }
 
@@ -513,13 +520,15 @@ export class SessionController {
     else void this.speak(line("askIntro", this.state.language), "system");
   }
 
-  /** Skill card's "Practice again": the practice and quiz once more, without the concept. */
+  /** Skill card's "Practice again": the practice and quiz once more, without the concept (a board-only pack: the quiz once more). */
   practiceAgain(): void {
-    if (!this.state.pack) return;
+    const pack = this.state.pack;
+    if (!pack) return;
     this.resetLesson();
     this.lessonStartedAt = Date.now();
     this.set({ skillCardOpen: false, stats: null, quiz: null, canCarryOn: false });
-    this.startPractice();
+    if (packPractice(pack)) this.startPractice();
+    else this.startQuiz();
   }
 
   // ── Talking ───────────────────────────────────────────────────────────────
@@ -624,7 +633,7 @@ export class SessionController {
     this.guard(() => {
       const { phase, waitingForNext } = this.state;
       // "next" carries on with what an interrupt cut off, except while the concept's outro
-      // asks for "next" (it may still be playing): then it goes to practice.
+      // asks for "next" (it may still be playing): then it goes to practice (or the quiz).
       if (this.hasHeld() && phase !== "quiz" && !(phase === "concept" && waitingForNext)) {
         this.carryOn();
         return;
@@ -635,7 +644,7 @@ export class SessionController {
           this.runConcept();
           return;
         case "concept":
-          this.startPractice();
+          this.afterConcept();
           return;
         case "practice": {
           if (this.engine && this.engine.currentStep() === null) {
@@ -756,7 +765,7 @@ export class SessionController {
         case "practice": {
           const step = this.engine?.currentStep();
           if (step) void this.speak(this.pick(step.say), "lesson");
-          else void this.speak(this.pick(pack.practice.outro) || line("allStepsDone", language), "lesson", then);
+          else void this.speak(this.pick(packPractice(pack)?.outro) || line("allStepsDone", language), "lesson", then);
           return;
         }
         case "quiz": {
@@ -786,15 +795,16 @@ export class SessionController {
         await this.handleHomeRequest(text);
         return;
       }
-      const intent = this.safeIntent(text);
       if (this.state.phase === "quiz" && this.state.quiz) {
-        // In the quiz, speech is the answer unless it is clearly a command.
-        const isCommand = (intent === "repeat" || intent === "help" || intent === "next" || intent === "stop" || intent === "back") && wordCount(text) <= 4;
-        if (isCommand) this.runIntent(intent, text);
+        // In the quiz, speech is the answer unless it is clearly a command. The question's accepted
+        // keywords come first: "ಒಂದು ನಿಮಿಷ ಸಾಕು" or "बस एक मिनट" is an answer, though ಸಾಕು and बस
+        // also mean stop; "ಸಾಕು" said on its own still stops.
+        const command = this.safeQuizCommand(text);
+        if (command && wordCount(text) <= 4) this.runIntent(command, text);
         else await this.gradeAnswer(text);
         return;
       }
-      this.runIntent(intent, text);
+      this.runIntent(this.safeIntent(text), text);
     } catch (error) {
       this.reportError(error);
     }
@@ -906,16 +916,30 @@ export class SessionController {
     const epoch = this.epoch;
     void this.speak(this.pick(pack.concept.narration), "lesson", () => {
       if (epoch !== this.epoch) return;
-      // The outro asks for "next": from its first word, "next" goes to practice, even when
-      // the learner cuts the outro (or its trailing silence) off to say it.
+      // The outro asks for "next": from its first word, "next" goes to practice (or the quiz),
+      // even when the learner cuts the outro (or its trailing silence) off to say it.
       this.set({ waitingForNext: true });
       void this.speak(this.pick(pack.concept.outro), "lesson");
     });
   }
 
+  /** After the concept: practice in the app, or straight to the quiz in a board-only pack. */
+  private afterConcept(): void {
+    const pack = this.state.pack;
+    if (!pack) return;
+    if (packPractice(pack)) this.startPractice();
+    else this.startQuiz();
+  }
+
   private startPractice(): void {
     const pack = this.state.pack;
     if (!pack) return;
+    const practice = packPractice(pack);
+    if (!practice) {
+      // A board-only pack has no practice: never a step engine, never the Hisaab view.
+      this.startQuiz();
+      return;
+    }
     this.stopEngine();
     this.clearStepSpeech();
     this.clearTutorPointer();
@@ -953,7 +977,7 @@ export class SessionController {
     this.pendingStep = null;
     this.applyEnginePointer(engine.pointerTarget().targetId, engine.pointerTarget().tone);
     const first = engine.currentStep();
-    const text = [this.pick(pack.practice.intro), first ? this.pick(first.say) : ""].filter(Boolean).join("\n");
+    const text = [this.pick(practice.intro), first ? this.pick(first.say) : ""].filter(Boolean).join("\n");
     void this.speak(text, "lesson");
   }
 
@@ -1010,7 +1034,7 @@ export class SessionController {
     let then: Continuation | null = null;
     if (this.pendingPraise) parts.push(this.pick(this.pendingPraise));
     if (this.pendingAllDone) {
-      parts.push(this.pick(pack.practice.outro) || line("allStepsDone", this.state.language));
+      parts.push(this.pick(packPractice(pack)?.outro) || line("allStepsDone", this.state.language));
       then = () => this.startQuiz();
     } else if (this.pendingStep) {
       parts.push(this.pick(this.pendingStep.say));
@@ -1076,6 +1100,8 @@ export class SessionController {
       view: "board",
       pointer: NO_POINTER,
       canCarryOn: false,
+      // A board-only pack comes here straight from the concept's "say next".
+      waitingForNext: false,
       steps: this.stepItems(this.engine),
       quiz: { index: 0, total: questions.length, attempts: 0, correct: 0, awaiting: false, lastResult: null },
     });
@@ -1220,7 +1246,7 @@ export class SessionController {
     const engineStats = this.safeStats();
     const quiz = this.state.quiz;
     const stats: LessonStats = {
-      stepsTotal: engineStats?.stepsTotal ?? pack.practice.steps.length,
+      stepsTotal: engineStats?.stepsTotal ?? packPractice(pack)?.steps.length ?? 0,
       stepsDone: engineStats?.stepsDone ?? 0,
       stepsWithoutHelp: engineStats?.stepsWithoutHelp ?? 0,
       mistakesCaught: engineStats?.mistakesCaught ?? 0,
@@ -1410,6 +1436,8 @@ export class SessionController {
           this.board.apply(action.raw);
           return;
         case "point":
+          // A board-only lesson has no practice app to point into: the board stays.
+          if (this.isBoardOnlyLesson()) return;
           // In practice the step engine owns the arrow. A prepared line points where the engine
           // already points (the step's element, or a mistake's way back), and a marker that runs
           // as the line ends must not move the arrow back after the learner has clicked.
@@ -1421,6 +1449,7 @@ export class SessionController {
           this.showTutorPointer(action.targetId, action.label, this.activeLine?.kind === "correction" ? "mistake" : "guide");
           return;
         case "show":
+          if (action.view === "practice" && this.isBoardOnlyLesson()) return;
           this.set({ view: action.view });
           return;
         case "lesson": {
@@ -1553,7 +1582,9 @@ export class SessionController {
         id: pack.id,
         title: this.pick(pack.title),
         skill: pack.skill,
-        steps: pack.practice.steps.map((step, index) => ({
+        // The server tells the tutor whether this is a Hisaab lesson from this.
+        app: packPractice(pack) ? pack.app : "none",
+        steps: (packPractice(pack)?.steps ?? []).map((step, index) => ({
           id: step.id,
           title: this.pick(step.title),
           target: step.target,
@@ -1637,7 +1668,7 @@ export class SessionController {
     } catch {
       statuses = [];
     }
-    return pack.practice.steps.map((step, index) => ({ id: step.id, title: step.title, status: statuses[index] ?? "todo" }));
+    return (packPractice(pack)?.steps ?? []).map((step, index) => ({ id: step.id, title: step.title, status: statuses[index] ?? "todo" }));
   }
 
   private safeStatuses(): StepStatus[] {
@@ -1662,6 +1693,20 @@ export class SessionController {
     } catch (error) {
       console.warn("[session] detectIntent failed", error);
       return "question";
+    }
+  }
+
+  /** The command said during the quiz, or null when the words are the answer. */
+  private safeQuizCommand(text: string): Intent | null {
+    const { pack, quiz } = this.state;
+    const question = pack && quiz ? (pack.quiz.questions[quiz.index] ?? null) : null;
+    try {
+      return quizCommandOf(question, text);
+    } catch (error) {
+      console.warn("[session] quizCommand failed", error);
+      // As before the accepted keywords were checked: a short command is a command.
+      const intent = this.safeIntent(text);
+      return intent === "repeat" || intent === "help" || intent === "next" || intent === "stop" || intent === "back" ? intent : null;
     }
   }
 
@@ -1700,6 +1745,12 @@ export class SessionController {
     if (!supported) return;
     this.setLanguage(detected);
     this.showToast(t("languageSwitched", detected), "info");
+  }
+
+  /** A lesson is open and its pack has no practice app (Ask mode is not a lesson). */
+  private isBoardOnlyLesson(): boolean {
+    const pack = this.state.pack;
+    return pack !== null && packPractice(pack) === null;
   }
 
   private learnerBusy(): boolean {
@@ -1809,7 +1860,7 @@ export class SessionController {
   devShowSkillCard(stats: Partial<LessonStats>): void {
     const pack = this.state.pack;
     const base: LessonStats = {
-      stepsTotal: pack?.practice.steps.length ?? 0,
+      stepsTotal: pack ? (packPractice(pack)?.steps.length ?? 0) : 0,
       stepsDone: 0,
       stepsWithoutHelp: 0,
       mistakesCaught: 0,
@@ -1822,13 +1873,16 @@ export class SessionController {
     this.set({ phase: "done", stats: { ...base, ...stats }, skillCardOpen: true, pointer: NO_POINTER });
   }
 
-  /** Jumps straight to a phase of the open pack (opens the first pack if none is open). */
+  /** Jumps straight to a phase of the open pack (opens the first pack if none is open). A board-only pack has no practice: "practice" opens its quiz. */
   async devJump(target: "concept" | "practice" | "quiz" | "done"): Promise<void> {
     if (!this.state.pack) {
       const first = this.state.packs[0];
       if (!first) return;
       await this.startPack(first.id);
     }
+    const pack = this.state.pack;
+    if (!pack) return;
+    const hasPractice = packPractice(pack) !== null;
     this.resetLesson();
     this.lessonStartedAt = Date.now() - 4 * 60 * 1000;
     switch (target) {
@@ -1836,14 +1890,15 @@ export class SessionController {
         this.runConcept();
         return;
       case "practice":
-        this.startPractice();
+        if (hasPractice) this.startPractice();
+        else this.startQuiz();
         return;
       case "quiz":
-        this.startPractice();
+        if (hasPractice) this.startPractice();
         this.startQuiz();
         return;
       case "done":
-        this.startPractice();
+        if (hasPractice) this.startPractice();
         this.startQuiz();
         this.finishLesson();
         return;

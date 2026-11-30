@@ -73,7 +73,8 @@ function hasWhenState(mistake: PracticeMistake): mistake is StateMistake {
 
 export function createStepEngine(options: StepEngineOptions): StepEngine {
   const { pack, practice, getLanguage } = options;
-  const steps = pack.practice.steps;
+  // The session never starts an engine for a board-only pack (no practice); if one is made anyway it has no steps.
+  const steps = pack.practice?.steps ?? [];
   const listeners = new Set<(event: StepEngineEvent) => void>();
 
   // One run is start() … stop(); queued work and timers from an older run do nothing.
