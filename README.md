@@ -4,6 +4,7 @@
 
 Curzor is a voice tutor for job software. You ask out loud in Kannada, Hindi or a mix (*"GST bill hege maadodu?"*). Curzor explains the idea on a whiteboard that draws itself while it talks. Then it teaches you on the software: it points an arrow at the right button, waits while you do the step, **checks that you actually did it**, and catches you when you click the wrong thing. A spoken quiz and a skill card finish the lesson.
 
+- **Live demo (no keys, prepared lessons with your browser's voice; use Chrome or Edge):** https://arun-sanjay.github.io/curzor-voice/
 - **Demo video:** _link added at submission_
 - **Pitch deck:** [`docs/deck/Curzor-Voice-Pitch.pdf`](docs/deck/Curzor-Voice-Pitch.pdf)
 
@@ -29,6 +30,7 @@ To switch on the live AI tutor and Indian-language voices, copy `.env.example` t
 | `SARVAM_API_KEY` | Sarvam AI speech to text and text to speech for Indian languages (Kannada, Hindi, Tamil, Telugu, English) |
 | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | ElevenLabs as the other speech provider |
 | `CURZOR_STT_PROVIDER`, `CURZOR_TTS_PROVIDER` | `auto` (default), `sarvam`, `elevenlabs` or `none` |
+| `CURZOR_TTS_CACHE_DIR` | Where spoken lines are saved, so each prepared line is paid for once per language and voice (default `.cache/tts`; `off` to disable) |
 
 ## What it does
 
