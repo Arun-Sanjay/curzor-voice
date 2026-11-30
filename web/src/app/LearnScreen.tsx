@@ -1,30 +1,28 @@
-// The lesson screen: a top bar (Home, title, Learn → Do → Check, language,
-// voice), the workspace (the board or Hisaab, both kept mounted so
-// Excalidraw and the app keep their state) and Curzor's coach panel.
+// The lesson screen: a frosted bar (Home, the lesson, Learn → Do → Check,
+// language, voice), the workspace (the board, and Hisaab for hands-on
+// lessons; both stay mounted so Excalidraw and the app keep their state) and
+// Curzor's coach panel. Board-only lessons (no practice app) go Learn → Check
+// and never show Hisaab.
 
 import { memo, useEffect, useRef, useState, type FormEvent } from "react";
 import { pickLocalized, type LanguageCode } from "../../../shared/languages";
+import type { SkillPack } from "../../../shared/pack";
 import { BoardView } from "../board/BoardView";
 import { PointerOverlay } from "../overlay/PointerOverlay";
 import { HisaabApp } from "../practice/hisaab/HisaabApp";
-import { LanguagePicker, Wordmark } from "./chrome";
+import { LanguagePicker } from "./chrome";
 import { ErrorBoundary } from "./ErrorBoundary";
 import {
-  AppWindowIcon,
-  ArrowLeftIcon,
   ArrowRightIcon,
-  BoardIcon,
   BriefcaseIcon,
   CheckIcon,
+  ChevronLeftIcon,
   CloseIcon,
   HelpIcon,
-  KeyboardIcon,
-  ListIcon,
   MicIcon,
   PlayIcon,
   RepeatIcon,
   SendIcon,
-  SparkIcon,
   TrophyIcon,
   VolumeIcon,
   VolumeOffIcon,
@@ -37,6 +35,13 @@ import { ASK_PROMPTS, t, type UiKey } from "./strings";
 // The board and the app re-render only when their own controllers change.
 const StableBoardView = memo(BoardView);
 const StableHisaabApp = memo(HisaabApp);
+
+/** True for lessons done hands-on in a practice app (Hisaab); false for board-only lessons. */
+export function hasPractice(pack: SkillPack | null): boolean {
+  if (!pack || String(pack.app) === "none") return false;
+  const practice = (pack as { practice?: { steps?: unknown[] } }).practice;
+  return Boolean(practice?.steps && practice.steps.length > 0);
+}
 
 export function LearnScreen() {
   const snapshot = useSnapshot();
@@ -63,37 +68,36 @@ const PHASE_STEPS: { key: UiKey; phases: Phase[] }[] = [
 function TopBar({ snapshot }: { snapshot: SessionSnapshot }) {
   const session = useSessionController();
   const { language, pack, phase, voiceOn } = snapshot;
-  const activeIndex = phase === "done" ? PHASE_STEPS.length : PHASE_STEPS.findIndex((step) => step.phases.includes(phase));
-  const title = pack ? pickLocalized(pack.title, language) : t("askAnythingBoard", language);
+  const phases = hasPractice(pack) ? PHASE_STEPS : PHASE_STEPS.filter((step) => step.key !== "phaseDo");
+  const activeIndex = phase === "done" ? phases.length : phases.findIndex((step) => step.phases.includes(phase));
+  const title = pack ? pickLocalized(pack.title, language) : t("askAnything", language);
   return (
     <header className="learn-top">
-      <div className="flex min-w-0 items-center gap-3">
-        <button type="button" className="btn-ghost" onClick={() => session.goHome()}>
-          <ArrowLeftIcon size={17} />
+      <div className="learn-top-left">
+        <button type="button" className="back-link" onClick={() => session.goHome()}>
+          <ChevronLeftIcon size={17} strokeWidth={2} />
           <span>{t("home", language)}</span>
         </button>
         <span className="top-divider" aria-hidden="true" />
-        <Wordmark compact />
-        <span className="top-divider" aria-hidden="true" />
-        <div className="min-w-0 truncate text-[15px] font-semibold text-fg">{title}</div>
+        <div className="learn-title">{title}</div>
       </div>
 
-      <nav className="phase-track" aria-label="Lesson progress">
+      <nav className="progress" aria-label="Lesson progress">
         {phase === "ask" ? (
-          <span className="phase-pill" data-state="current">
-            <span className="phase-num">
-              <MicIcon size={13} />
+          <span className="progress-step" data-state="current">
+            <span className="progress-num">
+              <MicIcon size={12} strokeWidth={2.2} />
             </span>
             {t("phaseAsk", language)}
           </span>
         ) : (
-          PHASE_STEPS.map((step, index) => {
+          phases.map((step, index) => {
             const state = index < activeIndex ? "done" : index === activeIndex ? "current" : "todo";
             return (
-              <div key={step.key} className="flex items-center gap-2">
-                {index > 0 ? <span className="phase-link" data-done={index <= activeIndex} aria-hidden="true" /> : null}
-                <span className="phase-pill" data-state={state} aria-current={state === "current" ? "step" : undefined}>
-                  <span className="phase-num">{state === "done" ? <CheckIcon size={13} strokeWidth={2.4} /> : index + 1}</span>
+              <div key={step.key} className="progress-item">
+                {index > 0 ? <span className="progress-sep" data-done={index <= activeIndex} aria-hidden="true" /> : null}
+                <span className="progress-step" data-state={state} aria-current={state === "current" ? "step" : undefined}>
+                  <span className="progress-num">{state === "done" ? <CheckIcon size={12} strokeWidth={2.8} /> : index + 1}</span>
                   {t(step.key, language)}
                 </span>
               </div>
@@ -102,17 +106,17 @@ function TopBar({ snapshot }: { snapshot: SessionSnapshot }) {
         )}
       </nav>
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="learn-top-right">
         <LanguagePicker language={language} onChange={(code) => session.setLanguage(code)} />
         <button
           type="button"
-          className="btn-ghost"
+          className="toggle"
           data-active={voiceOn}
           aria-pressed={voiceOn}
           onClick={() => session.toggleVoice()}
           title={voiceOn ? t("voiceOn", language) : t("voiceOff", language)}
         >
-          {voiceOn ? <VolumeIcon size={17} /> : <VolumeOffIcon size={17} />}
+          {voiceOn ? <VolumeIcon size={16} /> : <VolumeOffIcon size={16} />}
           <span>{voiceOn ? t("voiceOn", language) : t("voiceOff", language)}</span>
         </button>
       </div>
@@ -127,6 +131,8 @@ function Workspace({ snapshot }: { snapshot: SessionSnapshot }) {
   const hisaabRef = useRef<HTMLDivElement>(null);
   const { view, language, pointer, phase, pack } = snapshot;
   const showPointer = view === "practice" && (phase === "practice" || phase === "ask");
+  // Hisaab is part of hands-on lessons only (or on screen because the tutor opened it).
+  const showHisaabTab = hasPractice(pack) || view === "practice";
   const quiz = snapshot.quiz;
   const context =
     view === "practice"
@@ -140,21 +146,25 @@ function Workspace({ snapshot }: { snapshot: SessionSnapshot }) {
   return (
     <section className="workspace" aria-label="Workspace">
       <div className="workspace-bar">
-        <div className="segmented" role="tablist" aria-label="Workspace view">
-          <button type="button" role="tab" aria-selected={view === "board"} data-active={view === "board"} onClick={() => session.setView("board")}>
-            <BoardIcon size={16} />
-            <span>{t("board", language)}</span>
-          </button>
-          <button type="button" role="tab" aria-selected={view === "practice"} data-active={view === "practice"} onClick={() => session.setView("practice")}>
-            <AppWindowIcon size={16} />
-            <span>Hisaab</span>
-          </button>
-          <span className="segmented-thumb" data-position={view === "board" ? "first" : "second"} aria-hidden="true" />
-        </div>
-        <div className="workspace-context">
-          {view === "practice" ? <span className="hisaab-dot" aria-hidden="true" /> : <span className="board-dot" aria-hidden="true" />}
-          <span className="truncate">{context}</span>
-        </div>
+        {showHisaabTab ? (
+          <div className="segmented" role="tablist" aria-label="Workspace view">
+            <span className="segmented-thumb" data-position={view === "board" ? "first" : "second"} aria-hidden="true" />
+            <button type="button" role="tab" aria-selected={view === "board"} data-active={view === "board"} onClick={() => session.setView("board")}>
+              {t("board", language)}
+            </button>
+            <button type="button" role="tab" aria-selected={view === "practice"} data-active={view === "practice"} onClick={() => session.setView("practice")}>
+              Hisaab
+            </button>
+          </div>
+        ) : (
+          <div className="workspace-name">{t("board", language)}</div>
+        )}
+        {/* Not a second "Board" next to the name. */}
+        {context !== t("board", language) ? (
+          <div className="workspace-context">
+            <span className="truncate">{context}</span>
+          </div>
+        ) : null}
       </div>
 
       <div className="workspace-body">
@@ -182,19 +192,19 @@ function QuizPanel({ snapshot }: { snapshot: SessionSnapshot }) {
   if (!question) return null;
   return (
     <div className="quiz-card" key={question.id}>
-      <div className="flex items-center justify-between gap-4">
+      <div className="quiz-head">
         <span className="eyebrow">{t("questionOf", language, { n: quiz.index + 1, total: quiz.total })}</span>
-        <div className="flex items-center gap-1.5" aria-hidden="true">
+        <div className="quiz-progress" aria-hidden="true">
           {pack.quiz.questions.map((candidate, index) => (
-            <span key={candidate.id} className="quiz-dot" data-state={index < quiz.index ? "done" : index === quiz.index ? "current" : "todo"} />
+            <span key={candidate.id} data-state={index < quiz.index ? "done" : index === quiz.index ? "current" : "todo"} />
           ))}
         </div>
       </div>
-      <p className="quiz-question mt-3">{pickLocalized(question.ask, language)}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <p className="quiz-question">{pickLocalized(question.ask, language)}</p>
+      <div className="quiz-foot">
         {quiz.awaiting && talk !== "listening" ? (
           <span className="answer-hint">
-            <MicIcon size={15} />
+            <MicIcon size={14} strokeWidth={2} />
             {t("sayYourAnswer", language)}
           </span>
         ) : null}
@@ -204,8 +214,8 @@ function QuizPanel({ snapshot }: { snapshot: SessionSnapshot }) {
             {t("listening", language)}
           </span>
         ) : null}
-        {quiz.attempts > 0 ? <span className="result-chip" data-tone="amber">{t("tryAgain", language)}</span> : null}
-        <span className="ml-auto text-[13px] text-fg-3">{t("correctSoFar", language, { n: quiz.correct })}</span>
+        {quiz.attempts > 0 ? <span className="result-chip">{t("tryAgain", language)}</span> : null}
+        <span className="quiz-score">{t("correctSoFar", language, { n: quiz.correct })}</span>
       </div>
     </div>
   );
@@ -230,15 +240,15 @@ function CoachPanel({ snapshot }: { snapshot: SessionSnapshot }) {
 
   const heardLine = talk === "listening" || talk === "transcribing" ? partial : lastHeard;
   const doneCount = steps.filter((step) => step.status === "done").length;
+  const handsOn = hasPractice(pack);
 
   return (
     <aside className="coach" aria-label="Curzor">
       <div className="coach-head">
-        <Orb talk={talk} size={54} />
+        <Orb talk={talk} size={36} />
         <div className="min-w-0">
-          <div className="text-[16px] font-semibold text-fg">Curzor</div>
+          <div className="coach-name">Curzor</div>
           <div className="coach-status" data-state={talk}>
-            <span className="coach-status-dot" aria-hidden="true" />
             {statusText}
           </div>
         </div>
@@ -279,11 +289,10 @@ function CoachPanel({ snapshot }: { snapshot: SessionSnapshot }) {
               <div className="section-head">
                 <span className="eyebrow">{tr("tryAsking")}</span>
               </div>
-              <div className="flex flex-col items-start gap-2 px-1">
+              <div className="ask-prompts">
                 {ASK_PROMPTS[language].map((prompt) => (
-                  <button key={prompt} type="button" className="prompt-chip" onClick={() => session.submitText(prompt)}>
-                    <SparkIcon size={14} className="text-blue" />
-                    <span>{prompt}</span>
+                  <button key={prompt} type="button" className="suggestion" onClick={() => session.submitText(prompt)}>
+                    “{prompt}”
                   </button>
                 ))}
               </div>
@@ -292,27 +301,31 @@ function CoachPanel({ snapshot }: { snapshot: SessionSnapshot }) {
         ) : phase === "quiz" && snapshot.quiz ? (
           <>
             <QuizPanel snapshot={snapshot} />
-            <div className="steps-summary" data-complete={steps.length > 0 && doneCount === steps.length}>
-              {doneCount === steps.length ? <CheckIcon size={14} strokeWidth={2.6} /> : <ListIcon size={14} />}
-              <span>
-                {tr("steps")}: {tr("stepsDoneOf", { n: doneCount, total: steps.length })}
-              </span>
-            </div>
+            {handsOn && steps.length > 0 ? (
+              <div className="steps-summary" data-complete={doneCount === steps.length}>
+                {doneCount === steps.length ? <CheckIcon size={14} strokeWidth={2.6} /> : null}
+                <span>
+                  {tr("steps")}: {tr("stepsDoneOf", { n: doneCount, total: steps.length })}
+                </span>
+              </div>
+            ) : null}
           </>
-        ) : (
+        ) : handsOn ? (
           <>
             <div className="section-head">
               <span className="eyebrow">{tr("steps")}</span>
-              {steps.length > 0 ? <span className="text-[12.5px] text-fg-3">{tr("stepsDoneOf", { n: doneCount, total: steps.length })}</span> : null}
+              {steps.length > 0 ? <span className="section-count">{tr("stepsDoneOf", { n: doneCount, total: steps.length })}</span> : null}
             </div>
-            {phase === "intro" || phase === "concept" ? <p className="mb-2 text-[13px] text-fg-3">{tr("stepsAppearHere")}</p> : null}
+            {phase === "intro" || phase === "concept" ? <p className="section-note">{tr("stepsAppearHere")}</p> : null}
             <StepList steps={steps} language={language} dim={phase === "intro" || phase === "concept"} frozen={phase !== "practice"} />
           </>
-        )}
+        ) : pack ? (
+          <LessonPlan phase={phase} questionCount={pack.quiz.questions.length} language={language} />
+        ) : null}
       </div>
 
       <div className="coach-controls">
-        <div className="flex flex-wrap gap-2">
+        <div className="chip-row">
           {phase === "done" && stats ? (
             <button type="button" className="chip" data-emphasis="true" onClick={() => session.openSkillCard()}>
               <TrophyIcon size={15} />
@@ -320,23 +333,23 @@ function CoachPanel({ snapshot }: { snapshot: SessionSnapshot }) {
             </button>
           ) : (
             <button type="button" className="chip" data-emphasis={waitingForNext} onClick={() => session.next()}>
-              <ArrowRightIcon size={15} />
               {tr("next")}
+              <ArrowRightIcon size={14} />
             </button>
           )}
           <button type="button" className="chip" onClick={() => session.repeat()}>
-            <RepeatIcon size={15} />
+            <RepeatIcon size={14} />
             {tr("repeat")}
           </button>
           {pack ? (
             <button type="button" className="chip" onClick={() => session.help()}>
-              <HelpIcon size={15} />
+              <HelpIcon size={14} />
               {tr("help")}
             </button>
           ) : null}
           {canCarryOn ? (
             <button type="button" className="chip chip-enter" data-emphasis="true" onClick={() => session.carryOn()}>
-              <PlayIcon size={14} />
+              <PlayIcon size={13} />
               {tr("carryOn")}
             </button>
           ) : null}
@@ -345,6 +358,30 @@ function CoachPanel({ snapshot }: { snapshot: SessionSnapshot }) {
         <TypeBox language={language} />
       </div>
     </aside>
+  );
+}
+
+/** A board-only lesson's two parts: learn on the board, then answer by voice. */
+function LessonPlan({ phase, questionCount, language }: { phase: Phase; questionCount: number; language: LanguageCode }) {
+  const learnDone = phase === "quiz" || phase === "done";
+  const rows = [
+    { id: "board", title: t("planBoard", language), status: learnDone ? "done" : "current" },
+    { id: "quiz", title: t("planQuiz", language, { n: questionCount }), status: phase === "done" ? "done" : learnDone ? "current" : "todo" },
+  ];
+  return (
+    <>
+      <div className="section-head">
+        <span className="eyebrow">{t("inThisLesson", language)}</span>
+      </div>
+      <ol className="step-list">
+        {rows.map((row, index) => (
+          <li key={row.id} className="step-row" data-status={row.status}>
+            <span className="step-mark">{row.status === "done" ? <CheckIcon size={13} strokeWidth={2.8} /> : index + 1}</span>
+            <span className="step-title">{row.title}</span>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
@@ -362,7 +399,7 @@ function StepList({ steps, language, dim, frozen }: { steps: StepItem[]; languag
         const status = frozen && step.status === "current" ? "todo" : step.status;
         return (
           <li key={step.id} ref={status === "current" ? currentRef : undefined} className="step-row" data-status={status}>
-            <span className="step-mark">{status === "done" ? <CheckIcon size={14} strokeWidth={2.6} /> : index + 1}</span>
+            <span className="step-mark">{status === "done" ? <CheckIcon size={13} strokeWidth={2.8} /> : index + 1}</span>
             <span className="step-title">{pickLocalized(step.title, language)}</span>
           </li>
         );
@@ -379,12 +416,10 @@ function MicButton({ snapshot }: { snapshot: SessionSnapshot }) {
   const labels = talkLabels(talk, pushToTalk.latched, (key) => t(key, language));
   return (
     <button ref={ref} type="button" className="mic-button" data-state={talk} aria-pressed={talk === "listening"} {...pushToTalk.handlers}>
-      <span className="mic-button-icon">
-        <MicIcon size={20} />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col items-start text-left">
-        <span className="truncate text-[15px] font-semibold">{labels.main}</span>
-        {labels.hint ? <span className="truncate text-[12px] opacity-60">{labels.hint}</span> : null}
+      <span className="mic-button-icon">{talk === "listening" ? <span className="live-dot" aria-hidden="true" /> : <MicIcon size={18} strokeWidth={2} />}</span>
+      <span className="mic-button-text">
+        <span className="mic-button-main">{labels.main}</span>
+        {labels.hint ? <span className="mic-button-hint">{labels.hint}</span> : null}
       </span>
       <span className="mic-bars" aria-hidden="true">
         <i />
@@ -409,7 +444,6 @@ function TypeBox({ language }: { language: LanguageCode }) {
   };
   return (
     <form className="type-box" onSubmit={submit}>
-      <KeyboardIcon size={17} className="shrink-0 text-fg-3" />
       <input
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -420,7 +454,7 @@ function TypeBox({ language }: { language: LanguageCode }) {
         spellCheck={false}
       />
       <button type="submit" className="type-send" disabled={!text.trim()} aria-label={t("send", language)}>
-        <SendIcon size={16} />
+        <SendIcon size={15} />
       </button>
     </form>
   );
@@ -443,31 +477,36 @@ function SkillCardModal({ snapshot }: { snapshot: SessionSnapshot }) {
     dialogRef.current?.focus({ preventScroll: true });
   }, []);
   if (!stats) return null;
-  const tiles: { value: string; label: string; tone?: "green" | "blue" | "amber" }[] = [
-    { value: `${stats.stepsDone}/${stats.stepsTotal}`, label: t("stepsDone", language), tone: "green" },
-    { value: String(stats.stepsWithoutHelp), label: t("withoutHelp", language), tone: "blue" },
-    { value: String(stats.mistakesCaught), label: t("mistakesCaught", language), tone: "amber" },
-    { value: `${stats.quizCorrect}/${stats.quizTotal}`, label: t("quizScore", language), tone: "green" },
+  const handsOn = stats.stepsTotal > 0;
+  const tiles: { value: string; label: string }[] = [
+    ...(handsOn
+      ? [
+          { value: `${stats.stepsDone}/${stats.stepsTotal}`, label: t("stepsDone", language) },
+          { value: String(stats.stepsWithoutHelp), label: t("withoutHelp", language) },
+          { value: String(stats.mistakesCaught), label: t("mistakesCaught", language) },
+        ]
+      : []),
+    { value: `${stats.quizCorrect}/${stats.quizTotal}`, label: t("quizScore", language) },
     { value: formatDuration(stats.durationMs), label: t("timeTaken", language) },
   ];
   return (
     <div className="modal-backdrop" role="presentation" onPointerDown={(event) => event.target === event.currentTarget && session.closeSkillCard()}>
       <div ref={dialogRef} tabIndex={-1} className="skill-modal" role="dialog" aria-modal="true" aria-labelledby="skill-card-title">
         <button type="button" className="modal-close" onClick={() => session.closeSkillCard()} aria-label={t("close", language)}>
-          <CloseIcon size={17} />
+          <CloseIcon size={16} strokeWidth={2.2} />
         </button>
-        <div className="success-badge" aria-hidden="true">
-          <CheckIcon size={38} strokeWidth={2.6} />
+        <div className="success-mark" aria-hidden="true">
+          <CheckIcon size={30} strokeWidth={2.6} />
         </div>
-        <div className="eyebrow mt-5 text-green">{t("skillEarned", language)}</div>
-        <h2 id="skill-card-title" className="mt-2 text-center text-[26px] font-semibold leading-tight text-fg">
+        <p className="skill-eyebrow">{t("skillEarned", language)}</p>
+        <h2 id="skill-card-title" className="skill-title">
           {pack ? pickLocalized(pack.title, language) : ""}
         </h2>
-        {pack ? <div className="mt-1 text-[13px] text-fg-3">{pack.skill}</div> : null}
+        {pack ? <p className="skill-sub">{pack.skill}</p> : null}
 
-        <div className="stats-grid">
+        <div className="stats" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
           {tiles.map((tile) => (
-            <div key={tile.label} className="stat-tile" data-tone={tile.tone ?? "plain"}>
+            <div key={tile.label} className="stat">
               <div className="stat-value">{tile.value}</div>
               <div className="stat-label">{tile.label}</div>
             </div>
@@ -476,30 +515,29 @@ function SkillCardModal({ snapshot }: { snapshot: SessionSnapshot }) {
 
         <div className="jobs-box">
           <div className="jobs-icon">
-            <BriefcaseIcon size={20} />
+            <BriefcaseIcon size={19} />
           </div>
           <div className="min-w-0">
-            <div className="text-[14px] font-semibold text-fg">{t("jobsTitle", language)}</div>
+            <div className="jobs-title">{t("jobsTitle", language)}</div>
             {pack ? (
-              <p className="mt-1 text-[13.5px] text-fg-2">
-                <span className="text-fg">{t("readyFor", language)}:</span> {pickLocalized(pack.jobRoles, language)}
+              <p className="jobs-line">
+                <span className="jobs-strong">{t("readyFor", language)}:</span> {pickLocalized(pack.jobRoles, language)}
               </p>
             ) : null}
-            <p className="mt-1 text-[13px] leading-relaxed text-fg-3">{t("jobsProof", language)}</p>
+            <p className="jobs-proof">{handsOn ? t("jobsProof", language) : t("jobsProofBoard", language)}</p>
             {stats.struggles.length > 0 ? (
-              <p className="mt-2 text-[13px] text-amber">
+              <p className="jobs-revise">
                 {t("toRevise", language)}: {stats.struggles.join(" · ")}
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="mt-6 flex w-full items-center justify-end gap-3">
-          <button type="button" className="btn-secondary" onClick={() => session.goHome()}>
+        <div className="skill-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => session.goHome()}>
             {t("home", language)}
           </button>
-          <button type="button" className="btn-primary" onClick={() => session.practiceAgain()}>
-            <RepeatIcon size={16} />
+          <button type="button" className="btn btn-primary" onClick={() => session.practiceAgain()}>
             {t("practiceAgain", language)}
           </button>
         </div>

@@ -1,15 +1,15 @@
 /* Curzor's pointer over the practice app (PointerOverlay.tsx, moved by
-   pointerMotion.ts). Nothing here takes the mouse. Curzor blue #3b8bff;
+   pointerMotion.ts). Nothing here takes the mouse. Curzor blue #0071e3;
    mistake red #ff453a. The arrow box (30×34.6, tip at 2.3,2.3) and the
    bubble offset (23,25 from the tip) are mirrored in pointerGeometry.ts. */
 
 .cz-ptr-layer {
-  --cz-ptr-accent: #3b8bff;
-  --cz-ptr-accent-deep: #2b74ec;
-  --cz-ptr-halo: rgba(59, 139, 255, 0.17);
-  --cz-ptr-glow: rgba(59, 139, 255, 0.34);
-  --cz-ptr-ping: rgba(59, 139, 255, 0.45);
-  --cz-ptr-bubble-glow: rgba(59, 139, 255, 0.32);
+  --cz-ptr-accent: #0071e3;
+  --cz-ptr-accent-deep: #0062c4;
+  --cz-ptr-halo: rgba(0, 113, 227, 0.15);
+  --cz-ptr-glow: rgba(0, 113, 227, 0.3);
+  --cz-ptr-ping: rgba(0, 113, 227, 0.45);
+  --cz-ptr-bubble-glow: rgba(0, 113, 227, 0.32);
   position: absolute;
   inset: 0;
   z-index: 2147483000;
@@ -97,7 +97,7 @@
   }
   70%,
   100% {
-    box-shadow: 0 0 0 14px rgba(59, 139, 255, 0);
+    box-shadow: 0 0 0 14px rgba(0, 113, 227, 0);
   }
 }
 
@@ -157,7 +157,7 @@
   height: 34.6px;
   overflow: visible;
   transform-origin: 2.3px 2.3px;
-  filter: drop-shadow(0 1.5px 1.5px rgba(6, 16, 38, 0.42)) drop-shadow(0 0 7px rgba(59, 139, 255, 0.62));
+  filter: drop-shadow(0 1.5px 1.5px rgba(6, 16, 38, 0.42)) drop-shadow(0 0 7px rgba(0, 113, 227, 0.62));
 }
 
 /* Mirrored so the tip always points at the element. */

@@ -1,14 +1,46 @@
-// Home: pick a language, hold the orb (or Space) and ask, or start a skill.
-// Everything here also works by voice: "GST bill hege maadodu?" opens the
-// GST lesson in the language you speak.
+// Home, laid out like a product page: a calm hero (what Curzor is, your
+// language, the talk button, things to try), then the job skills on a grey
+// band, one white tile each, and a dark tile for asking about anything.
+// Everything here also works by voice: "GST bill hege maadodu?" opens the GST
+// lesson in the language you speak.
 
-import { LANGUAGES, pickLocalized, type LanguageCode } from "../../../shared/languages";
+import { Fragment } from "react";
+import { LANGUAGES, pickLocalized, type LanguageCode, type Localized } from "../../../shared/languages";
 import type { PackSummary } from "../../../shared/pack";
-import { ArrowRightIcon, BoardIcon, ClockIcon, InfoIcon, ListIcon, ReceiptIcon, SparkIcon } from "./icons";
+import { InfoIcon } from "./icons";
 import { Orb, talkLabels, usePushToTalk } from "./Orb";
 import { useSessionController, useSnapshot } from "./sessionContext";
 import { EXAMPLE_PROMPTS, t, type UiKey } from "./strings";
-import { StatusBadges, Wordmark } from "./chrome";
+import { NavBar } from "./chrome";
+
+/** Home shows the lessons in this order (the flagship first); any others follow in the server's order. */
+const PACK_ORDER = ["gst-sales-invoice", "spreadsheet-sum", "upi-payment", "interview-intro", "igst-interstate-invoice"];
+
+function orderPacks(packs: PackSummary[]): PackSummary[] {
+  const rank = (id: string) => {
+    const index = PACK_ORDER.indexOf(id);
+    return index === -1 ? PACK_ORDER.length : index;
+  };
+  return [...packs].sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+/** The job area a lesson belongs to ("Office work"), when the pack names one. */
+function categoryOf(pack: PackSummary): Localized | null {
+  return (pack as PackSummary & { category?: Localized }).category ?? null;
+}
+
+/** "or hold Space" with the word Space drawn as a key. */
+function HintWithKey({ hint }: { hint: string }) {
+  const at = hint.indexOf("Space");
+  if (at === -1) return <span>{hint}</span>;
+  return (
+    <span>
+      {hint.slice(0, at)}
+      <kbd className="kbd">Space</kbd>
+      {hint.slice(at + "Space".length)}
+    </span>
+  );
+}
 
 export function HomeScreen() {
   const session = useSessionController();
@@ -18,105 +50,122 @@ export function HomeScreen() {
   const tr = (key: UiKey, vars?: Record<string, string | number>) => t(key, language, vars);
   const labels = talkLabels(talk, pushToTalk.latched, (key) => tr(key));
   const listening = talk === "listening";
+  const hasLiveOnlyLanguage = LANGUAGES.some((info) => !info.hasPreparedContent);
 
-  // Under the orb: live words while listening, else what Curzor just said.
+  // Under the button: live words while listening, else what Curzor is saying.
   const liveLine = listening || talk === "transcribing" ? partial : talk === "speaking" || talk === "thinking" ? caption : "";
 
   return (
     <div className="home-screen screen-enter" lang={language}>
-      <div className="home-backdrop" aria-hidden="true" />
-      <header className="relative z-10 flex items-center justify-between gap-6 px-8 pt-5">
-        <Wordmark />
-        <StatusBadges snapshot={snapshot} />
-      </header>
+      <NavBar snapshot={snapshot} />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-col items-center px-8 pb-10">
-        <section className="flex w-full flex-col items-center pt-[clamp(12px,2.6vh,40px)] text-center">
-          <h1 className="hero-title">{tr("heroLine")}</h1>
-          <p className="hero-sub mt-3 max-w-[720px]">{tr("heroSub")}</p>
+      <main>
+        <section className="hero">
+          <p className="hero-eyebrow">Curzor Voice</p>
+          <h1 className="hero-title">
+            {tr("heroLine")} <span className="hero-title-muted">{tr("heroLineMuted")}</span>
+          </h1>
+          <p className="hero-sub">{tr("heroSub")}</p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5" role="radiogroup" aria-label={tr("yourLanguage")}>
+          <div className="lang-seg" role="radiogroup" aria-label={tr("yourLanguage")}>
             {LANGUAGES.map((info) => (
               <button
                 key={info.code}
                 type="button"
                 role="radio"
                 aria-checked={info.code === language}
-                className="lang-chip"
+                className="lang-seg-item"
                 data-selected={info.code === language}
                 lang={info.code}
+                title={!info.hasPreparedContent ? tr("liveTutorNote") : undefined}
                 onClick={() => session.setLanguage(info.code)}
               >
-                <span className="lang-chip-name">{info.nativeName}</span>
-                {!info.hasPreparedContent ? <span className="lang-chip-tag">{tr("liveTutorOnly")}</span> : null}
+                {info.nativeName}
+                {!info.hasPreparedContent ? <sup className="footnote-mark">1</sup> : null}
               </button>
             ))}
           </div>
 
-          <div className="mt-[clamp(4px,1vh,24px)] flex flex-col items-center">
-            <button type="button" className="orb-button" aria-label={tr("holdToTalk")} aria-pressed={listening} {...pushToTalk.handlers}>
-              <Orb talk={talk} size={132} showMic />
+          <div className="talk">
+            <button type="button" className="talk-button" aria-label={tr("holdToTalk")} aria-pressed={listening} {...pushToTalk.handlers}>
+              <Orb talk={talk} size={92} showMic />
             </button>
-            <div className="mt-2 flex flex-col items-center gap-1" aria-live="polite">
-              <div className="text-[17px] font-semibold text-fg">{labels.main}</div>
-              {/* Live words while listening, Curzor's line while it answers, else the hint. */}
-              <div className="home-live-line">
-                {liveLine ? (
-                  <span key={liveLine} className="caption-in">
-                    {liveLine}
-                  </span>
-                ) : (
-                  <span className="flex items-center justify-center gap-2 text-[13px] text-fg-3">
-                    {labels.hint ? <span>{labels.hint}</span> : null}
-                    {talk === "idle" || talk === "speaking" ? <kbd className="kbd">Space</kbd> : null}
-                  </span>
-                )}
-              </div>
+            <div className="talk-label" aria-live="polite">
+              {labels.main}
+            </div>
+            <div className="talk-live" aria-live="polite">
+              {liveLine ? (
+                <span key={liveLine} className="caption-in">
+                  {liveLine}
+                </span>
+              ) : labels.hint ? (
+                <span className="talk-hint">
+                  <HintWithKey hint={labels.hint} />
+                </span>
+              ) : null}
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <span className="mr-1 text-[13px] text-fg-3">{tr("trySaying")}</span>
+          <div className="suggestions">
+            <span className="suggestions-label">{tr("trySaying")}</span>
             {EXAMPLE_PROMPTS[language].map((prompt) => (
-              <button key={prompt} type="button" className="prompt-chip" onClick={() => session.submitText(prompt)}>
-                <SparkIcon size={14} className="text-blue" />
-                <span>{prompt}</span>
+              <button key={prompt} type="button" className="suggestion" onClick={() => session.submitText(prompt)}>
+                “{prompt}”
               </button>
             ))}
           </div>
         </section>
 
-        <section className="mt-[clamp(16px,2.6vh,40px)] w-full">
-          <h2 className="section-title">{tr("skillsTitle")}</h2>
-          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4">
-            {packsStatus === "loading" ? <SkeletonCard /> : null}
-            {packsStatus === "error" ? <PacksErrorCard language={language} onRetry={() => void session.reconnect()} /> : null}
-            {packsStatus === "ready"
-              ? packs.map((pack) => (
-                  <PackCard
-                    key={pack.id}
-                    pack={pack}
-                    language={language}
-                    opening={snapshot.openingPackId === pack.id}
-                    disabled={snapshot.openingPackId !== null}
-                    onStart={() => void session.startPack(pack.id)}
-                  />
-                ))
-              : null}
-            <AskCard language={language} ready={config.llm.ready} onOpen={() => session.openAsk()} />
+        <section className="skills" aria-labelledby="skills-title">
+          <div className="skills-inner">
+            <h2 id="skills-title" className="skills-title">
+              {tr("skillsTitle")}
+            </h2>
+            <p className="skills-sub">{tr("skillsSub")}</p>
+
+            <div className="skills-grid">
+              {packsStatus === "loading" ? (
+                <>
+                  <SkeletonTile />
+                  <SkeletonTile />
+                  <SkeletonTile />
+                </>
+              ) : null}
+              {packsStatus === "error" ? <PacksErrorTile language={language} onRetry={() => void session.reconnect()} /> : null}
+              {packsStatus === "ready"
+                ? orderPacks(packs).map((pack) => (
+                    <PackTile
+                      key={pack.id}
+                      pack={pack}
+                      language={language}
+                      opening={snapshot.openingPackId === pack.id}
+                      disabled={snapshot.openingPackId !== null}
+                      onStart={() => void session.startPack(pack.id)}
+                    />
+                  ))
+                : null}
+              <AskTile language={language} ready={config.llm.ready} onOpen={() => session.openAsk()} />
+            </div>
           </div>
         </section>
 
-        <footer className="mt-8 flex items-center gap-2 text-[12.5px] text-fg-3">
-          <InfoIcon size={14} />
-          <span>{tr("footer")}</span>
+        <footer className="home-footer">
+          <div className="home-footer-inner">
+            {hasLiveOnlyLanguage ? (
+              <p>
+                <sup>1</sup> {tr("liveTutorNote")}
+              </p>
+            ) : null}
+            <p>{tr("footer")}</p>
+            <p className="home-footer-legal">Curzor Voice · India Runs on Voice 2026</p>
+          </div>
         </footer>
       </main>
     </div>
   );
 }
 
-function PackCard({
+function PackTile({
   pack,
   language,
   opening,
@@ -129,120 +178,87 @@ function PackCard({
   disabled: boolean;
   onStart: () => void;
 }) {
-  const appName = pack.app === "hisaab" ? "Hisaab" : pack.app;
+  const category = categoryOf(pack);
+  const handsOn = pack.stepCount > 0 && String(pack.app) !== "none";
+  const appName = pack.app === "hisaab" ? "Hisaab" : String(pack.app);
+  const meta = handsOn
+    ? [t("minutes", language, { n: pack.minutes }), t("stepsCount", language, { n: pack.stepCount }), t("practiceIn", language, { app: appName })]
+    : [t("minutes", language, { n: pack.minutes }), t("boardAndQuiz", language)];
   return (
-    <article className="skill-card">
-      <div className="flex items-start gap-4">
-        <div className="skill-card-icon">
-          <ReceiptIcon size={22} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-[19px] font-semibold leading-snug text-fg">{pickLocalized(pack.title, language)}</h3>
-            <span className="skill-tag mt-0.5 shrink-0">{pack.skill}</span>
-          </div>
-          <p className="mt-1 text-[14px] leading-relaxed text-fg-2">{pickLocalized(pack.subtitle, language)}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-fg-2">
-            <span className="inline-flex items-center gap-1.5">
-              <ClockIcon size={15} className="text-fg-3" />
-              {t("minutes", language, { n: pack.minutes })}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ListIcon size={15} className="text-fg-3" />
-              {t("stepsCount", language, { n: pack.stepCount })}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="hisaab-dot" aria-hidden="true" />
-              {t("practiceIn", language, { app: appName })}
-            </span>
-          </div>
-          <p className="mt-2 text-[13px] text-fg-3">
-            <span className="text-fg-2">{t("forRoles", language)}:</span> {pickLocalized(pack.jobRoles, language)}
-          </p>
-        </div>
-      </div>
-      <div className="mt-auto flex items-center justify-between gap-3 pt-4 pl-[62px]">
-        <div className="flex flex-wrap gap-1.5">
-          {pack.languages.map((code) => {
-            const info = LANGUAGES.find((candidate) => candidate.code === code);
-            return (
-              <span key={code} className="mini-lang" data-active={code === language} lang={code}>
-                {info?.nativeName ?? code}
-              </span>
-            );
-          })}
-        </div>
-        <button type="button" className="btn-primary" onClick={onStart} disabled={disabled}>
+    <article className="tile">
+      <p className="tile-eyebrow">
+        {category ? <span>{pickLocalized(category, language)}</span> : null}
+        {handsOn ? <span className="tile-eyebrow-accent">{t("handsOn", language)}</span> : null}
+      </p>
+      <h3 className="tile-title">{pickLocalized(pack.title, language)}</h3>
+      <p className="tile-copy">{pickLocalized(pack.subtitle, language)}</p>
+      <p className="tile-meta">
+        {meta.map((item, index) => (
+          <Fragment key={item}>
+            {index > 0 ? <span aria-hidden="true"> · </span> : null}
+            <span>{item}</span>
+          </Fragment>
+        ))}
+      </p>
+      <p className="tile-roles">
+        {t("forRoles", language)}: {pickLocalized(pack.jobRoles, language)}
+      </p>
+      <div className="tile-foot">
+        <span className="tile-langs">
+          {pack.languages.map((code) => LANGUAGES.find((info) => info.code === code)?.nativeName ?? code).join(" · ")}
+        </span>
+        <button type="button" className="btn btn-primary btn-sm" onClick={onStart} disabled={disabled}>
           {opening ? <span className="spinner" aria-hidden="true" /> : null}
           <span>{opening ? t("opening", language) : t("start", language)}</span>
-          {!opening ? <ArrowRightIcon size={17} /> : null}
         </button>
       </div>
     </article>
   );
 }
 
-function AskCard({ language, ready, onOpen }: { language: LanguageCode; ready: boolean; onOpen: () => void }) {
+function AskTile({ language, ready, onOpen }: { language: LanguageCode; ready: boolean; onOpen: () => void }) {
   return (
-    <article className="skill-card ask-card" data-disabled={!ready}>
-      <div className="flex items-start gap-4">
-        <div className="skill-card-icon skill-card-icon-violet">
-          <BoardIcon size={22} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-[19px] font-semibold leading-snug text-fg">{t("askAnythingBoard", language)}</h3>
-            <span className="skill-tag mt-0.5 shrink-0">AI</span>
-          </div>
-          <p className="mt-1 text-[14px] leading-relaxed text-fg-2">{t("askAnythingSub", language)}</p>
-          {!ready ? (
-            <p className="key-note mt-3">
-              <InfoIcon size={15} className="shrink-0" />
-              <span>{t("needsAiKey", language)}</span>
-            </p>
-          ) : null}
-        </div>
-      </div>
-      <div className="mt-auto flex items-center justify-end pt-4">
-        <button type="button" className={ready ? "btn-primary" : "btn-secondary"} onClick={onOpen} disabled={!ready}>
-          <span>{t("open", language)}</span>
-          <ArrowRightIcon size={17} />
+    <article className="tile tile-dark" data-disabled={!ready}>
+      <p className="tile-eyebrow">{t("askAnything", language)}</p>
+      <h3 className="tile-title">{t("askAnythingBoard", language)}</h3>
+      <p className="tile-copy">{t("askAnythingSub", language)}</p>
+      {!ready ? (
+        <p className="tile-note">
+          <InfoIcon size={15} className="shrink-0" />
+          <span>{t("needsAiKey", language)}</span>
+        </p>
+      ) : null}
+      <div className="tile-foot">
+        <span />
+        <button type="button" className="btn btn-light btn-sm" onClick={onOpen} disabled={!ready}>
+          {t("askCta", language)}
         </button>
       </div>
     </article>
   );
 }
 
-function SkeletonCard() {
+function SkeletonTile() {
   return (
-    <div className="skill-card" aria-hidden="true">
-      <div className="flex gap-4">
-        <div className="skeleton h-11 w-11 shrink-0 rounded-[12px]" />
-        <div className="flex-1">
-          <div className="skeleton h-5 w-3/4 rounded-md" />
-          <div className="skeleton mt-3 h-4 w-full rounded-md" />
-          <div className="skeleton mt-2 h-4 w-2/3 rounded-md" />
-        </div>
-      </div>
-      <div className="skeleton mt-6 h-10 w-28 self-end rounded-full" />
+    <div className="tile" aria-hidden="true">
+      <div className="skeleton h-3 w-24 rounded-full" />
+      <div className="skeleton mt-4 h-7 w-3/4 rounded-lg" />
+      <div className="skeleton mt-4 h-4 w-full rounded-md" />
+      <div className="skeleton mt-2 h-4 w-2/3 rounded-md" />
+      <div className="skeleton mt-auto h-8 w-20 self-end rounded-full" />
     </div>
   );
 }
 
-function PacksErrorCard({ language, onRetry }: { language: LanguageCode; onRetry: () => void }) {
+function PacksErrorTile({ language, onRetry }: { language: LanguageCode; onRetry: () => void }) {
   return (
-    <article className="skill-card error-card">
-      <div className="flex items-start gap-4">
-        <div className="skill-card-icon skill-card-icon-amber">
-          <InfoIcon size={22} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[18px] font-semibold leading-snug text-fg">{t("packsFailed", language)}</h3>
-          <p className="mt-1 text-[14px] leading-relaxed text-fg-2">{t("packsFailedHint", language)}</p>
-        </div>
-      </div>
-      <div className="mt-auto flex justify-end pt-4">
-        <button type="button" className="btn-secondary" onClick={onRetry}>
+    <article className="tile">
+      <p className="tile-eyebrow tile-eyebrow-accent">{t("tryAgain", language)}</p>
+      <h3 className="tile-title">{t("packsFailed", language)}</h3>
+      <p className="tile-copy">{t("packsFailedHint", language)}</p>
+      <div className="tile-foot">
+        <span />
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
           {t("tryAgain", language)}
         </button>
       </div>

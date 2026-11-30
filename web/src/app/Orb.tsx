@@ -1,7 +1,8 @@
-// Curzor's orb (idle breathes, listening follows the mic level, thinking spins
-// a ring, speaking glows) and the push-to-talk behaviour shared by the Home
-// orb and the coach panel's mic button: press and hold to talk, or tap once
-// to keep listening and tap again to send.
+// Curzor's voice mark (a plain blue circle: idle is still, listening grows a
+// ring with the mic level, thinking turns a thin arc, speaking moves four
+// bars) and the push-to-talk behaviour shared by the Home talk button and the
+// coach panel's mic button: press and hold to talk, or tap once to keep
+// listening and tap again to send.
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { MicIcon } from "./icons";
@@ -76,30 +77,32 @@ export function usePushToTalk(): PushToTalk {
 type OrbProps = {
   talk: TalkState;
   size: number;
-  /** Shows the mic glyph in the middle (the Home orb is the talk button itself). */
+  /** Shows the mic glyph in the middle (the Home talk button); otherwise four voice bars (Curzor's avatar). */
   showMic?: boolean;
   className?: string;
 };
 
-/** The glowing sphere. Purely visual; wrap it in a button to make it talk. */
+/** Curzor's voice mark. Purely visual; wrap it in a button to make it talk. */
 export function Orb({ talk, size, showMic = false, className = "" }: OrbProps) {
   const ref = useRef<HTMLDivElement>(null);
   useLevelVariable(ref, talk === "listening");
   const style = { "--orb-size": `${size}px` } as CSSProperties;
   return (
-    <div ref={ref} className={`orb ${className}`} data-state={talk} style={style} aria-hidden="true">
-      <div className="orb-glow" />
-      <div className="orb-ripple orb-ripple-a" />
-      <div className="orb-ripple orb-ripple-b" />
-      <div className="orb-ring" />
-      <div className="orb-core">
-        <div className="orb-sheen" />
-      </div>
-      {showMic ? (
-        <div className="orb-mic">
-          <MicIcon size={Math.round(size * 0.26)} strokeWidth={1.7} />
-        </div>
-      ) : null}
+    <div ref={ref} className={`voice-mark ${className}`} data-state={talk} data-kind={showMic ? "mic" : "bars"} style={style} aria-hidden="true">
+      <span className="voice-mark-ring" />
+      <span className="voice-mark-arc" />
+      <span className="voice-mark-core">
+        {showMic ? (
+          <MicIcon size={Math.round(size * 0.3)} strokeWidth={1.9} />
+        ) : (
+          <span className="voice-bars">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </span>
     </div>
   );
 }

@@ -1,8 +1,10 @@
-# Curzor: learn job software by voice, in your own language
+# Curzor: learn job skills by voice, in your own language
 
 **India Runs on Voice (Scaler × Wispr Flow), Round 2 · Theme: Livelihoods and small business**
 
-Curzor is a voice tutor for job software. You ask out loud in Kannada, Hindi or a mix (*"GST bill hege maadodu?"*). Curzor explains the idea on a whiteboard that draws itself while it talks. Then it teaches you on the software: it points an arrow at the right button, waits while you do the step, **checks that you actually did it**, and catches you when you click the wrong thing. A spoken quiz and a skill card finish the lesson.
+Curzor is a voice tutor for the skills a job needs. You ask out loud in Kannada, Hindi or a mix (*"GST bill hege maadodu?"*, *"Excel nalli SUM hege?"*). Curzor explains the idea on a whiteboard that draws itself while it talks. For software skills it then teaches you on the software: it points an arrow at the right button, waits while you do the step, **checks that you actually did it**, and catches you when you click the wrong thing. A spoken quiz and a skill card finish every lesson.
+
+**Lessons in this build:** making a GST sales invoice and billing a customer in another state (both hands-on in Hisaab, a practice billing app), adding up a column with SUM in a spreadsheet, taking a UPI payment safely, and answering "Tell me about yourself" in a job interview. With the AI tutor on, you can ask about any topic and Curzor teaches it on the board.
 
 - **Live demo (no keys, prepared lessons with your browser's voice; use Chrome or Edge):** https://arun-sanjay.github.io/curzor-voice/
 - **Demo video:** _link added at submission_
@@ -38,7 +40,7 @@ To switch on the live AI tutor and Indian-language voices, copy `.env.example` t
 2. Pick a language: **ಕನ್ನಡ**, **हिन्दी** or **English**.
 3. **Hold Space** (or press and hold the blue mic) and say *"GST bill hege maadodu?"* / *"GST बिल कैसे बनाते हैं?"* / *"How do I make a GST bill?"*, then let go. No microphone? Click one of the example chips, or type in the box.
 4. Watch the board draw while Curzor talks. Hold Space any time to interrupt with a question, then say *"carry on"*.
-5. Say **"next"** (*mundhe* / *aage*) to move to **Hisaab**. Follow the blue arrow. Try clicking **Purchase Bill** first: Curzor catches it.
+5. Say **"next"** (*munde* / *aage*) to move to **Hisaab**. Follow the blue arrow. Try clicking **Purchase Bill** first: Curzor catches it.
 6. Answer the spoken quiz, then see your skill card.
 
 ## What it does
@@ -49,7 +51,7 @@ To switch on the live AI tutor and Indian-language voices, copy `.env.example` t
 4. **Check by voice.** A spoken quiz, graded by Claude or offline by keywords, with a hint and a re-explanation from another angle on a wrong answer.
 5. **Skill card.** Steps done without help, mistakes caught, quiz score and time: what a skilling centre would track.
 
-Every skill is a **skill pack** (`packs/*.json`): the board narration, the practice steps with their state checks and common mistakes, the quiz, and prepared answers. A new skill needs no code.
+Every skill is a **skill pack** (`packs/*.json`): the board narration, the quiz and prepared answers, plus, for hands-on skills, the practice steps with their state checks and common mistakes. A pack without a practice app is a board lesson with a voice quiz. A new skill needs no code.
 
 ## How it works
 

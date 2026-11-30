@@ -19,7 +19,7 @@ The video has one job: show a learner doing a real task **by voice**, in Kannada
 | 3 | 0:22–0:52 | 30 s | Board + interrupt | The GST diagram builds with the Kannada voice → you cut in with the IGST question → Curzor stops, answers, adds a note → you say "carry on" → it finishes the board |
 | 4 | 0:52–1:44 | 52 s | Hisaab: do, check, catch | Arrow on **Sales Invoice** → **mistake 1** (Purchase Bill) caught → steps tick → a question by voice mid-step → **mistake 2** (10 in Rate) caught → Tax Details → Save → Print |
 | 5 | 1:44–2:14 | 30 s | Quiz + skill card | Q1 answered wrong on purpose → re-explained → right; Q2 and Q3 quickly; skill card |
-| 6 | 2:14–2:34 | 20 s | Hindi switch | Tap **हिन्दी** → one Hindi question → Curzor answers in Hindi on the board |
+| 6 | 2:14–2:34 | 20 s | Hindi + a second job skill | Tap **हिन्दी** → "Excel में SUM कैसे करें?" → the spreadsheet lesson draws on the board in Hindi |
 | 7 | 2:34–2:50 | 16 s | Close | Closing card (section 3) + voice-over |
 
 Shot 4 is the heart of the video. If you run long, trim shot 6 first, then jump-cut the middle of the board build in shot 3, then Q2/Q3 in shot 5. Never cut the two caught mistakes.
@@ -117,15 +117,15 @@ Curzor re-explains from another angle (*"ಇನ್ನೊಂದು ರೀತಿ �
 
 Hold on the **skill card** for 3 seconds: steps done without help, mistakes caught, quiz score.
 
-### Shot 6: Hindi switch (2:14–2:34)
+### Shot 6: Hindi and a second job skill (2:14–2:34)
 
-Tap **हिन्दी** on the language bar (skip the tap if the build switches language by itself when it hears Hindi). Hold Space:
+This shot shows that Curzor is not only for billing. Go back **Home** (top left). On the way, the job-skill tiles (billing, spreadsheets, UPI, interviews) are on screen for a second. Tap **हिन्दी** on the language bar, then hold Space:
 
-> **एक्सेल में सैलरी का टोटल कैसे निकालें?**
-> *(Excel mein salary ka total kaise nikālein?)*
-> "How do I total salaries in Excel?"
+> **Excel में SUM कैसे करें?**
+> *(Excel mein SUM kaise karein?)*
+> "How do I use SUM in Excel?"
 
-Curzor answers in Hindi and draws the idea on the board (SUM over the salary column). **This needs the Claude key** (there is no Excel pack). If it runs long, say **"ठीक है, आगे चलिए"** *(theek hai, aage chaliye)* "OK, go on", or cut in the edit. Safer backup lines are in section 4.
+Curzor opens the spreadsheet lesson (*"Spreadsheet में column का total निकालना"*) and explains it in Hindi. The board draws column B (B2 to B6, five days of sales), the formula **=SUM(B2:B6)** and the total **Rs 6,000**. This is a prepared lesson (`packs/spreadsheet-sum.json`), so it works with or without the Claude key. Let it run about 15 seconds, then cut to the closing card.
 
 ### Handy commands (work even with no Claude key)
 
@@ -155,12 +155,12 @@ Voice-over: "Young Indians want billing and office jobs. The software is in Engl
 
 **Closing card (2:34–2:50).** Text on screen:
 
-> **Curzor:** learn job software by voice, in your own language.
+> **Curzor:** learn job skills by voice, in your own language.
 > Runs with one command: `docker compose up`
 > Still teaches with **no AI keys**
 > Every skill is a **skill pack**: any job skill can be added
 
-Voice-over: "Curzor teaches on a board, points at the right button, checks every step and catches mistakes, in Kannada, Hindi and English. It runs with one command and still teaches with no AI keys. Curzor: learn job software by voice."
+Voice-over: "Curzor teaches on a board, points at the right button, checks every step and catches mistakes, in Kannada, Hindi and English. It runs with one command and still teaches with no AI keys. Curzor: learn job skills by voice."
 
 > [Arun: the plan's last line was "Built by voice with Wispr Flow." Add it to the closing card and voice-over **only if it is true**. Otherwise leave it out.]
 

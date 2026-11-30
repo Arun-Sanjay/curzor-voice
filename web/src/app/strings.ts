@@ -8,29 +8,82 @@ import { pickLocalized, type LanguageCode, type Localized } from "../../../share
 
 export const UI = {
   // ── Home ──────────────────────────────────────────────────────────────────
+  /** The headline, in two tones: heroLine dark, heroLineMuted grey after it. */
   heroLine: {
-    en: "Learn job software by talking, in your own language.",
-    kn: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಮಾತನಾಡುತ್ತಾ ಕೆಲಸದ software ಕಲಿಯಿರಿ.",
-    hi: "अपनी भाषा में बोलकर काम का software सीखिए।",
-    ta: "உங்கள் மொழியிலேயே பேசி, வேலைக்கான software கற்றுக்கொள்ளுங்கள்.",
-    te: "మీ భాషలోనే మాట్లాడుతూ ఉద్యోగానికి కావాల్సిన software నేర్చుకోండి.",
+    en: "Learn job skills by talking.",
+    kn: "ಮಾತನಾಡುತ್ತಲೇ ಕೆಲಸದ ಕೌಶಲ ಕಲಿಯಿರಿ.",
+    hi: "बोलकर काम के हुनर सीखिए।",
+    ta: "பேசியே வேலைத் திறன்களைக் கற்றுக்கொள்ளுங்கள்.",
+    te: "మాట్లాడుతూనే ఉద్యోగ నైపుణ్యాలు నేర్చుకోండి.",
+  },
+  heroLineMuted: {
+    en: "In your own language.",
+    kn: "ನಿಮ್ಮದೇ ಭಾಷೆಯಲ್ಲಿ.",
+    hi: "अपनी ही भाषा में।",
+    ta: "உங்கள் சொந்த மொழியில்.",
+    te: "మీ సొంత భాషలో.",
   },
   heroSub: {
-    en: "Curzor explains on a board, points at the right button and checks every step you do.",
-    kn: "Curzor ಬೋರ್ಡ್ ಮೇಲೆ ವಿವರಿಸುತ್ತದೆ, ಸರಿಯಾದ button ತೋರಿಸುತ್ತದೆ, ನೀವು ಮಾಡುವ ಪ್ರತಿ ಹಂತವನ್ನೂ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
-    hi: "Curzor बोर्ड पर समझाता है, सही button दिखाता है और आपका हर step जाँचता है।",
-    ta: "Curzor பலகையில் விளக்கும், சரியான button-ஐக் காட்டும், நீங்கள் செய்யும் ஒவ்வொரு படியையும் சரிபார்க்கும்.",
-    te: "Curzor బోర్డుపై వివరిస్తుంది, సరైన button చూపిస్తుంది, మీరు చేసే ప్రతి దశనూ తనిఖీ చేస్తుంది.",
+    en: "Ask out loud. Curzor explains it on a whiteboard, shows you where to click, and checks every step you do.",
+    kn: "ಮಾತನಾಡಿ ಕೇಳಿ. Curzor ಬೋರ್ಡ್ ಮೇಲೆ ವಿವರಿಸುತ್ತದೆ, ಎಲ್ಲಿ click ಮಾಡಬೇಕು ಎಂದು ತೋರಿಸುತ್ತದೆ, ನೀವು ಮಾಡುವ ಪ್ರತಿ ಹಂತವನ್ನೂ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+    hi: "बोलकर पूछिए। Curzor बोर्ड पर समझाता है, दिखाता है कहाँ click करना है, और आपका हर step जाँचता है।",
+    ta: "பேசிக் கேளுங்கள். Curzor பலகையில் விளக்கும், எங்கே click செய்வது என்று காட்டும், நீங்கள் செய்யும் ஒவ்வொரு படியையும் சரிபார்க்கும்.",
+    te: "మాట్లాడి అడగండి. Curzor బోర్డుపై వివరిస్తుంది, ఎక్కడ click చేయాలో చూపిస్తుంది, మీరు చేసే ప్రతి దశనూ తనిఖీ చేస్తుంది.",
   },
   yourLanguage: { en: "Your language", kn: "ನಿಮ್ಮ ಭಾಷೆ", hi: "आपकी भाषा", ta: "உங்கள் மொழி", te: "మీ భాష" },
   liveTutorOnly: { en: "Live tutor", kn: "ಲೈವ್ ಟ್ಯೂಟರ್", hi: "लाइव ट्यूटर", ta: "நேரடி ஆசிரியர்", te: "లైవ్ ట్యూటర్" },
   trySaying: { en: "Try saying", kn: "ಹೀಗೆ ಹೇಳಿ ನೋಡಿ", hi: "ऐसे बोलकर देखिए", ta: "இப்படிச் சொல்லிப் பாருங்கள்", te: "ఇలా చెప్పి చూడండి" },
   skillsTitle: {
-    en: "Skills you can learn",
-    kn: "ನೀವು ಕಲಿಯಬಹುದಾದ ಕೌಶಲಗಳು",
-    hi: "ये skills सीखिए",
-    ta: "நீங்கள் கற்கக்கூடிய திறன்கள்",
-    te: "మీరు నేర్చుకోగల నైపుణ్యాలు",
+    en: "Learn a job skill.",
+    kn: "ಒಂದು ಕೆಲಸದ ಕೌಶಲ ಕಲಿಯಿರಿ.",
+    hi: "काम का एक हुनर सीखिए।",
+    ta: "ஒரு வேலைத் திறனைக் கற்றுக்கொள்ளுங்கள்.",
+    te: "ఒక ఉద్యోగ నైపుణ్యం నేర్చుకోండి.",
+  },
+  skillsSub: {
+    en: "Each lesson takes a few minutes. Curzor explains on the board, then checks what you learned by voice.",
+    kn: "ಪ್ರತಿ ಪಾಠ ಕೆಲವೇ ನಿಮಿಷ. Curzor ಬೋರ್ಡ್ ಮೇಲೆ ವಿವರಿಸುತ್ತದೆ, ನಂತರ ನೀವು ಕಲಿತದ್ದನ್ನು ಮಾತಿನಲ್ಲೇ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+    hi: "हर पाठ बस कुछ मिनट का। Curzor बोर्ड पर समझाता है, फिर आपने जो सीखा उसे बोलकर जाँचता है।",
+    ta: "ஒவ்வொரு பாடமும் சில நிமிடங்களே. Curzor பலகையில் விளக்கும், பிறகு நீங்கள் கற்றதைக் குரலிலேயே சரிபார்க்கும்.",
+    te: "ప్రతి పాఠం కొన్ని నిమిషాలే. Curzor బోర్డుపై వివరిస్తుంది, తర్వాత మీరు నేర్చుకున్నదాన్ని మాటల్లోనే తనిఖీ చేస్తుంది.",
+  },
+  handsOn: { en: "Hands-on", kn: "ಕೈಯಾರೆ ಅಭ್ಯಾಸ", hi: "करके सीखें", ta: "செய்து கற்றல்", te: "చేసి నేర్చుకోండి" },
+  boardAndQuiz: {
+    en: "Board lesson and voice quiz",
+    kn: "ಬೋರ್ಡ್ ಪಾಠ ಮತ್ತು ಮಾತಿನ ಪ್ರಶ್ನೆಗಳು",
+    hi: "बोर्ड पर पाठ और बोलकर सवाल",
+    ta: "பலகைப் பாடம், குரல் வினாக்கள்",
+    te: "బోర్డు పాఠం, మాటల క్విజ్",
+  },
+  askCta: { en: "Ask a question", kn: "ಪ್ರಶ್ನೆ ಕೇಳಿ", hi: "सवाल पूछिए", ta: "கேள்வி கேளுங்கள்", te: "ప్రశ్న అడగండి" },
+  liveTutorNote: {
+    en: "Tamil and Telugu work with the live AI tutor.",
+    kn: "ತಮಿಳು ಮತ್ತು ತೆಲುಗು ಲೈವ್ AI ಟ್ಯೂಟರ್ ಜೊತೆ ಕೆಲಸ ಮಾಡುತ್ತವೆ.",
+    hi: "तमिल और तेलुगु लाइव AI ट्यूटर के साथ चलते हैं।",
+    ta: "தமிழும் தெலுங்கும் நேரடி AI ஆசிரியருடன் இயங்கும்.",
+    te: "తమిళం, తెలుగు లైవ్ AI ట్యూటర్‌తో పనిచేస్తాయి.",
+  },
+  inThisLesson: { en: "In this lesson", kn: "ಈ ಪಾಠದಲ್ಲಿ", hi: "इस पाठ में", ta: "இந்தப் பாடத்தில்", te: "ఈ పాఠంలో" },
+  planBoard: {
+    en: "Learn it on the board",
+    kn: "ಬೋರ್ಡ್ ಮೇಲೆ ಕಲಿಯಿರಿ",
+    hi: "बोर्ड पर सीखिए",
+    ta: "பலகையில் கற்றுக்கொள்ளுங்கள்",
+    te: "బోర్డుపై నేర్చుకోండి",
+  },
+  planQuiz: {
+    en: "Answer {n} questions by voice",
+    kn: "{n} ಪ್ರಶ್ನೆಗಳಿಗೆ ಮಾತಿನಲ್ಲಿ ಉತ್ತರಿಸಿ",
+    hi: "{n} सवालों के जवाब बोलकर दीजिए",
+    ta: "{n} கேள்விகளுக்குக் குரலில் பதில் சொல்லுங்கள்",
+    te: "{n} ప్రశ్నలకు మాటల్లో జవాబు చెప్పండి",
+  },
+  jobsProofBoard: {
+    en: "You answered by voice, and Curzor checked every answer - not just watched a video.",
+    kn: "ನೀವು ಮಾತಿನಲ್ಲೇ ಉತ್ತರಿಸಿದಿರಿ, Curzor ಪ್ರತಿ ಉತ್ತರವನ್ನೂ ಪರಿಶೀಲಿಸಿತು - ಬರೀ video ನೋಡಿದ್ದಲ್ಲ.",
+    hi: "आपने बोलकर जवाब दिए और Curzor ने हर जवाब जाँचा - सिर्फ़ video नहीं देखा।",
+    ta: "நீங்கள் குரலில் பதில் சொன்னீர்கள், Curzor ஒவ்வொரு பதிலையும் சரிபார்த்தது - வெறும் video பார்க்கவில்லை.",
+    te: "మీరు మాటల్లో జవాబులు చెప్పారు, Curzor ప్రతి జవాబునూ తనిఖీ చేసింది - కేవలం video చూడలేదు.",
   },
   loadingLessons: { en: "Loading lessons…", kn: "ಪಾಠಗಳು ಬರುತ್ತಿವೆ…", hi: "पाठ आ रहे हैं…", ta: "பாடங்கள் வருகின்றன…", te: "పాఠాలు వస్తున్నాయి…" },
   packsFailed: {
@@ -57,14 +110,14 @@ export const UI = {
   forRoles: { en: "For", kn: "ಯಾರಿಗೆ", hi: "किसके लिए", ta: "யாருக்கு", te: "ఎవరికి" },
   askAnything: { en: "Ask anything", kn: "ಏನು ಬೇಕಾದರೂ ಕೇಳಿ", hi: "कुछ भी पूछिए", ta: "எதையும் கேளுங்கள்", te: "ఏదైనా అడగండి" },
   askAnythingBoard: {
-    en: "Ask anything on the board",
+    en: "Ask about anything.",
     kn: "ಬೋರ್ಡ್ ಮೇಲೆ ಏನು ಬೇಕಾದರೂ ಕೇಳಿ",
     hi: "बोर्ड पर कुछ भी पूछिए",
     ta: "பலகையில் எதையும் கேளுங்கள்",
     te: "బోర్డుపై ఏదైనా అడగండి",
   },
   askAnythingSub: {
-    en: "Any topic, explained by voice and drawn while you listen.",
+    en: "Any topic, any job. Curzor explains it by voice and draws it on the board while you listen.",
     kn: "ಯಾವುದೇ ವಿಷಯ: ಧ್ವನಿಯಲ್ಲಿ ವಿವರಣೆ, ಜೊತೆಜೊತೆಗೆ ಚಿತ್ರ.",
     hi: "कोई भी विषय: आवाज़ में समझाया, साथ-साथ बोर्ड पर बनाया।",
     ta: "எந்தத் தலைப்பும்: குரலில் விளக்கம், கூடவே படம்.",
@@ -79,7 +132,7 @@ export const UI = {
   },
   open: { en: "Open", kn: "ತೆರೆಯಿರಿ", hi: "खोलें", ta: "திற", te: "తెరవండి" },
   footer: {
-    en: "Works with no keys: prepared lessons + your browser voice",
+    en: "Works without any keys: the prepared lessons run with your browser's own voice.",
     kn: "Key ಇಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ: ಸಿದ್ಧ ಪಾಠಗಳು + ನಿಮ್ಮ browser ಧ್ವನಿ",
     hi: "बिना key के भी चलता है: तैयार पाठ + आपके browser की आवाज़",
     ta: "Key இல்லாமலும் இயங்கும்: தயார் பாடங்கள் + உங்கள் browser குரல்",
@@ -395,18 +448,18 @@ export function fill(template: string, vars?: Record<string, string | number>): 
 
 /** Example requests for the Home chips: clicking one sends it as if spoken. */
 export const EXAMPLE_PROMPTS: Record<LanguageCode, string[]> = {
-  kn: ["GST bill hege maadodu?", "GST ಬಿಲ್ ಹೇಗೆ ಮಾಡೋದು?", "IGST andre enu?"],
-  hi: ["GST बिल कैसे बनाते हैं?", "GST bill kaise banaye?", "IGST क्या है?"],
-  en: ["How do I make a GST bill?", "What is IGST?", "Teach me a sales invoice"],
-  ta: ["GST பில் எப்படி போடுவது?", "IGST என்றால் என்ன?", "How do I make a GST bill?"],
-  te: ["GST బిల్ ఎలా చేయాలి?", "IGST అంటే ఏమిటి?", "How do I make a GST bill?"],
+  kn: ["GST ಬಿಲ್ ಹೇಗೆ ಮಾಡೋದು?", "Excel ನಲ್ಲಿ SUM ಹೇಗೆ ಮಾಡೋದು?", "UPI payment ಹೇಗೆ check ಮಾಡೋದು?", "Interview ನಲ್ಲಿ ನನ್ನ ಬಗ್ಗೆ ಹೇಗೆ ಹೇಳೋದು?"],
+  hi: ["GST बिल कैसे बनाते हैं?", "Excel में SUM कैसे करें?", "UPI payment कैसे check करें?", "Interview में अपने बारे में क्या बोलूँ?"],
+  en: ["How do I make a GST bill?", "How do I total a column in Excel?", "How do I check a UPI payment?", "How do I answer tell me about yourself?"],
+  ta: ["GST பில் எப்படி போடுவது?", "Excel-இல் SUM எப்படி?", "UPI payment எப்படி check செய்வது?"],
+  te: ["GST బిల్ ఎలా చేయాలి?", "Excel లో SUM ఎలా?", "UPI payment ఎలా check చేయాలి?"],
 };
 
 /** Ask mode: example questions for any topic, sent as if spoken. */
 export const ASK_PROMPTS: Record<LanguageCode, string[]> = {
-  kn: ["UPI hege kelsa maadutte?", "Balance sheet andre enu?", "EMI andre enu?"],
-  hi: ["UPI कैसे काम करता है?", "Balance sheet क्या होती है?", "EMI क्या होता है?"],
-  en: ["How does UPI work?", "What is a balance sheet?", "Explain EMI with an example"],
-  ta: ["UPI எப்படி வேலை செய்கிறது?", "Balance sheet என்றால் என்ன?", "EMI என்றால் என்ன?"],
-  te: ["UPI ఎలా పనిచేస్తుంది?", "Balance sheet అంటే ఏమిటి?", "EMI అంటే ఏమిటి?"],
+  kn: ["UPI hege kelsa maadutte?", "AI ಅಂದರೆ ಏನು?", "EMI andre enu?"],
+  hi: ["UPI कैसे काम करता है?", "AI क्या है?", "EMI क्या होता है?"],
+  en: ["How does UPI work?", "What is AI, in simple words?", "Explain EMI with an example"],
+  ta: ["UPI எப்படி வேலை செய்கிறது?", "AI என்றால் என்ன?", "EMI என்றால் என்ன?"],
+  te: ["UPI ఎలా పనిచేస్తుంది?", "AI అంటే ఏమిటి?", "EMI అంటే ఏమిటి?"],
 };

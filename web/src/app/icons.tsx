@@ -221,23 +221,23 @@ export const TrophyIcon = (props: IconProps) => (
   </Icon>
 );
 
-/** Curzor's mark: the blue cursor arrow (same shape as the favicon). */
-export function CurzorMark({ size = 30 }: { size?: number }) {
+export const ChevronLeftIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="m15 6-6 6 6 6" />
+  </Icon>
+);
+
+export const ChevronRightIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="m9 6 6 6-6 6" />
+  </Icon>
+);
+
+/** Curzor's mark: the cursor arrow (the favicon's shape), in the text colour, as a plain logo glyph. */
+export function CurzorMark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="curzor-mark-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7db3ff" />
-          <stop offset="0.55" stopColor="#3b8bff" />
-          <stop offset="1" stopColor="#1f63e0" />
-        </linearGradient>
-        <linearGradient id="curzor-mark-tile" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a1a20" />
-          <stop offset="1" stopColor="#0b0b0f" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#curzor-mark-tile)" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
-      <path d="M18 14 L46 34 L33 36 L40 50 L34 53 L27 39 L18 47 Z" fill="url(#curzor-mark-fill)" />
+      <path d="M14 8 L50 34 L33 36.5 L42 54 L34.5 57.5 L26 40 L14 51 Z" fill="currentColor" />
     </svg>
   );
 }

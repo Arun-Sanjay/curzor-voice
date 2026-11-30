@@ -30,8 +30,8 @@ const uiOptions = {
 };
 
 /**
- * White in the scene: the dark theme's filter (board.css) inverts it to Pro
- * Black, the same #0a0a0a as the board's own background, so nothing flashes.
+ * White in the scene, the same white as the board's own background (board.css),
+ * so nothing flashes while Excalidraw loads.
  */
 const initialData = {
   appState: { viewBackgroundColor: "#ffffff", currentItemFontFamily: 5 } satisfies Partial<AppState>,
@@ -123,7 +123,7 @@ export function BoardView({ controller, className }: BoardViewProps) {
       <div className={`curzor-board__canvas${isPainted ? " is-ready" : ""}`} aria-hidden="true">
         <Excalidraw
           excalidrawAPI={setApi}
-          theme="dark"
+          theme="light"
           viewModeEnabled
           zenModeEnabled
           gridModeEnabled={false}
@@ -145,13 +145,13 @@ export function BoardView({ controller, className }: BoardViewProps) {
 function EmptyBoardPicture() {
   return (
     <svg className="curzor-board__empty-picture" width="184" height="128" viewBox="0 0 184 128" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="1.5" y="1.5" width="181" height="125" rx="20" stroke="rgba(255,255,255,0.09)" strokeWidth="1.5" />
-      <rect x="22" y="34" width="50" height="30" rx="8" stroke="rgba(255,255,255,0.34)" strokeWidth="2" />
-      <path d="M78 49 H104" stroke="rgba(255,255,255,0.34)" strokeWidth="2" />
-      <path d="M98 43 L105 49 L98 55" stroke="rgba(255,255,255,0.34)" strokeWidth="2" />
-      <rect x="112" y="34" width="50" height="30" rx="8" stroke="#3b8bff" strokeWidth="2" />
-      <path className="curzor-board__empty-pen" d="M67 98 H117" stroke="rgba(255,255,255,0.22)" strokeWidth="2" strokeDasharray="5 7" />
-      <circle className="curzor-board__empty-dot" cx="137" cy="49" r="3" fill="#3b8bff" />
+      <rect x="1.5" y="1.5" width="181" height="125" rx="20" stroke="rgba(0,0,0,0.08)" strokeWidth="1.5" />
+      <rect x="22" y="34" width="50" height="30" rx="8" stroke="rgba(0,0,0,0.28)" strokeWidth="2" />
+      <path d="M78 49 H104" stroke="rgba(0,0,0,0.28)" strokeWidth="2" />
+      <path d="M98 43 L105 49 L98 55" stroke="rgba(0,0,0,0.28)" strokeWidth="2" />
+      <rect x="112" y="34" width="50" height="30" rx="8" stroke="#0071e3" strokeWidth="2" />
+      <path className="curzor-board__empty-pen" d="M67 98 H117" stroke="rgba(0,0,0,0.18)" strokeWidth="2" strokeDasharray="5 7" />
+      <circle className="curzor-board__empty-dot" cx="137" cy="49" r="3" fill="#0071e3" />
     </svg>
   );
 }

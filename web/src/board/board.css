@@ -1,5 +1,5 @@
-/* The teaching board (BoardView.tsx): Excalidraw's drawing surface only, in
-   the Mac app's Pro Black look (canvas-web/src/styles.css). */
+/* The teaching board (BoardView.tsx): Excalidraw's drawing surface only, as
+   a clean white whiteboard (Excalidraw's light theme). */
 
 .curzor-board {
   position: relative;
@@ -8,8 +8,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  /* The same black as the inverted white canvas, so the board never flashes white while it loads. */
-  background: #0a0a0a;
+  /* The same white as the canvas, so the board never flashes while it loads. */
+  background: #ffffff;
   border-radius: inherit;
   isolation: isolate;
 }
@@ -35,10 +35,6 @@
   background: transparent;
 }
 
-/* Dark board: white shows as Pro Black (#0a0a0a), the layout's light fills as deep tones. */
-.curzor-board__canvas .excalidraw.theme--dark {
-  --theme-filter: invert(96%) hue-rotate(180deg);
-}
 
 /* Excalidraw's own UI: toolbars, menus, footer, zoom and help. */
 .curzor-board .layer-ui__wrapper,

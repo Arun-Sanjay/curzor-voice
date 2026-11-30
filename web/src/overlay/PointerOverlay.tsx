@@ -100,7 +100,7 @@ export function PointerOverlay({ container, targetId, label = null, tone = "guid
               <defs>
                 <linearGradient id={gradientId} x1="0.15" y1="0" x2="0.6" y2="1">
                   <stop offset="0" stopColor="#a3cfff" />
-                  <stop offset="0.42" stopColor="#3b8bff" />
+                  <stop offset="0.42" stopColor="#0071e3" />
                   <stop offset="1" stopColor="#2563de" />
                 </linearGradient>
               </defs>

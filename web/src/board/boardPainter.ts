@@ -23,9 +23,9 @@ const cameraMilliseconds = 750;
 /** A new box or arrow stays blue this long, then eases back to its own color. */
 const emphasisHoldMilliseconds = 700;
 const emphasisFadeMilliseconds = 800;
-/** Shows as Curzor blue (#3b8bff) through the board's invert(96%) hue-rotate(180deg) filter. */
-const accentStrokeColor = "#2f86ff";
-/** The layout's default stroke (shows as near-white on the dark board): only these get the blue outline. */
+/** Curzor blue, the same #0071e3 as the app's buttons (the board uses Excalidraw's light theme). */
+const accentStrokeColor = "#0071e3";
+/** The layout's default stroke (near-black on the white board): only these get the blue outline. */
 const defaultStrokeColor = "#1e1e1e";
 /** A small drawing isn't blown up (one box would fill the board); a huge one stays legible-ish. */
 const maximumZoom = 1.3;
