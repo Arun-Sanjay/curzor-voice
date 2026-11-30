@@ -356,11 +356,11 @@ export const LINES = {
   },
   /** {start}: the Start button's label. */
   homeSuggest: {
-    en: "I have a ready lesson: {title}. Tap {start}, or ask for it by name.",
-    kn: "ಒಂದು ಪಾಠ ಸಿದ್ಧವಿದೆ: {title}. {start} button ಒತ್ತಿ, ಅಥವಾ ಅದರ ಹೆಸರು ಹೇಳಿ.",
-    hi: "एक पाठ तैयार है: {title}। {start} button दबाइए, या उसका नाम बोलिए।",
-    ta: "ஒரு பாடம் தயார்: {title}. {start} button-ஐ அழுத்துங்கள், அல்லது அதன் பெயரைச் சொல்லுங்கள்.",
-    te: "ఒక పాఠం సిద్ధంగా ఉంది: {title}. {start} button నొక్కండి, లేదా దాని పేరు చెప్పండి.",
+    en: "For open questions I need the AI key, which isn't set. Ready lessons: {areas}. Tap {start} on one, or ask for it by name.",
+    kn: "ಮುಕ್ತ ಪ್ರಶ್ನೆಗಳಿಗೆ AI key ಬೇಕು, ಅದು ಹಾಕಿಲ್ಲ. ಸಿದ್ಧ ಪಾಠಗಳು: {areas}. ಒಂದರಲ್ಲಿ {start} ಒತ್ತಿ, ಅಥವಾ ಅದರ ಹೆಸರು ಹೇಳಿ.",
+    hi: "खुले सवालों के लिए AI key चाहिए, जो सेट नहीं है। तैयार पाठ: {areas}। किसी पर {start} दबाइए, या उसका नाम बोलिए।",
+    ta: "திறந்த கேள்விகளுக்கு AI key தேவை, அது அமைக்கப்படவில்லை. தயார் பாடங்கள்: {areas}. ஒன்றில் {start} அழுத்துங்கள், அல்லது அதன் பெயரைச் சொல்லுங்கள்.",
+    te: "ఓపెన్ ప్రశ్నలకు AI key కావాలి, అది సెట్ చేయలేదు. సిద్ధమైన పాఠాలు: {areas}. ఒకదానిలో {start} నొక్కండి, లేదా దాని పేరు చెప్పండి.",
   },
   homeNoLessons: {
     en: "The lessons have not loaded yet. Please try again in a moment.",

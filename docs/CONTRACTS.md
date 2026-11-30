@@ -1,6 +1,6 @@
 # Curzor Voice: build contracts (read this first)
 
-Curzor Voice is a voice-first web app that teaches job software in Indian languages. It is the hackathon (Scaler × Wispr Flow "India Runs on Voice", Round 2) version of Curzor, a Mac app. The plan is in `docs/PLAN.md`. **Deadline: today, 30 Nov 2026, 11:59 PM IST.** Build fast and keep it working. Every module must still work when no API key is set.
+Curzor Voice is a voice-first web app that teaches job skills in Indian languages. It is the hackathon (Scaler × Wispr Flow "India Runs on Voice", Round 2) version of Curzor, a Mac app. The plan is in `docs/PLAN.md`. **Deadline: today, 30 Nov 2026, 11:59 PM IST.** Build fast and keep it working. Every module must still work when no API key is set.
 
 ## The demo flow every module serves
 
@@ -12,6 +12,8 @@ Curzor Voice is a voice-first web app that teaches job software in Indian langua
 6. A wrong click (Purchase Bill instead of Sales Invoice) is caught and corrected by voice, and the arrow moves back.
 7. A spoken quiz follows, graded with a retry from another angle.
 8. A skill card shows the stats.
+
+Other lessons follow the same shape without a practice app: a pack with `app: "none"` and no `practice` is a **board lesson**. It goes intro → board → "next" → voice quiz → skill card, never shows Hisaab, and the skill card counts no steps. Packs carry a `category` (the job area Home groups them by). This build ships two Hisaab packs (GST billing, IGST) and three board lessons (spreadsheet SUM, UPI payments, "Tell me about yourself").
 
 ## Layout and ownership
 

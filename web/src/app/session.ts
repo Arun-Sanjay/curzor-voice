@@ -855,8 +855,9 @@ export class SessionController {
       this.openAsk(text);
       return;
     }
-    const first = this.state.packs[0];
-    const reply = first ? line("homeSuggest", language, { title: this.pick(first.title), start: t("start", language) }) : line("homeNoLessons", language);
+    // No key and no matching lesson: name the job areas that have ready lessons (not just the first lesson).
+    const areas = [...new Set(this.state.packs.map((pack) => this.pick(pack.category)))];
+    const reply = areas.length > 0 ? line("homeSuggest", language, { areas: areas.join(", "), start: t("start", language) }) : line("homeNoLessons", language);
     void this.speak(reply, "system");
   }
 

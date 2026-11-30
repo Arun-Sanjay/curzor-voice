@@ -235,7 +235,8 @@ async function main(): Promise<void> {
       // Ask mode: a request on Home that no pack matches opens the board with the tutor.
       await page.goto(url, { waitUntil: "networkidle0", timeout: 30000 });
       await waitFor("packs ready again", (current) => current.packsStatus === "ready", 15000);
-      await say("How does UPI work?");
+      // (Not UPI, spreadsheets or interviews: those now have their own lessons.)
+      await say("What is AI, in simple words?");
       state = await waitFor("ask mode opens", (current) => current.phase === "ask" && current.screen === "learn", 10000);
       check("an open question on Home opens Ask mode", state.phase === "ask");
       await waitFor("ask reply drawn", (current) => current.talk === "idle" && current.caption.length > 0, 30000);

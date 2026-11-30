@@ -258,10 +258,10 @@
     }
   ],
   "triggers": [
-    "spreadsheet", "spreadsheets", "spread sheet", "excel", "ms excel", "eksel", "google sheets", "google sheet", "sheet", "sheets",
+    "spreadsheet", "spreadsheets", "spread sheet", "excel", "ms excel", "eksel", "google sheets", "google sheet",
     "sum", "autosum", "auto sum", "formula", "formulas", "farmula", "column", "columns", "cell", "cells", "total", "add up",
-    "ಸ್ಪ್ರೆಡ್ಶೀಟ್", "ಎಕ್ಸೆಲ್", "ಶೀಟ್", "ಫಾರ್ಮುಲ", "ಫಾರ್ಮೂಲ", "ಕಾಲಮ್", "ಕಾಲಂ", "ಟೋಟಲ್", "ಒಟ್ಟು",
-    "स्प्रेडशीट", "एक्सेल", "शीट", "फॉर्मूला", "फार्मूला", "फ़ॉर्मूला", "फॉर्मुला", "कॉलम", "कालम", "टोटल",
+    "ಸ್ಪ್ರೆಡ್ಶೀಟ್", "ಎಕ್ಸೆಲ್", "ಫಾರ್ಮುಲ", "ಫಾರ್ಮೂಲ", "ಕಾಲಮ್", "ಕಾಲಂ", "ಟೋಟಲ್", "ಒಟ್ಟು",
+    "स्प्रेडशीट", "एक्सेल", "फॉर्मूला", "फार्मूला", "फ़ॉर्मूला", "फॉर्मुला", "कॉलम", "कालम", "टोटल",
     "எக்செல்", "ஸ்ப்ரெட்ஷீட்", "ஃபார்முலா", "ఎక్సెల్", "స్ప్రెడ్షీట్", "ఫార్ములా"
   ]
 }
