@@ -17,6 +17,7 @@ const MOCK_CONFIG: ServerConfig = {
 const MINI_PACK: SkillPack = {
   id: "gst-sales-invoice",
   version: 1,
+  category: { en: "Billing and accounts", kn: "ಬಿಲ್ಲಿಂಗ್ ಮತ್ತು ಲೆಕ್ಕಪತ್ರ", hi: "बिलिंग और हिसाब-किताब" },
   title: { en: "Make a GST sales invoice", kn: "GST ಮಾರಾಟ ಬಿಲ್ ಮಾಡಿ", hi: "GST बिक्री बिल बनाइए" },
   subtitle: {
     en: "CGST, SGST and IGST explained, then a real bill in Hisaab",
@@ -145,7 +146,8 @@ async function loadPacks(): Promise<SkillPack[]> {
   for (const load of Object.values(packFiles)) {
     try {
       const pack = await load();
-      if (pack && typeof pack === "object" && typeof pack.id === "string" && pack.practice && pack.quiz) loaded.push(pack);
+      // A board-only pack (app "none") has no practice.
+      if (pack && typeof pack === "object" && typeof pack.id === "string" && (pack.practice || pack.app === "none") && pack.quiz) loaded.push(pack);
     } catch (error) {
       console.warn("[mock] pack file failed to load", error);
     }

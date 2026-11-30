@@ -4,9 +4,11 @@
 //              board in step with the voice;
 //   practice – steps on a practice app, each with a target to point at, a
 //              state check that proves the learner did it, and the common
-//              mistakes with what to say;
+//              mistakes with what to say (only when app is "hisaab");
 //   quiz     – spoken questions with an ideal answer, accepted keywords,
 //              a hint and another angle for a retry.
+// A board-only pack (app "none", no practice) teaches on the board and goes
+// from the concept straight to the quiz: intro → concept → quiz → skill card.
 // With an AI key, the same pack is the tutor's context: Claude answers
 // questions about the current step and grades quiz answers itself.
 //
@@ -17,7 +19,8 @@
 
 import type { LanguageCode, Localized } from "./languages.js";
 
-export type PracticeAppId = "hisaab";
+/** The practice app a pack's steps run in, or "none" for a board-only pack (no practice). */
+export type PracticeAppId = "hisaab" | "none";
 
 /** A check on the practice app's state (shared/hisaab.ts → HisaabState). */
 export type StateCondition = {
@@ -78,9 +81,17 @@ export type FaqEntry = {
   answer: Localized;
 };
 
+export type PackPractice = {
+  intro: Localized;
+  steps: PracticeStep[];
+  outro: Localized;
+};
+
 export type SkillPack = {
   id: string;
   version: 1;
+  /** The job area the home screen groups lessons by ({ en: "Billing and accounts", kn: …, hi: … }). Packs in one area share it word for word. */
+  category: Localized;
   title: Localized;
   subtitle: Localized;
   /** The job skill, in English ("GST billing"). */
@@ -97,14 +108,11 @@ export type SkillPack = {
     title: Localized;
     /** Narration with board markers; must open a board first ([[canvas:new board …]]). */
     narration: Localized;
-    /** Spoken after the concept, before practice. */
+    /** Spoken after the concept, before practice (or before the quiz in a board-only pack). */
     outro: Localized;
   };
-  practice: {
-    intro: Localized;
-    steps: PracticeStep[];
-    outro: Localized;
-  };
+  /** Steps in the practice app. Absent when app is "none": the lesson goes from the concept straight to the quiz. */
+  practice?: PackPractice;
   quiz: {
     intro: Localized;
     questions: QuizQuestion[];
@@ -118,6 +126,8 @@ export type SkillPack = {
 
 export type PackSummary = {
   id: string;
+  /** The job area, as in the pack. */
+  category: Localized;
   title: Localized;
   subtitle: Localized;
   skill: string;
@@ -125,14 +135,30 @@ export type PackSummary = {
   app: PracticeAppId;
   minutes: number;
   languages: LanguageCode[];
+  /** Practice steps; 0 for a board-only pack. */
   stepCount: number;
   questionCount: number;
   triggers: string[];
 };
 
+/** Where a pack that names no category is listed (an older or hand-made file). */
+export const DEFAULT_CATEGORY: Localized = { en: "More skills", kn: "ಇನ್ನಷ್ಟು ಕೌಶಲಗಳು", hi: "और skills" };
+
+/**
+ * The pack's practice in its app, or null for a board-only pack: app "none",
+ * or (a malformed file) no practice steps at all. Everything that would
+ * switch to the practice app or start the step engine asks this first.
+ */
+export function packPractice(pack: Pick<SkillPack, "app" | "practice">): PackPractice | null {
+  const practice = pack.practice;
+  if (pack.app === "none" || !practice || !Array.isArray(practice.steps) || practice.steps.length === 0) return null;
+  return practice;
+}
+
 export function summarizePack(pack: SkillPack): PackSummary {
   return {
     id: pack.id,
+    category: pack.category ?? DEFAULT_CATEGORY,
     title: pack.title,
     subtitle: pack.subtitle,
     skill: pack.skill,
@@ -140,7 +166,7 @@ export function summarizePack(pack: SkillPack): PackSummary {
     app: pack.app,
     minutes: pack.minutes,
     languages: pack.languages,
-    stepCount: pack.practice.steps.length,
+    stepCount: packPractice(pack)?.steps.length ?? 0,
     questionCount: pack.quiz.questions.length,
     triggers: pack.triggers,
   };

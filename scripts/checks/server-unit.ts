@@ -41,7 +41,7 @@ import {
   SPEECH_KEYTERMS,
 } from "../../server/src/speech/sarvam";
 import { TtsCache } from "../../server/src/speech/ttsCache";
-import { buildContextBlock, buildTutorMessages, summarizePracticeState } from "../../server/src/tutor/context";
+import { buildContextBlock, buildTutorMessages, isHisaabLesson, summarizePracticeState } from "../../server/src/tutor/context";
 import { parseTutorRequest } from "../../server/src/tutor/request";
 
 let passes = 0;
@@ -128,6 +128,7 @@ check("quoted keys are unquoted", readEnvValue({ ANTHROPIC_API_KEY: '"sk-test"' 
   const pack = {
     id: "mini",
     version: 1,
+    category: { en: "Billing and accounts" },
     title: { en: "Mini" },
     subtitle: { en: "Sub" },
     skill: "GST billing",
@@ -146,12 +147,23 @@ check("quoted keys are unquoted", readEnvValue({ ANTHROPIC_API_KEY: '"sk-test"' 
   writeFileSync(path.join(directory, "b-broken.json"), "{ nope");
   writeFileSync(path.join(directory, "c-duplicate.json"), JSON.stringify(pack));
   writeFileSync(path.join(directory, "d-gappy.json"), JSON.stringify({ id: "gappy", title: { en: "G" }, practice: { steps: [] }, quiz: { questions: [] } }));
+  // A board-only pack: no practice app, no practice key at all.
+  const { practice: _practice, ...withoutPractice } = pack;
+  writeFileSync(path.join(directory, "f-board.json"), JSON.stringify({ ...withoutPractice, id: "board", app: "none", category: { en: "Office work", kn: "ಕಚೇರಿ ಕೆಲಸ" } }));
+  writeFileSync(path.join(directory, "g-no-app.json"), JSON.stringify({ ...withoutPractice, id: "no-app" }));
   writeFileSync(path.join(directory, "notes.txt"), "not a pack");
   const store = createPackStore(directory);
   const ids = store.list().map((loaded) => loaded.id);
-  check("packs: valid + gappy load, broken and duplicate skipped", ids.join() === "mini,gappy", ids.join());
+  check("packs: valid + gappy + board-only load, broken, duplicate and practice-less hisaab skipped", ids.join() === "mini,gappy,board", ids.join());
   check("packs: summary counts", store.summaries()[0]?.stepCount === 1 && store.summaries()[0]?.questionCount === 0);
+  check("packs: summary carries the category", store.summaries()[0]?.category.en === "Billing and accounts", JSON.stringify(store.summaries()[0]?.category));
   check("packs: gappy pack gets safe lists", Array.isArray(store.get("gappy")?.faq) && Array.isArray(store.get("gappy")?.triggers));
+  check("packs: a pack with no category is listed under the default one", store.get("gappy")?.category.en === "More skills" && store.summaries()[1]?.category.en === "More skills");
+  const boardSummary = store.summaries().find((summary) => summary.id === "board");
+  check("packs: board-only summary has app none, 0 steps and its category", boardSummary?.app === "none" && boardSummary.stepCount === 0 && boardSummary.category.kn === "ಕಚೇರಿ ಕೆಲಸ", JSON.stringify(boardSummary));
+  check("packs: board-only pack has no practice problems", checkPack({ ...withoutPractice, app: "none" }).fatal.length === 0 && checkPack({ ...withoutPractice, app: "none" }).minor.length === 0, JSON.stringify(checkPack({ ...withoutPractice, app: "none" })));
+  check("packs: a hisaab pack still needs practice.steps", checkPack(withoutPractice).fatal.some((problem) => problem.includes("practice.steps")));
+  check("packs: a missing category is a minor problem", checkPack({ ...pack, category: undefined }).minor.some((problem) => problem.includes("category")));
   check("packs: get unknown is null", store.get("nope") === null);
   writeFileSync(path.join(directory, "e-new.json"), JSON.stringify({ ...pack, id: "fresh" }));
   check("packs: a new file is picked up without a restart", store.get("fresh") !== null);
@@ -164,6 +176,11 @@ check("quoted keys are unquoted", readEnvValue({ ANTHROPIC_API_KEY: '"sk-test"' 
 // ── Tutor request parsing ───────────────────────────────────────────────────
 
 {
+  const withApp = (app: unknown) => parseTutorRequest({ language: "en", userText: "x", pack: { id: "p", title: "P", skill: "S", app, steps: [], currentStepId: null } });
+  const hisaabApp = withApp("hisaab");
+  const noneApp = withApp("none");
+  const oddApp = withApp("excel");
+  check("request: pack app hisaab or none is kept, anything else dropped", hisaabApp.ok && hisaabApp.request.pack?.app === "hisaab" && noneApp.ok && noneApp.request.pack?.app === "none" && oddApp.ok && oddApp.request.pack !== undefined && !("app" in oddApp.request.pack));
   const parsed = parseTutorRequest({ language: "kn", userText: "  GST bill hege maadodu?  ", history: [{ role: "assistant", text: "Hi" }, { role: "robot", text: "x" }, "junk"], view: "nowhere" });
   check("request: defaults and filtering", parsed.ok && parsed.request.mode === "ask" && parsed.request.view === "home" && parsed.request.history.length === 1 && parsed.request.userText === "GST bill hege maadodu?");
   check("request: bad language", !parseTutorRequest({ language: "fr", userText: "x" }).ok);
@@ -246,8 +263,24 @@ const practiceRequest: TutorRequest = {
   }
   check("context: one line per fact (no stray newlines in values)", !context.includes("\n\n"));
   check("practice summary: no state, no line", summarizePracticeState(undefined) === null && summarizePracticeState("x") === null);
+  check("context: an old client's pack with steps is a Hisaab lesson", isHisaabLesson(practiceRequest) && context.includes("Lesson type: a Hisaab lesson"));
+  check("context: app hisaab is a Hisaab lesson", isHisaabLesson({ ...practiceRequest, pack: { ...practiceRequest.pack!, app: "hisaab" } }));
+  const emptyTargets = buildContextBlock({ ...practiceRequest, practiceTargets: [] });
+  check("context: a Hisaab lesson with no targets says don't point", emptyTargets.includes("Practice targets you may point at: none right now, so don't point."));
   const home = buildContextBlock({ language: "hi", mode: "ask", userText: "x", history: [], view: "home" });
-  check("context: no targets means don't point", home.includes("none right now, so don't point") && home.includes("Board: none open."));
+  check("context: home is not a Hisaab lesson and never points", home.includes("no lesson open") && home.includes("not a Hisaab lesson") && home.includes("don't point") && !home.includes("Practice targets") && home.includes("Board: none open."), home);
+  // A board-only lesson: whatever practice context a client sends, Hisaab never shows up in the block.
+  const boardOnlyRequest: TutorRequest = {
+    ...practiceRequest,
+    mode: "teach",
+    view: "board",
+    pack: { id: "spreadsheet-sum", title: "Add a column with SUM", skill: "Spreadsheet basics", app: "none", steps: [], currentStepId: null },
+  };
+  const boardOnly = buildContextBlock(boardOnlyRequest);
+  check("context: a board-only lesson is not a Hisaab lesson", !isHisaabLesson(boardOnlyRequest) && boardOnly.includes("Lesson type: a board lesson") && boardOnly.includes("not a Hisaab lesson"), boardOnly);
+  check("context: a board-only lesson lists no Hisaab targets, steps or state", !boardOnly.includes("Practice targets") && !boardOnly.includes("Hisaab state") && !boardOnly.includes("Steps:") && !boardOnly.includes("inv.party"), boardOnly);
+  check("context: a board-only lesson says don't point or show practice", boardOnly.includes("don't point or use [[show:practice]]") && boardOnly.includes("Skill: \"Add a column with SUM\""), boardOnly);
+  check("context: the home view no longer names Hisaab", home.includes("On screen: the home screen (no lesson is open yet).") && !home.includes("Hisaab state") && !home.includes("Hisaab, the practice app"), home);
   const offScreen = buildContextBlock({ ...practiceRequest, view: "board" });
   check("context: targets off screen ask for show:practice", offScreen.includes("[[show:practice]] before pointing"));
   const quizContext = buildContextBlock({ language: "en", mode: "quiz", userText: "x", history: [], view: "board", quiz: { questionId: "q2", ask: "Which tax?", idealAnswer: "IGST", hint: "One tax", otherAngle: "Across states", attempts: 0 } });
@@ -280,10 +313,17 @@ const practiceRequest: TutorRequest = {
     else if (piece.name === "lesson") ok = /^\[\[lesson:(passed|retry|struggle\|[^\]|]+)\]\]$/.test(piece.raw);
     check(`persona example parses: ${piece.raw}`, ok);
   }
-  const canvasExample = parseCanvasMarker("[[canvas:new board flowchart down|GST on a bill]]");
-  check("persona canvas example: layout and direction", canvasExample?.action === "new" && canvasExample.layout === "flowchart" && canvasExample.direction === "down");
-  const treeNode = parseDrawMarker("[[draw:node cgst|CGST 9%|under=gst]]");
-  check("persona tree example: parent", treeNode?.action === "node" && treeNode.parent === "gst" && treeNode.label === "CGST 9%");
+  const canvasExample = parseCanvasMarker("[[canvas:new board flowchart down|How UPI pays a shop]]");
+  check("persona canvas example: layout and direction", TUTOR_PERSONA.includes("Example: [[canvas:new board flowchart down|How UPI pays a shop]]") && canvasExample?.action === "new" && canvasExample.layout === "flowchart" && canvasExample.direction === "down");
+  const treeNode = parseDrawMarker("[[draw:node sum|SUM|under=formulas]]");
+  check("persona tree example: parent", TUTOR_PERSONA.includes("[[draw:node sum|SUM|under=formulas]]") && treeNode?.action === "node" && treeNode.parent === "formulas" && treeNode.label === "SUM");
+  // A tutor for job skills: billing is one skill among several, and Hisaab only in a Hisaab lesson.
+  check("persona: no longer mostly about GST billing", !TUTOR_PERSONA.includes("mostly teach GST billing"));
+  check("persona: GST, billing and Hisaab only when the learner brings them up", TUTOR_PERSONA.includes("Never bring up GST, billing or Hisaab unless the learner does."));
+  check("persona: show:practice and pointing only in a Hisaab lesson", TUTOR_PERSONA.includes("Use [[show:practice]] only in a Hisaab lesson.") && TUTOR_PERSONA.includes("Pointing in Hisaab (only in a Hisaab lesson)"));
+  const upiExample = TUTOR_PERSONA.indexOf("[[canvas:new board flowchart right|How UPI pays a shop]]");
+  const gstExample = TUTOR_PERSONA.indexOf("[[canvas:new board flowchart down|GST on a bill]]");
+  check("persona: the first teach-mode example is not about billing", upiExample > 0 && gstExample > upiExample);
   const marksSpokenText = allPieces.filter((piece) => piece.kind === "text").map((piece) => (piece as { text: string }).text).join("");
   check("persona: no broken marker leaks as text", !marksSpokenText.includes("[[draw:") && !marksSpokenText.includes("[[point:"));
 }

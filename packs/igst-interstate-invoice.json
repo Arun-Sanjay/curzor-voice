@@ -1,6 +1,11 @@
 {
   "id": "igst-interstate-invoice",
   "version": 1,
+  "category": {
+    "en": "Billing and accounts",
+    "kn": "ಬಿಲ್ಲಿಂಗ್ ಮತ್ತು ಲೆಕ್ಕಪತ್ರ",
+    "hi": "बिलिंग और हिसाब-किताब"
+  },
   "title": {
     "en": "Bill a customer in another state (IGST)",
     "kn": "ಬೇರೆ state ನ customer ಗೆ ಬಿಲ್ (IGST)",

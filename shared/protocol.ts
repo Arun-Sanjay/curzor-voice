@@ -14,6 +14,7 @@
 // speech recognition and voices, and to the skill pack's prepared lines.
 
 import type { LanguageCode } from "./languages.js";
+import type { PracticeAppId } from "./pack.js";
 
 export type LlmProviderName = "anthropic" | "claude-code";
 export type SpeechProviderName = "sarvam" | "elevenlabs";
@@ -64,6 +65,8 @@ export type TutorRequest = {
     id: string;
     title: string;
     skill: string;
+    /** "hisaab": a Hisaab lesson (practice steps in Hisaab); "none": a board-only lesson. Older clients leave it out. */
+    app?: PracticeAppId;
     steps: { id: string; title: string; target: string; status: "done" | "current" | "todo" }[];
     currentStepId: string | null;
   };

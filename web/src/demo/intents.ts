@@ -7,6 +7,7 @@
 //   detectIntent("IGST andre enu?")   → "question"
 //   matchFaq(pack, "IGST andre enu?") → the pack's IGST answer
 //   gradeAnswerOffline(q, "ತೊಂಬತ್ತು ರೂಪಾಯಿ") → "correct" when q accepts "ತೊಂಬತ್ತು"
+//   quizCommand(q, "ಒಂದು ನಿಮಿಷ ಸಾಕು")   → null (an answer: q accepts "ಒಂದು ನಿಮಿಷ"), but quizCommand(q, "ಸಾಕು") → "stop"
 
 import type { FaqEntry, QuizQuestion, SkillPack } from "../../../shared/pack";
 import type { Intent, OfflineGrade } from "../contracts";
@@ -77,6 +78,25 @@ export function matchFaq(pack: SkillPack, text: string): FaqEntry | null {
 export function gradeAnswerOffline(question: QuizQuestion, text: string): OfflineGrade {
   const normalizedText = normalizeSpeech(text);
   return question.acceptKeywords.some((keyword) => containsKeyword(normalizedText, keyword)) ? "correct" : "wrong";
+}
+
+/** The commands a learner may give while a quiz question waits for the answer. */
+const quizCommandIntents: ReadonlySet<Intent> = new Set<Intent>(["repeat", "help", "next", "stop", "back"]);
+
+/**
+ * In the quiz, what the learner says is the answer unless it is clearly a
+ * command. The question's accepted keywords come first: an answer that holds
+ * one is graded even when a word in it is also a command ("ಒಂದು ನಿಮಿಷ ಸಾಕು"
+ * and "बस एक मिनट", where ಸಾಕು and बस also mean stop). A command word said on
+ * its own ("next", "ಸಾಕು", "बस") stays the command, and so does a short
+ * command with no accepted keyword in it ("matte heli", "I don't know").
+ * Returns the command to run, or null to grade the words as the answer.
+ */
+export function quizCommand(question: QuizQuestion | null, text: string): Intent | null {
+  const intent = detectIntent(text);
+  if (!quizCommandIntents.has(intent)) return null;
+  if (wordsOf(normalizeSpeech(text)).length === 1 || !question) return intent;
+  return gradeAnswerOffline(question, text) === "correct" ? null : intent;
 }
 
 const falseFriendWords = new Set(triggerFalseFriends.map(normalizeKeyword));

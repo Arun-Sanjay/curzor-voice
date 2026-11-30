@@ -1,0 +1,306 @@
+{
+  "id": "interview-intro",
+  "version": 1,
+  "category": {
+    "en": "Getting a job",
+    "kn": "ಕೆಲಸ ಪಡೆಯುವುದು",
+    "hi": "नौकरी पाना"
+  },
+  "title": {
+    "en": "Answer 'Tell me about yourself'",
+    "kn": "'Tell me about yourself' ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಕೊಡೋದು",
+    "hi": "'Tell me about yourself' सवाल का जवाब देना"
+  },
+  "subtitle": {
+    "en": "A 1-minute answer in 3 parts: Present, Past, Future",
+    "kn": "Present, Past, Future: 3 ಭಾಗದಲ್ಲಿ 1 ನಿಮಿಷದ ಉತ್ತರ",
+    "hi": "Present, Past, Future: 3 हिस्सों में 1 मिनट का जवाब"
+  },
+  "skill": "Job interviews",
+  "jobRoles": {
+    "en": "Anyone going to a job interview: freshers and every role",
+    "kn": "Job interview ಗೆ ಹೋಗೋ ಎಲ್ಲರಿಗೂ: freshers ಮತ್ತು ಯಾವುದೇ ಕೆಲಸ",
+    "hi": "Job interview देने वाले सभी लोग: freshers और हर तरह की job"
+  },
+  "app": "none",
+  "minutes": 4,
+  "languages": ["kn", "hi", "en"],
+  "intro": {
+    "en": "Hi! In almost every interview, the first question is: tell me about yourself. Today you'll learn a simple way to answer it in about 1 minute. First I'll explain it on the board, then we'll finish with a short spoken quiz.",
+    "kn": "ನಮಸ್ಕಾರ! ಹೆಚ್ಚು ಕಡಿಮೆ ಎಲ್ಲಾ interview ಅಲ್ಲೂ ಮೊದಲ ಪ್ರಶ್ನೆ ಇದೇ: Tell me about yourself. ಇವತ್ತು ಅದಕ್ಕೆ ಸುಮಾರು 1 ನಿಮಿಷದಲ್ಲಿ ಉತ್ತರ ಕೊಡೋ ಒಂದು ಸುಲಭ ವಿಧಾನ ಕಲಿಯೋಣ. ಮೊದಲು board ಮೇಲೆ ಅರ್ಥ ಮಾಡ್ಕೊಳ್ಳೋಣ, ಕೊನೆಗೆ ಒಂದು ಚಿಕ್ಕ quiz ಇರುತ್ತೆ.",
+    "hi": "नमस्ते! लगभग हर interview में पहला सवाल यही होता है: Tell me about yourself। आज हम इसका जवाब करीब 1 मिनट में देने का एक आसान तरीका सीखेंगे। पहले board पर समझेंगे, और आखिर में एक छोटा सा quiz होगा।"
+  },
+  "concept": {
+    "title": {
+      "en": "The Present, Past, Future answer",
+      "kn": "Present, Past, Future ಉತ್ತರ",
+      "hi": "Present, Past, Future वाला जवाब"
+    },
+    "narration": {
+      "en": "[[canvas:new board flowchart right|Present, Past, Future]] When the interviewer says, tell me about yourself, they don't want your whole life story. [[draw:node ask|Tell me about yourself|shape=ellipse]] They want to know who you are, and why you fit this job. So answer in 3 short parts: Present, Past and Future. Start with the present: your name, what you study or do now, and your main skill. [[draw:node present|1. Present: who you are now|color=blue]] [[draw:arrow ask>present]] Skip your family and personal details here; the interviewer wants to know about you. [[draw:note present|Skip family details]] Then the past: one thing you did that shows that skill, like a project, a part-time job or a prize. [[draw:node past|2. Past: one thing you did|color=green]] [[draw:arrow present>past]] One good example is enough; don't read out your resume line by line, because they already have it. [[draw:note past|Not your resume line by line]] End with the future: why you want this job, and how your skill can help this company. [[draw:node future|3. Future: why this job|color=orange]] [[draw:arrow past>future]] All 3 parts together take only about 1 minute. [[draw:group answer|About 1 minute|present,past,future]] Before the interview, practise it aloud 3 or 4 times, so it comes out calm and natural. [[draw:note ask|Practise it aloud]]",
+      "kn": "[[canvas:new board flowchart right|Present, Past, Future]] Interviewer, Tell me about yourself ಅಂತ ಕೇಳಿದಾಗ, ಅವರಿಗೆ ನಿಮ್ಮ ಇಡೀ ಜೀವನದ ಕಥೆ ಬೇಕಾಗಿಲ್ಲ. [[draw:node ask|Tell me about yourself|shape=ellipse]] ನೀವು ಯಾರು, ಈ job ಗೆ ನೀವು ಯಾಕೆ ಸರಿ ಅಂತ ಅವರಿಗೆ ತಿಳ್ಕೋಬೇಕು. ಅದಕ್ಕೆ ಉತ್ತರವನ್ನ 3 ಚಿಕ್ಕ ಭಾಗ ಮಾಡಿ: Present, Past, Future. ಮೊದಲು Present, ಅಂದ್ರೆ ಈಗ ನೀವು ಯಾರು: ನಿಮ್ಮ ಹೆಸರು, ಈಗ ಏನು ಓದ್ತಿದೀರಿ ಅಥವಾ ಏನು ಕೆಲಸ ಮಾಡ್ತಿದೀರಿ, ಮತ್ತು ನಿಮ್ಮ ಮುಖ್ಯ skill. [[draw:node present|1. Present: who you are now|color=blue]] [[draw:arrow ask>present]] ಇಲ್ಲಿ ಮನೆಯವರ ಬಗ್ಗೆ, personal ವಿಷಯಗಳ ಬಗ್ಗೆ ಹೇಳಬೇಡಿ, interviewer ಗೆ ನಿಮ್ಮ ಬಗ್ಗೆ ತಿಳ್ಕೋಬೇಕು. [[draw:note present|Skip family details]] ಆಮೇಲೆ Past: ಆ skill ತೋರಿಸೋ, ನೀವು ಮಾಡಿದ ಒಂದು ಕೆಲಸ, ಉದಾಹರಣೆಗೆ ಒಂದು project, part-time job ಅಥವಾ ಒಂದು prize. [[draw:node past|2. Past: one thing you did|color=green]] [[draw:arrow present>past]] ಒಂದು ಒಳ್ಳೆ example ಸಾಕು, resume ಅನ್ನ line by line ಓದಬೇಡಿ, ಅದು ಅವರ ಹತ್ರ ಆಗಲೇ ಇರುತ್ತೆ. [[draw:note past|Not your resume line by line]] ಕೊನೆಗೆ Future: ಈ job ನಿಮಗೆ ಯಾಕೆ ಬೇಕು, ನಿಮ್ಮ skill ಈ company ಗೆ ಹೇಗೆ ಉಪಯೋಗ ಆಗುತ್ತೆ. [[draw:node future|3. Future: why this job|color=orange]] [[draw:arrow past>future]] 3 ಭಾಗ ಸೇರಿ ಸುಮಾರು 1 ನಿಮಿಷ ಅಷ್ಟೇ. [[draw:group answer|About 1 minute|present,past,future]] Interview ಗೆ ಮುಂಚೆ ಇದನ್ನ 3, 4 ಸಲ ಜೋರಾಗಿ ಹೇಳಿ practise ಮಾಡಿ, ಆಗ ಆರಾಮಾಗಿ, ಸಹಜವಾಗಿ ಬರುತ್ತೆ. [[draw:note ask|Practise it aloud]]",
+      "hi": "[[canvas:new board flowchart right|Present, Past, Future]] जब interviewer कहते हैं, Tell me about yourself, तो उन्हें आपकी पूरी life story नहीं चाहिए। [[draw:node ask|Tell me about yourself|shape=ellipse]] वो जानना चाहते हैं कि आप कौन हैं, और इस job के लिए सही क्यों हैं। इसलिए जवाब को 3 छोटे हिस्सों में बाँटिए: Present, Past और Future। पहले Present, यानी अभी आप कौन हैं: आपका नाम, आप अभी क्या पढ़ते हैं या क्या काम करते हैं, और आपकी मुख्य skill। [[draw:node present|1. Present: who you are now|color=blue]] [[draw:arrow ask>present]] यहाँ परिवार और personal बातें मत बताइए; interviewer आपके बारे में जानना चाहते हैं। [[draw:note present|Skip family details]] फिर Past: आपका किया हुआ एक काम, जो वो skill दिखाए, जैसे कोई project, part-time job या कोई इनाम। [[draw:node past|2. Past: one thing you did|color=green]] [[draw:arrow present>past]] एक अच्छा example काफी है; अपना resume line by line मत पढ़िए, वो उनके पास पहले से है। [[draw:note past|Not your resume line by line]] आखिर में Future: आपको ये job क्यों चाहिए, और आपकी skill इस company के कैसे काम आएगी। [[draw:node future|3. Future: why this job|color=orange]] [[draw:arrow past>future]] 3 हिस्से मिलाकर कुल करीब 1 मिनट। [[draw:group answer|About 1 minute|present,past,future]] Interview से पहले इसे 3, 4 बार बोलकर practise कीजिए, तब ये आराम से और सहज निकलेगा। [[draw:note ask|Practise it aloud]]"
+    },
+    "outro": {
+      "en": "That's the method: Present, Past, Future, in about 1 minute. Now let's check what you learned with a short spoken quiz. Say next when you're ready.",
+      "kn": "ಇಷ್ಟೇ ವಿಧಾನ: Present, Past, Future, ಸುಮಾರು 1 ನಿಮಿಷದಲ್ಲಿ. ಈಗ ಒಂದು ಚಿಕ್ಕ quiz ಮಾಡೋಣ, ಉತ್ತರ ಬಾಯಲ್ಲೇ ಹೇಳಿ. ರೆಡಿ ಇದ್ರೆ ಮುಂದೆ ಅಂತ ಹೇಳಿ.",
+      "hi": "बस, यही तरीका है: Present, Past, Future, करीब 1 मिनट में। अब एक छोटा सा quiz करते हैं, जवाब बोलकर दीजिए। तैयार हों तो आगे बोलिए।"
+    }
+  },
+  "quiz": {
+    "intro": {
+      "en": "Quiz time! 3 quick questions. Answer out loud, in a few words.",
+      "kn": "ಈಗ quiz! ಬರೀ 3 ಪ್ರಶ್ನೆ. ಕೆಲವೇ ಪದಗಳಲ್ಲಿ ಉತ್ತರ ಹೇಳಿ.",
+      "hi": "अब quiz! बस 3 सवाल। कुछ ही शब्दों में बोलकर जवाब दीजिए।"
+    },
+    "questions": [
+      {
+        "id": "start-with-present",
+        "ask": {
+          "en": "Past, Present or Future: which part do you start your answer with?",
+          "kn": "Past, Present, Future, ಇದರಲ್ಲಿ ಯಾವ ಭಾಗದಿಂದ ನಿಮ್ಮ ಉತ್ತರ ಶುರು ಮಾಡ್ತೀರಿ?",
+          "hi": "Past, Present या Future: आप अपना जवाब किस हिस्से से शुरू करेंगे?"
+        },
+        "idealAnswer": {
+          "en": "Present: who you are now, with your name, what you study or do, and your main skill.",
+          "kn": "Present: ಈಗ ನೀವು ಯಾರು, ಅಂದ್ರೆ ನಿಮ್ಮ ಹೆಸರು, ಏನು ಓದ್ತಿದೀರಿ ಅಥವಾ ಏನು ಕೆಲಸ ಮಾಡ್ತಿದೀರಿ, ಮತ್ತು ನಿಮ್ಮ ಮುಖ್ಯ skill.",
+          "hi": "Present: अभी आप कौन हैं, यानी आपका नाम, आप क्या पढ़ते हैं या क्या काम करते हैं, और आपकी मुख्य skill।"
+        },
+        "acceptKeywords": [
+          "present",
+          "presant",
+          "prezent",
+          "who i am",
+          "introduce",
+          "introduction",
+          "ಪ್ರೆಸೆಂಟ",
+          "ಪ್ರಸೆಂಟ",
+          "ಪ್ರೆಜೆಂಟ",
+          "ವರ್ತಮಾನ",
+          "ಪರಿಚಯ",
+          "प्रेजेंट",
+          "प्रेज़ेंट",
+          "प्रजेंट",
+          "प्रेसेंट",
+          "प्रेजेन्ट",
+          "प्रेज़ेन्ट",
+          "वर्तमान",
+          "परिचय"
+        ],
+        "hint": {
+          "en": "Think of meeting someone new: you first tell them who you are today. Which part is about today?",
+          "kn": "ಹೊಸಬರನ್ನ ಭೇಟಿ ಆದಾಗ, ಮೊದಲು ಈಗ ನೀವು ಯಾರು ಅಂತ ಹೇಳ್ತೀರಿ ಅಲ್ವಾ? ಇವತ್ತಿನ ಬಗ್ಗೆ ಇರೋ ಭಾಗ ಯಾವುದು?",
+          "hi": "किसी नए इंसान से मिलते हैं, तो पहले बताते हैं कि आज आप कौन हैं। आज के बारे में कौन सा हिस्सा है?"
+        },
+        "otherAngle": {
+          "en": "Here's another way to see it. Before the interviewer hears any story, they need to know who is sitting in front of them: your name, what you do now, and your main skill. That's the part about now. So, which part comes first?",
+          "kn": "ಇನ್ನೊಂದು ರೀತಿ ನೋಡೋಣ. ಯಾವುದೇ ಕಥೆ ಕೇಳೋ ಮುಂಚೆ, ಎದುರು ಕೂತಿರೋರು ಯಾರು ಅಂತ interviewer ಗೆ ಗೊತ್ತಾಗಬೇಕು: ನಿಮ್ಮ ಹೆಸರು, ಈಗ ಏನು ಮಾಡ್ತಿದೀರಿ, ನಿಮ್ಮ ಮುಖ್ಯ skill. ಅದು ಈಗಿನ ಬಗ್ಗೆ ಇರೋ ಭಾಗ. ಹಾಗಾದ್ರೆ ಮೊದಲು ಯಾವ ಭಾಗ?",
+          "hi": "इसे दूसरी तरह से देखिए। कोई भी कहानी सुनने से पहले, interviewer को पता होना चाहिए कि सामने कौन बैठा है: आपका नाम, आप अभी क्या करते हैं, और आपकी मुख्य skill। ये अभी के बारे में वाला हिस्सा है। तो बताइए, पहले कौन सा हिस्सा आता है?"
+        },
+        "praise": {
+          "en": "Yes, Present! Start with who you are now, then Past, then Future.",
+          "kn": "ಹೌದು, Present! ಮೊದಲು ಈಗ ನೀವು ಯಾರು, ಆಮೇಲೆ Past, ಕೊನೆಗೆ Future.",
+          "hi": "हाँ, Present! पहले अभी आप कौन हैं, फिर Past, फिर Future।"
+        }
+      },
+      {
+        "id": "about-1-minute",
+        "ask": {
+          "en": "About how many minutes should your whole answer take?",
+          "kn": "ನಿಮ್ಮ ಪೂರ್ತಿ ಉತ್ತರ ಸುಮಾರು ಎಷ್ಟು ನಿಮಿಷ ಇರಬೇಕು?",
+          "hi": "आपका पूरा जवाब लगभग कितने मिनट का होना चाहिए?"
+        },
+        "idealAnswer": {
+          "en": "About 1 minute, for all 3 parts together.",
+          "kn": "ಸುಮಾರು 1 ನಿಮಿಷ, 3 ಭಾಗ ಸೇರಿ.",
+          "hi": "करीब 1 मिनट, 3 हिस्से मिलाकर।"
+        },
+        "acceptKeywords": [
+          "1 minute",
+          "one minute",
+          "a minute",
+          "1 min",
+          "one min",
+          "60 seconds",
+          "sixty seconds",
+          "ek minute",
+          "ek minat",
+          "ek min",
+          "ondu nimisha",
+          "ond nimisha",
+          "1 nimisha",
+          "ondu minute",
+          "ಒಂದು ನಿಮಿಷ",
+          "ಒಂದ್ ನಿಮಿಷ",
+          "1 ನಿಮಿಷ",
+          "ಒಂದು ಮಿನಿಟ್",
+          "1 ಮಿನಿಟ್",
+          "ಒಂದು minute",
+          "60 ಸೆಕೆಂಡ್",
+          "ಅರವತ್ತು ಸೆಕೆಂಡ್",
+          "एक मिनट",
+          "1 मिनट",
+          "एक मिनिट",
+          "1 मिनिट",
+          "एक minute",
+          "60 सेकंड",
+          "साठ सेकंड"
+        ],
+        "hint": {
+          "en": "Think back to the board: the frame around all 3 parts had the time written on it. How long was it?",
+          "kn": "Board ನೆನಪಿಸ್ಕೊಳ್ಳಿ: 3 ಭಾಗದ ಸುತ್ತ ಇದ್ದ frame ಮೇಲೆ time ಬರೆದಿತ್ತು. ಅದು ಎಷ್ಟು?",
+          "hi": "Board याद कीजिए: 3 हिस्सों के चारों तरफ़ जो frame था, उस पर time लिखा था। कितना लिखा था?"
+        },
+        "otherAngle": {
+          "en": "Think of it from the interviewer's side. They meet many people in a day, so a short, clear answer stands out. Each part needs only about 20 seconds, and there are 3 parts. So how long is that in total?",
+          "kn": "Interviewer ಕಡೆಯಿಂದ ಯೋಚಿಸಿ. ಅವರು ದಿನಾ ತುಂಬಾ ಜನರನ್ನ ಭೇಟಿ ಮಾಡ್ತಾರೆ, ಅದಕ್ಕೆ ಚಿಕ್ಕ, ಸ್ಪಷ್ಟ ಉತ್ತರ ನೆನಪಲ್ಲಿ ಉಳಿಯುತ್ತೆ. ಒಂದೊಂದು ಭಾಗಕ್ಕೆ ಸುಮಾರು 20 seconds, ಒಟ್ಟು 3 ಭಾಗ. ಹಾಗಾದ್ರೆ ಒಟ್ಟು ಎಷ್ಟು ಆಯ್ತು?",
+          "hi": "Interviewer की तरफ़ से सोचिए। वो दिन में बहुत लोगों से मिलते हैं, इसलिए छोटा और साफ़ जवाब याद रहता है। हर हिस्से को करीब 20 seconds चाहिए, और हिस्से हैं 3। तो कुल कितना हुआ?"
+        },
+        "praise": {
+          "en": "Right, about 1 minute! A short, clear answer stands out.",
+          "kn": "ಸರಿ, ಸುಮಾರು 1 ನಿಮಿಷ! ಚಿಕ್ಕದಾಗಿ, ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಿದ್ರೆ ನೆನಪಲ್ಲಿ ಉಳಿಯುತ್ತೆ.",
+          "hi": "सही, करीब 1 मिनट! छोटा और साफ़ जवाब याद रहता है।"
+        }
+      },
+      {
+        "id": "one-example-not-resume",
+        "ask": {
+          "en": "In the Past part, do you read out your whole resume, or share one thing you did?",
+          "kn": "Past ಭಾಗದಲ್ಲಿ ಪೂರ್ತಿ resume ಓದ್ತೀರಾ, ಅಥವಾ ನೀವು ಮಾಡಿದ ಒಂದು ಕೆಲಸ ಹೇಳ್ತೀರಾ?",
+          "hi": "Past वाले हिस्से में आप पूरा resume पढ़कर सुनाएँगे, या अपना किया हुआ एक काम बताएँगे?"
+        },
+        "idealAnswer": {
+          "en": "One thing you did that shows your skill, like a project, a part-time job or a prize.",
+          "kn": "ನಿಮ್ಮ skill ತೋರಿಸೋ, ನೀವು ಮಾಡಿದ ಒಂದು ಕೆಲಸ, ಉದಾಹರಣೆಗೆ ಒಂದು project, part-time job ಅಥವಾ ಒಂದು prize.",
+          "hi": "आपका किया हुआ एक काम जो आपकी skill दिखाए, जैसे कोई project, part-time job या कोई इनाम।"
+        },
+        "acceptKeywords": [
+          "one thing",
+          "1 thing",
+          "example",
+          "project",
+          "achievement",
+          "part time",
+          "something i did",
+          "only one",
+          "just one",
+          "ek cheez",
+          "ek chiz",
+          "ek kaam",
+          "ek example",
+          "sirf ek",
+          "ondu kelasa",
+          "ondu vishaya",
+          "ondu example",
+          "onde ondu",
+          "ಒಂದು ಕೆಲಸ",
+          "ಒಂದು ವಿಷಯ",
+          "ಒಂದೇ ವಿಷಯ",
+          "ಒಂದೇ ಕೆಲಸ",
+          "ಒಂದೇ ಒಂದು",
+          "ಒಂದು example",
+          "ಉದಾಹರಣೆ",
+          "ಎಕ್ಸಾಂಪಲ್",
+          "ಪ್ರಾಜೆಕ್ಟ್",
+          "ಪ್ರೊಜೆಕ್ಟ್",
+          "एक काम",
+          "एक चीज़",
+          "एक चीज",
+          "एक बात",
+          "एक example",
+          "उदाहरण",
+          "एग्जांपल",
+          "प्रोजेक्ट",
+          "सिर्फ एक",
+          "सिर्फ़ एक",
+          "केवल एक"
+        ],
+        "hint": {
+          "en": "Think back to the note next to Past on the board. What did it say about your resume?",
+          "kn": "Board ಅಲ್ಲಿ Past ಪಕ್ಕ ಇದ್ದ note ನೆನಪಿಸ್ಕೊಳ್ಳಿ. Resume ಬಗ್ಗೆ ಅದು ಏನು ಹೇಳಿತ್ತು?",
+          "hi": "Board पर Past के पास वाला note याद कीजिए। उसमें resume के बारे में क्या लिखा था?"
+        },
+        "otherAngle": {
+          "en": "Here's another way to see it. The interviewer already has your resume in their hand, so reading it out wastes your 1 minute. One real story, like a college project or a part-time job, shows your skill much better. So, which one do you choose?",
+          "kn": "ಇನ್ನೊಂದು ರೀತಿ ನೋಡೋಣ. ನಿಮ್ಮ resume ಆಗಲೇ interviewer ಕೈಯಲ್ಲಿ ಇರುತ್ತೆ, ಅದನ್ನೇ ಓದಿದ್ರೆ ನಿಮ್ಮ 1 ನಿಮಿಷ waste ಆಗುತ್ತೆ. College project ಅಥವಾ part-time job ತರಹದ ಒಂದು ನಿಜವಾದ ಕಥೆ ನಿಮ್ಮ skill ಅನ್ನ ಇನ್ನೂ ಚೆನ್ನಾಗಿ ತೋರಿಸುತ್ತೆ. ಹಾಗಾದ್ರೆ ಯಾವುದನ್ನ ಆರಿಸ್ತೀರಿ?",
+          "hi": "इसे दूसरी तरह से देखिए। आपका resume पहले से interviewer के हाथ में है, उसे पढ़कर सुनाने से आपका 1 मिनट बर्बाद होता है। College project या part-time job जैसी एक सच्ची कहानी आपकी skill को कहीं बेहतर दिखाती है। तो आप क्या चुनेंगे?"
+        },
+        "praise": {
+          "en": "Exactly, one thing you did! One good example beats a long list.",
+          "kn": "ಸರಿಯಾಗಿ ಹೇಳಿದ್ರಿ, ನೀವು ಮಾಡಿದ ಒಂದು ಕೆಲಸ! ಉದ್ದದ list ಗಿಂತ ಒಂದು ಒಳ್ಳೆ example ಮೇಲು.",
+          "hi": "बिल्कुल सही, आपका किया हुआ एक काम! लंबी list से एक अच्छा example कहीं बेहतर है।"
+        }
+      }
+    ],
+    "outro": {
+      "en": "Well done! You now know the Present, Past, Future answer. Before your interview, make your own 3 lines, one for each part, and practise them aloud.",
+      "kn": "ಶಭಾಷ್! ಈಗ ನಿಮಗೆ Present, Past, Future ಉತ್ತರ ಗೊತ್ತು. Interview ಗೆ ಮುಂಚೆ, ಪ್ರತಿ ಭಾಗಕ್ಕೆ ಒಂದು line ಅಂತ ನಿಮ್ಮದೇ 3 line ತಯಾರು ಮಾಡಿ, ಜೋರಾಗಿ ಹೇಳಿ practise ಮಾಡಿ.",
+      "hi": "शाबाश! अब आप Present, Past, Future वाला जवाब जानते हैं। Interview से पहले हर हिस्से के लिए एक line, ऐसी अपनी 3 lines बनाइए, और उन्हें बोलकर practise कीजिए।"
+    }
+  },
+  "faq": [
+    {
+      "id": "no-experience",
+      "keywords": [
+        "experience", "no experience", "fresher", "freshers", "first job", "never worked", "anubhava", "anubhav", "tajurba",
+        "ಅನುಭವ", "ಅನುಭವ ಇಲ್ಲ", "experience ಇಲ್ಲ", "ಎಕ್ಸ್ಪೀರಿಯನ್ಸ್", "ಎಕ್ಸ್ಪಿರಿಯನ್ಸ್", "ಫ್ರೆಶರ್", "ಮೊದಲ ಕೆಲಸ",
+        "अनुभव", "अनुभव नहीं", "experience नहीं", "एक्सपीरियंस", "एक्सपीरिएंस", "तजुर्बा", "फ्रेशर", "पहली job", "पहली नौकरी",
+        "what", "enu", "kya", "ಏನು", "क्या"
+      ],
+      "answer": {
+        "en": "That's fine; most freshers have no job experience. [[draw:note past|College project counts too]] For the Past part, use a college project, an internship, helping at a family shop, or a role in sports or NSS. Pick the one that best shows the skill this job needs.",
+        "kn": "ಪರವಾಗಿಲ್ಲ, ಹೆಚ್ಚಿನ freshers ಗೆ job experience ಇರಲ್ಲ. [[draw:note past|College project counts too]] Past ಭಾಗಕ್ಕೆ college project, internship, ಮನೆಯವರ ಅಂಗಡಿಯಲ್ಲಿ ಸಹಾಯ ಮಾಡಿದ್ದು, ಅಥವಾ sports, NSS ಅಲ್ಲಿ ಮಾಡಿದ ಕೆಲಸ, ಯಾವುದಾದ್ರೂ ಹೇಳಬಹುದು. ಈ job ಗೆ ಬೇಕಾದ skill ಅನ್ನ ಚೆನ್ನಾಗಿ ತೋರಿಸೋದನ್ನ ಆರಿಸಿ.",
+        "hi": "कोई बात नहीं, ज़्यादातर freshers के पास job experience नहीं होता। [[draw:note past|College project counts too]] Past वाले हिस्से में college project, internship, घर की दुकान पर हाथ बँटाना, या sports या NSS में किया कोई काम बता सकते हैं। वो चुनिए जो इस job की skill को सबसे अच्छे से दिखाए।"
+      }
+    },
+    {
+      "id": "answer-in-my-language",
+      "keywords": [
+        "kannada", "in kannada", "hindi", "in hindi", "english", "in english", "my english", "language", "can",
+        "kannadadalli", "hindi mein", "hindi me", "english mein", "english me", "bhashe", "bhasha", "angrezi",
+        "ಕನ್ನಡ", "ಕನ್ನಡದಲ್ಲಿ", "ಹಿಂದಿ", "ಹಿಂದಿಯಲ್ಲಿ", "ಇಂಗ್ಲಿಷ್", "ಇಂಗ್ಲೀಷ್", "english ಬರಲ್ಲ", "ಇಂಗ್ಲಿಷ್ ಬರಲ್ಲ", "ಭಾಷೆ", "ಬಹುದಾ",
+        "कन्नड", "हिंदी", "हिन्दी", "हिंदी में", "इंग्लिश", "अंग्रेजी", "अंग्रेज़ी", "english नहीं", "इंग्लिश नहीं", "अंग्रेजी नहीं", "भाषा", "सकता", "सकती"
+      ],
+      "answer": {
+        "en": "Yes, for many jobs, like shops, delivery, sales or factory work, you can answer in Kannada or Hindi. Many office jobs still expect some English, so also practise your 1-minute answer in simple English. Clear, simple words are enough; nobody expects big words.",
+        "kn": "ಹೌದು, ಅಂಗಡಿ, delivery, sales, factory ಅಂಥ ತುಂಬಾ ಕೆಲಸಗಳಿಗೆ ಕನ್ನಡದಲ್ಲೇ ಉತ್ತರ ಕೊಡಬಹುದು. ಆದ್ರೆ ತುಂಬಾ office ಕೆಲಸಗಳಲ್ಲಿ ಸ್ವಲ್ಪ English ಬೇಕಾಗುತ್ತೆ, ಅದಕ್ಕೆ ನಿಮ್ಮ 1 ನಿಮಿಷದ ಉತ್ತರವನ್ನ simple English ಅಲ್ಲೂ practise ಮಾಡಿ. ದೊಡ್ಡ ದೊಡ್ಡ ಪದ ಬೇಕಾಗಿಲ್ಲ, ಸರಳವಾಗಿ, ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಿದ್ರೆ ಸಾಕು.",
+        "hi": "हाँ, दुकान, delivery, sales या factory जैसी बहुत सी jobs में आप हिंदी में जवाब दे सकते हैं। लेकिन बहुत सी office jobs में थोड़ी English चाहिए होती है, इसलिए अपना 1 मिनट का जवाब simple English में भी practise कीजिए। बड़े-बड़े शब्दों की ज़रूरत नहीं, आसान और साफ़ बोलना काफी है।"
+      }
+    },
+    {
+      "id": "say-marks",
+      "keywords": [
+        "marks", "my marks", "mark", "percentage", "percent", "cgpa", "grade", "score", "result",
+        "ಮಾರ್ಕ್ಸ್", "ಮಾರ್ಕ್", "ಅಂಕ", "ಪರ್ಸೆಂಟೇಜ್", "ಪರ್ಸಂಟೇಜ್", "ರಿಸಲ್ಟ್", "ಹೇಳಬೇಕಾ", "ಹೇಳ್ಬೇಕಾ",
+        "मार्क्स", "मार्क", "नंबर", "अंक", "प्रतिशत", "परसेंटेज", "पर्सेंटेज", "रिजल्ट", "बताऊँ", "बताऊं",
+        "what", "enu", "kya", "ಏನು", "क्या"
+      ],
+      "answer": {
+        "en": "If you're a fresher and your marks are good, one short line is fine, like: I finished B.Com with 75 percent. Don't list your 10th, 12th and every semester; it's all in your resume. If your marks are low, don't bring them up; talk about your skill and what you did.",
+        "kn": "ನೀವು fresher ಆಗಿದ್ದು marks ಚೆನ್ನಾಗಿದ್ರೆ, ಒಂದು ಚಿಕ್ಕ line ಸಾಕು, ಉದಾಹರಣೆಗೆ: B.Com ಅಲ್ಲಿ 75 percent ಬಂದಿದೆ. 10th, 12th, ಪ್ರತಿ semester marks ಎಲ್ಲಾ ಹೇಳಬೇಡಿ, ಅದೆಲ್ಲಾ resume ಅಲ್ಲೇ ಇರುತ್ತೆ. Marks ಕಡಿಮೆ ಇದ್ರೆ ನೀವಾಗಿ ಅದರ ಬಗ್ಗೆ ಹೇಳಬೇಡಿ, ನಿಮ್ಮ skill ಮತ್ತು ನೀವು ಮಾಡಿದ ಕೆಲಸದ ಬಗ್ಗೆ ಮಾತಾಡಿ.",
+        "hi": "अगर आप fresher हैं और marks अच्छे हैं, तो एक छोटी line काफी है, जैसे: मैंने B.Com 75 percent से पास किया है। 10th, 12th और हर semester के marks मत गिनाइए, वो सब resume में है। अगर marks कम हैं, तो खुद से उनकी बात मत छेड़िए; अपनी skill और अपने किए काम की बात कीजिए।"
+      }
+    },
+    {
+      "id": "example-answer",
+      "keywords": [
+        "example", "example answer", "sample", "sample answer", "show me", "for example", "give", "udaharane", "udaharan",
+        "ಉದಾಹರಣೆ", "ಎಕ್ಸಾಂಪಲ್", "ಎಗ್ಸಾಂಪಲ್", "ಸ್ಯಾಂಪಲ್", "ಕೊಡಿ", "ತೋರಿಸಿ",
+        "उदाहरण", "उदाहरण दो", "example दो", "एग्जांपल", "एग्ज़ांपल", "एक्जाम्पल", "सैंपल", "नमूना", "दीजिए", "दिखाइए", "सुनाइए",
+        "what", "enu", "kya", "ಏನು", "क्या"
+      ],
+      "answer": {
+        "en": "Here's one: I'm Kavya, I've just finished B.Com, and I'm good with Tally and Excel. In my final year, I kept the accounts for our college fest, about 50,000 rupees. I want this accounts assistant job because I enjoy working with numbers, and I want to grow with a company like yours.",
+        "kn": "ಒಂದು example ಕೇಳಿ: ನಾನು ಕಾವ್ಯ, ಈಗಷ್ಟೇ B.Com ಮುಗಿಸಿದೀನಿ, Tally ಮತ್ತು Excel ಚೆನ್ನಾಗಿ ಬರುತ್ತೆ. Final year ಅಲ್ಲಿ ನಮ್ಮ college fest ನ ಸುಮಾರು 50,000 ರೂಪಾಯಿ ಲೆಕ್ಕ ನಾನೇ ನೋಡ್ಕೊಂಡೆ. ನನಗೆ numbers ಜೊತೆ ಕೆಲಸ ಮಾಡೋದು ಇಷ್ಟ, ಅದಕ್ಕೇ ಈ accounts assistant job ಬೇಕು, ನಿಮ್ಮಂಥ company ಅಲ್ಲಿ ಬೆಳೀಬೇಕು ಅನ್ನೋ ಆಸೆ ಇದೆ.",
+        "hi": "एक example सुनिए: मैं काव्या हूँ, मैंने अभी B.Com पूरा किया है, और मुझे Tally और Excel अच्छे से आते हैं। Final year में मैंने अपने college fest का करीब 50,000 रुपये का हिसाब संभाला। मुझे numbers के साथ काम करना अच्छा लगता है, इसलिए मुझे ये accounts assistant की job चाहिए, और मैं आप जैसी company में आगे बढ़ना चाहती हूँ।"
+      }
+    }
+  ],
+  "triggers": [
+    "interview", "interviews", "job interview", "tell me about yourself", "about yourself", "about myself", "introduce yourself", "introduce myself", "self introduction", "self intro",
+    "sandarshana", "parichaya", "parichay", "apne baare mein", "apne bare mein", "apne bare me", "nimma bagge", "nanna bagge",
+    "ಸಂದರ್ಶನ", "ಇಂಟರ್ವ್ಯೂ", "ಇಂಟರ್ವ್ಯು", "ಪರಿಚಯ", "ನಿಮ್ಮ ಬಗ್ಗೆ", "ನನ್ನ ಬಗ್ಗೆ", "ಸೆಲ್ಫ್ ಇಂಟ್ರೊಡಕ್ಷನ್", "ಸೆಲ್ಫ್ ಇಂಟ್ರಡಕ್ಷನ್",
+    "इंटरव्यू", "इंटरव्यु", "इन्टरव्यू", "साक्षात्कार", "परिचय", "अपने बारे में", "खुद के बारे में", "सेल्फ इंट्रोडक्शन", "सेल्फ इंट्रो",
+    "இன்டர்வியூ", "இண்டர்வியூ", "நேர்காணல்", "ఇంటర్వ్యూ", "ఇంటర్వూ"
+  ]
+}

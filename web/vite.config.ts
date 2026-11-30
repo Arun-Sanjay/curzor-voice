@@ -24,8 +24,10 @@ function staticPacks(): Plugin {
       const sourceDirectory = path.resolve(__dirname, "../packs");
       const outputDirectory = path.join(buildDirectory, "packs");
       mkdirSync(outputDirectory, { recursive: true });
+      // Sorted like the server's /api/packs: routing gives a tie to the earlier pack.
       const packs: SkillPack[] = readdirSync(sourceDirectory)
         .filter((name) => name.endsWith(".json"))
+        .sort()
         .map((name) => JSON.parse(readFileSync(path.join(sourceDirectory, name), "utf8")) as SkillPack);
       for (const pack of packs) writeFileSync(path.join(outputDirectory, `${pack.id}.json`), JSON.stringify(pack));
       writeFileSync(path.join(outputDirectory, "index.json"), JSON.stringify(packs.map(summarizePack)));

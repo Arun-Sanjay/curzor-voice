@@ -2,6 +2,11 @@
 // final user message holding a compact <context> block (where the learner
 // is right now) and the learner's words. The persona stays byte-identical
 // across requests, so it caches; everything that changes lives here.
+//
+// The block says whether this is a Hisaab lesson (the persona's Hisaab facts,
+// pointing and [[show:practice]] apply only then). Hisaab's targets and state
+// are listed only in a Hisaab lesson; a board-only lesson, Ask mode and the
+// home screen never hear about Hisaab from the context.
 
 import { hisaabTargetLabel } from "../../../shared/hisaab";
 import { languageInfo } from "../../../shared/languages";
@@ -16,7 +21,7 @@ const modeDescriptions: Record<TutorRequest["mode"], string> = {
 };
 
 const viewDescriptions: Record<TutorRequest["view"], string> = {
-  home: "the home screen (neither the board nor Hisaab is showing)",
+  home: "the home screen (no lesson is open yet)",
   board: "the whiteboard",
   practice: "Hisaab, the practice app",
 };
@@ -34,6 +39,16 @@ function asNumber(value: unknown): number | null {
 
 function asText(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+}
+
+/**
+ * The lesson practises in Hisaab. Clients that predate board-only packs send
+ * no app; for them, practice steps mean a Hisaab lesson.
+ */
+export function isHisaabLesson(request: TutorRequest): boolean {
+  const pack = request.pack;
+  if (!pack) return false;
+  return pack.app ? pack.app === "hisaab" : pack.steps.length > 0;
 }
 
 /** Quotes text for the context block on one line, so a stray newline or quote can't break its layout. */
@@ -114,8 +129,16 @@ export function buildContextBlock(request: TutorRequest): string {
   ];
 
   const pack = request.pack;
-  if (pack) {
-    lines.push(`Skill: ${quoted(pack.title, 120)}, ${pack.skill} (pack ${pack.id}).`);
+  const hisaabLesson = isHisaabLesson(request);
+  if (pack) lines.push(`Skill: ${quoted(pack.title, 120)}, ${pack.skill} (pack ${pack.id}).`);
+  if (hisaabLesson) {
+    lines.push("Lesson type: a Hisaab lesson (the learner practises the steps in Hisaab, the practice billing app).");
+  } else {
+    const lessonType = pack ? "a board lesson (explained on the board, then a spoken quiz)" : "no lesson open (the learner is asking freely)";
+    lines.push(`Lesson type: ${lessonType}, not a Hisaab lesson. There is no practice app, so don't point or use [[show:practice]].`);
+  }
+
+  if (pack && hisaabLesson) {
     if (pack.steps.length > 0) {
       lines.push("Steps:");
       pack.steps.slice(0, maximumListedSteps).forEach((step, index) => {
@@ -126,16 +149,18 @@ export function buildContextBlock(request: TutorRequest): string {
     if (currentIndex >= 0) lines.push(`Current step: ${currentIndex + 1}, ${quoted(pack.steps[currentIndex].title, 100)}.`);
   }
 
-  if (request.practiceTargets && request.practiceTargets.length > 0) {
-    const targets = request.practiceTargets.slice(0, maximumListedTargets).map((target) => `${target.id} ${quoted(target.label, 40)}`);
-    const offScreenNote = request.view === "practice" ? "" : " (Hisaab is not showing: use [[show:practice]] before pointing)";
-    lines.push(`Practice targets you may point at${offScreenNote}: ${targets.join("; ")}.`);
-  } else {
-    lines.push("Practice targets you may point at: none right now, so don't point.");
+  // Hisaab's targets and state only in a Hisaab lesson (a stray practiceState from another view is dropped).
+  if (hisaabLesson) {
+    if (request.practiceTargets && request.practiceTargets.length > 0) {
+      const targets = request.practiceTargets.slice(0, maximumListedTargets).map((target) => `${target.id} ${quoted(target.label, 40)}`);
+      const offScreenNote = request.view === "practice" ? "" : " (Hisaab is not showing: use [[show:practice]] before pointing)";
+      lines.push(`Practice targets you may point at${offScreenNote}: ${targets.join("; ")}.`);
+    } else {
+      lines.push("Practice targets you may point at: none right now, so don't point.");
+    }
+    const practiceSummary = summarizePracticeState(request.practiceState);
+    if (practiceSummary) lines.push(`Hisaab state: ${practiceSummary}`);
   }
-
-  const practiceSummary = summarizePracticeState(request.practiceState);
-  if (practiceSummary) lines.push(`Hisaab state: ${practiceSummary}`);
 
   const board = request.board;
   if (board?.open) {

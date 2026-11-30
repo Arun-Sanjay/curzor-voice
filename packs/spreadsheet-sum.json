@@ -1,0 +1,267 @@
+{
+  "id": "spreadsheet-sum",
+  "version": 1,
+  "category": {
+    "en": "Office work",
+    "kn": "ಕಚೇರಿ ಕೆಲಸ",
+    "hi": "ऑफिस का काम"
+  },
+  "title": {
+    "en": "Add up a column in a spreadsheet",
+    "kn": "Spreadsheet ಅಲ್ಲಿ column ನ total ಮಾಡೋದು",
+    "hi": "Spreadsheet में column का total निकालना"
+  },
+  "subtitle": {
+    "en": "Cells, addresses like B2, and the SUM formula in Excel or Google Sheets",
+    "kn": "Cell, B2 ತರಹದ address, ಮತ್ತು Excel ಅಥವಾ Google Sheets ಅಲ್ಲಿ SUM formula",
+    "hi": "Cell, B2 जैसे address, और Excel या Google Sheets में SUM formula"
+  },
+  "skill": "Spreadsheets",
+  "jobRoles": {
+    "en": "Office assistant, data entry operator, shop accounts",
+    "kn": "ಆಫೀಸ್ ಅಸಿಸ್ಟೆಂಟ್, ಡೇಟಾ ಎಂಟ್ರಿ ಆಪರೇಟರ್, ಅಂಗಡಿ ಲೆಕ್ಕಪತ್ರ",
+    "hi": "ऑफिस असिस्टेंट, डेटा एंट्री ऑपरेटर, दुकान का हिसाब-किताब"
+  },
+  "app": "none",
+  "minutes": 4,
+  "languages": ["kn", "hi", "en"],
+  "intro": {
+    "en": "Hi! Today you'll learn to add up a column in a spreadsheet, like Excel or Google Sheets. Almost every office job needs this. First we'll see it on the board, then a short spoken quiz.",
+    "kn": "ನಮಸ್ಕಾರ! ಇವತ್ತು Excel ಅಥವಾ Google Sheets ತರಹದ spreadsheet ಅಲ್ಲಿ ಒಂದು column ನ total ಮಾಡೋದು ಕಲಿಯೋಣ. ಹೆಚ್ಚು ಕಡಿಮೆ ಎಲ್ಲಾ office ಕೆಲಸಕ್ಕೂ ಇದು ಬೇಕು. ಮೊದಲು board ಮೇಲೆ ನೋಡೋಣ, ಕೊನೆಗೆ ಒಂದು ಚಿಕ್ಕ quiz ಇರುತ್ತೆ.",
+    "hi": "नमस्ते! आज हम Excel या Google Sheets जैसी spreadsheet में एक column का total निकालना सीखेंगे। लगभग हर office job में ये काम आता है। पहले board पर समझेंगे, फिर एक छोटा सा quiz होगा।"
+  },
+  "concept": {
+    "title": {
+      "en": "Total a column with SUM",
+      "kn": "SUM ಬಳಸಿ column ನ total",
+      "hi": "SUM से column का total"
+    },
+    "narration": {
+      "en": "[[canvas:new board flowchart right|Add up a column]] A spreadsheet, like Excel or Google Sheets, is a big grid of small boxes called cells. [[draw:node b2|Cell]] Columns have letters, A, B, C, and rows have numbers, 1, 2, 3. So the cell in column B, row 2, is called B2. [[draw:node b2|Cell B2]] [[draw:note b2|Column B, row 2]] Now, say a shop types its sales for 5 days in column B, from B2 down to B6. [[draw:node b2|B2: Rs 1,200]] [[draw:node b3|B3: Rs 950]] [[draw:node b4|B4: Rs 1,400]] [[draw:node b5|B5: Rs 1,100]] [[draw:node b6|B6: Rs 1,350]] [[draw:group sales|Column B: sales, 5 days|b2,b3,b4,b5,b6]] To add them up, click the empty cell just below them, B7. Type equals, SUM, open bracket, B2 colon B6, close bracket. [[draw:node sum|=SUM(B2:B6)|color=blue]] [[draw:arrow b2>sum]] [[draw:arrow b3>sum]] [[draw:arrow b4>sum]] [[draw:arrow b5>sum]] [[draw:arrow b6>sum]] A formula always starts with the equals sign; that's how the sheet knows it must calculate. [[draw:note sum|Always starts with =]] The colon in the middle means from here to there, so B2 colon B6 means every cell from B2 to B6. [[draw:note sum|B2:B6 means B2 to B6]] Press Enter, and B7 shows the total, ₹6,000. [[draw:node total|B7 Total: Rs 6,000|color=green]] [[draw:arrow sum>total|Enter]] Now the best part: change any number, say B4, from ₹1,400 to ₹1,500. [[draw:node b4|B4: Rs 1,500|color=orange]] B7 updates by itself to ₹6,100, so you never add it up again by hand. [[draw:node total|B7 Total: Rs 6,100|color=green]] [[draw:highlight total]]",
+      "kn": "[[canvas:new board flowchart right|Add up a column]] Excel ಅಥವಾ Google Sheets ತರಹದ spreadsheet ಅಲ್ಲಿ ಚಿಕ್ಕ ಚಿಕ್ಕ box ಗಳ ಒಂದು ದೊಡ್ಡ grid ಇರುತ್ತೆ, ಪ್ರತಿ box ಗೆ cell ಅಂತಾರೆ. [[draw:node b2|Cell]] Column ಗಳಿಗೆ A, B, C ಅಂತ letter ಇರುತ್ತೆ, row ಗಳಿಗೆ 1, 2, 3 ಅಂತ number ಇರುತ್ತೆ. ಅದಕ್ಕೇ column B, row 2 ಅಲ್ಲಿರೋ cell ನ ಹೆಸರು B2. [[draw:node b2|Cell B2]] [[draw:note b2|Column B, row 2]] ಈಗ ಒಂದು ಅಂಗಡಿಯವರು 5 ದಿನದ sales ಅನ್ನ column B ಅಲ್ಲಿ, B2 ಇಂದ B6 ವರೆಗೆ type ಮಾಡಿದ್ದಾರೆ ಅಂದ್ಕೊಳ್ಳಿ. [[draw:node b2|B2: Rs 1,200]] [[draw:node b3|B3: Rs 950]] [[draw:node b4|B4: Rs 1,400]] [[draw:node b5|B5: Rs 1,100]] [[draw:node b6|B6: Rs 1,350]] [[draw:group sales|Column B: sales, 5 days|b2,b3,b4,b5,b6]] ಇವನ್ನೆಲ್ಲಾ ಕೂಡಿಸೋಕೆ, ಅವುಗಳ ಕೆಳಗಿರೋ ಖಾಲಿ cell B7 ಮೇಲೆ click ಮಾಡಿ. ಅಲ್ಲಿ equal to, SUM, bracket open, B2 colon B6, bracket close ಅಂತ type ಮಾಡಿ. [[draw:node sum|=SUM(B2:B6)|color=blue]] [[draw:arrow b2>sum]] [[draw:arrow b3>sum]] [[draw:arrow b4>sum]] [[draw:arrow b5>sum]] [[draw:arrow b6>sum]] Formula ಯಾವಾಗ್ಲೂ equal to sign ಇಂದಲೇ ಶುರು ಆಗುತ್ತೆ, ಅದರಿಂದ ಇದು ಲೆಕ್ಕ ಅಂತ sheet ಗೆ ಗೊತ್ತಾಗುತ್ತೆ. [[draw:note sum|Always starts with =]] ಮಧ್ಯದಲ್ಲಿರೋ colon ಅಂದ್ರೆ ಇಲ್ಲಿಂದ ಅಲ್ಲಿವರೆಗೆ, ಅಂದ್ರೆ B2 ಇಂದ B6 ವರೆಗಿನ ಎಲ್ಲಾ cell. [[draw:note sum|B2:B6 means B2 to B6]] Enter ಒತ್ತಿದ ತಕ್ಷಣ B7 ಅಲ್ಲಿ total ಬರುತ್ತೆ, ₹6,000. [[draw:node total|B7 Total: Rs 6,000|color=green]] [[draw:arrow sum>total|Enter]] ಈಗ ಒಂದು ಮಜಾ ನೋಡಿ: ಯಾವುದಾದ್ರೂ ಒಂದು number ಬದಲಾಯಿಸಿ, ಉದಾಹರಣೆಗೆ B4 ಅನ್ನ ₹1,400 ಇಂದ ₹1,500 ಮಾಡಿ. [[draw:node b4|B4: Rs 1,500|color=orange]] B7 ತಾನೇ ₹6,100 ಆಗುತ್ತೆ, ಮತ್ತೆ ಕೈಯಲ್ಲಿ ಕೂಡಿಸೋ ಅಗತ್ಯನೇ ಇಲ್ಲ. [[draw:node total|B7 Total: Rs 6,100|color=green]] [[draw:highlight total]]",
+      "hi": "[[canvas:new board flowchart right|Add up a column]] Excel या Google Sheets जैसी spreadsheet में छोटे छोटे box का एक बड़ा सा grid होता है, हर box को cell कहते हैं। [[draw:node b2|Cell]] Column के नाम A, B, C जैसे letter होते हैं, और row के नाम 1, 2, 3 जैसे number। इसलिए column B और row 2 वाले cell का नाम है B2। [[draw:node b2|Cell B2]] [[draw:note b2|Column B, row 2]] अब मान लीजिए, एक दुकान ने 5 दिन की sales, column B में B2 से B6 तक type की है। [[draw:node b2|B2: Rs 1,200]] [[draw:node b3|B3: Rs 950]] [[draw:node b4|B4: Rs 1,400]] [[draw:node b5|B5: Rs 1,100]] [[draw:node b6|B6: Rs 1,350]] [[draw:group sales|Column B: sales, 5 days|b2,b3,b4,b5,b6]] इन्हें जोड़ने के लिए, इनके ठीक नीचे वाले खाली cell, B7 पर click कीजिए। वहाँ type कीजिए equal to, SUM, bracket open, B2 colon B6, bracket close। [[draw:node sum|=SUM(B2:B6)|color=blue]] [[draw:arrow b2>sum]] [[draw:arrow b3>sum]] [[draw:arrow b4>sum]] [[draw:arrow b5>sum]] [[draw:arrow b6>sum]] Formula हमेशा equal to के sign से शुरू होता है, इसी से sheet समझती है कि हिसाब लगाना है। [[draw:note sum|Always starts with =]] बीच वाले colon का मतलब है यहाँ से वहाँ तक, यानी B2 से B6 तक के सारे cell। [[draw:note sum|B2:B6 means B2 to B6]] Enter दबाते ही B7 में total आ जाता है, ₹6,000। [[draw:node total|B7 Total: Rs 6,000|color=green]] [[draw:arrow sum>total|Enter]] अब सबसे मज़ेदार बात: कोई भी number बदलिए, जैसे B4 को ₹1,400 से ₹1,500 कर दीजिए। [[draw:node b4|B4: Rs 1,500|color=orange]] B7 अपने आप ₹6,100 हो जाता है, दोबारा हाथ से जोड़ने की ज़रूरत ही नहीं। [[draw:node total|B7 Total: Rs 6,100|color=green]] [[draw:highlight total]]"
+    },
+    "outro": {
+      "en": "That's it: click the empty cell, type the SUM formula, and press Enter. Now let's do a short spoken quiz. Say next when you're ready.",
+      "kn": "ಇಷ್ಟೇ: ಖಾಲಿ cell ಮೇಲೆ click ಮಾಡಿ, SUM formula type ಮಾಡಿ, Enter ಒತ್ತಿ. ಈಗ ಒಂದು ಚಿಕ್ಕ quiz ಮಾಡೋಣ. ರೆಡಿ ಇದ್ರೆ ಮುಂದೆ ಅಂತ ಹೇಳಿ.",
+      "hi": "बस इतना ही: खाली cell पर click कीजिए, SUM formula type कीजिए और Enter दबाइए। अब एक छोटा सा quiz करते हैं। तैयार हों तो आगे बोलिए।"
+    }
+  },
+  "quiz": {
+    "intro": {
+      "en": "Quiz time! Three quick questions. Just answer out loud, in a few words.",
+      "kn": "ಈಗ quiz! ಮೂರೇ ಪ್ರಶ್ನೆ. ಎರಡು ಮೂರು ಪದದಲ್ಲಿ ಉತ್ತರ ಹೇಳಿ.",
+      "hi": "अब quiz! बस तीन सवाल। दो तीन शब्दों में बोलकर जवाब दीजिए।"
+    },
+    "questions": [
+      {
+        "id": "formula-starts-with",
+        "ask": {
+          "en": "Every formula starts with one sign. Which sign is it?",
+          "kn": "ಪ್ರತಿ formula ಒಂದು sign ಇಂದ ಶುರು ಆಗುತ್ತೆ. ಅದು ಯಾವ sign?",
+          "hi": "हर formula एक sign से शुरू होता है। वो कौन सा sign है?"
+        },
+        "idealAnswer": {
+          "en": "The equals sign. Every formula starts with equals.",
+          "kn": "Equal to sign. ಪ್ರತಿ formula equal to ಇಂದಲೇ ಶುರು ಆಗುತ್ತೆ.",
+          "hi": "Equal to का sign। हर formula equal to से ही शुरू होता है।"
+        },
+        "acceptKeywords": [
+          "equal",
+          "equals",
+          "ikwal",
+          "ekwal",
+          "barabar",
+          "baraabar",
+          "ಈಕ್ವಲ್",
+          "ಇಕ್ವಲ್",
+          "ಸಮ ಚಿಹ್ನೆ",
+          "ಸಮಾನ",
+          "इक्वल",
+          "ईक्वल",
+          "बराबर"
+        ],
+        "hint": {
+          "en": "Look at the board: what did we type in B7 first, before the word SUM?",
+          "kn": "Board ನೋಡಿ: B7 ಅಲ್ಲಿ SUM ಅನ್ನೋ ಪದಕ್ಕಿಂತ ಮುಂಚೆ ಮೊದಲು ಏನು type ಮಾಡಿದ್ವಿ?",
+          "hi": "Board देखिए: B7 में SUM शब्द से पहले, सबसे पहले हमने क्या type किया था?"
+        },
+        "otherAngle": {
+          "en": "Here's another way. In maths you write 2 plus 2, then a sign, then 4. A formula starts with that same sign, so the sheet knows it must calculate. Which sign is it?",
+          "kn": "ಇನ್ನೊಂದು ರೀತಿ ನೋಡೋಣ. ಲೆಕ್ಕದಲ್ಲಿ 2 plus 2, ಆಮೇಲೆ ಒಂದು sign, ಆಮೇಲೆ 4 ಅಂತ ಬರೀತೀವಿ. Formula ಕೂಡ ಅದೇ sign ಇಂದ ಶುರು ಆಗುತ್ತೆ, ಆಗ sheet ಲೆಕ್ಕ ಹಾಕುತ್ತೆ. ಅದು ಯಾವ sign?",
+          "hi": "इसे दूसरी तरह से देखिए। हिसाब में हम लिखते हैं 2 plus 2, फिर एक sign, फिर 4। Formula भी उसी sign से शुरू होता है, तभी sheet हिसाब लगाती है। वो कौन सा sign है?"
+        },
+        "praise": {
+          "en": "Yes, equals! Without it, the sheet won't calculate.",
+          "kn": "ಹೌದು, equal to! ಅದು ಇಲ್ಲ ಅಂದ್ರೆ sheet ಲೆಕ್ಕ ಹಾಕಲ್ಲ.",
+          "hi": "हाँ, equal to! उसके बिना sheet हिसाब नहीं लगाती।"
+        }
+      },
+      {
+        "id": "total-cell",
+        "ask": {
+          "en": "The sales are in B2 to B6. Which empty cell, just below them, do you click to type the total?",
+          "kn": "Sales B2 ಇಂದ B6 ವರೆಗೆ ಇದೆ. Total type ಮಾಡೋಕೆ ಅವುಗಳ ಕೆಳಗಿರೋ ಯಾವ ಖಾಲಿ cell ಮೇಲೆ click ಮಾಡ್ತೀರಾ?",
+          "hi": "Sales, B2 से B6 तक है। Total type करने के लिए, उनके ठीक नीचे वाले किस खाली cell पर click करेंगे?"
+        },
+        "idealAnswer": {
+          "en": "B7, the empty cell just below B6.",
+          "kn": "B7, B6 ಕೆಳಗಿರೋ ಖಾಲಿ cell.",
+          "hi": "B7, यानी B6 के ठीक नीचे वाला खाली cell।"
+        },
+        "acceptKeywords": [
+          "b7",
+          "b seven",
+          "bee 7",
+          "bee seven",
+          "b saat",
+          "b elu",
+          "b yelu",
+          "ಬಿ 7",
+          "ಬೀ 7",
+          "ಬಿ ಏಳು",
+          "ಬಿ ಸೆವೆನ್",
+          "बी 7",
+          "बी सात",
+          "बी सेवन"
+        ],
+        "hint": {
+          "en": "The column stays B. The numbers go down to row 6. So which row comes next?",
+          "kn": "Column B ನೇ ಇರುತ್ತೆ. Number ಗಳು row 6 ವರೆಗೆ ಇವೆ. ಹಾಗಾದ್ರೆ ಮುಂದಿನ row ಯಾವುದು?",
+          "hi": "Column तो B ही रहेगा। Number, row 6 तक हैं। तो अगली row कौन सी होगी?"
+        },
+        "otherAngle": {
+          "en": "A cell's name is its column letter, then its row number. The cell under B6 is in the same column, just one row lower. So what is its name?",
+          "kn": "Cell ನ ಹೆಸರು ಅಂದ್ರೆ ಮೊದಲು column letter, ಆಮೇಲೆ row number. B6 ಕೆಳಗಿರೋ cell ಅದೇ column ಅಲ್ಲಿ ಇದೆ, ಒಂದು row ಕೆಳಗೆ. ಹಾಗಾದ್ರೆ ಅದರ ಹೆಸರು ಏನು?",
+          "hi": "Cell का नाम होता है, पहले column का letter, फिर row का number। B6 के नीचे वाला cell उसी column में है, बस एक row नीचे। तो उसका नाम क्या होगा?"
+        },
+        "praise": {
+          "en": "Right, B7! Column B, row 7.",
+          "kn": "ಸರಿ, B7! Column B, row 7.",
+          "hi": "एकदम सही, B7! Column B, row 7।"
+        }
+      },
+      {
+        "id": "auto-update",
+        "ask": {
+          "en": "B7 shows ₹6,000. You change B4 from ₹1,400 to ₹1,500. What does B7 show now?",
+          "kn": "B7 ಅಲ್ಲಿ ₹6,000 ಇದೆ. ನೀವು B4 ಅನ್ನ ₹1,400 ಇಂದ ₹1,500 ಮಾಡ್ತೀರ. ಈಗ B7 ಅಲ್ಲಿ ಎಷ್ಟು ಬರುತ್ತೆ?",
+          "hi": "B7 में ₹6,000 दिख रहा है। आपने B4 को ₹1,400 से ₹1,500 कर दिया। अब B7 में कितना दिखेगा?"
+        },
+        "idealAnswer": {
+          "en": "₹6,100. The total updates by itself, so you don't type anything again.",
+          "kn": "₹6,100. Total ತಾನೇ update ಆಗುತ್ತೆ, ಮತ್ತೆ ಏನೂ type ಮಾಡಬೇಕಿಲ್ಲ.",
+          "hi": "₹6,100। Total अपने आप update हो जाता है, दोबारा कुछ type नहीं करना पड़ता।"
+        },
+        "acceptKeywords": [
+          "6100",
+          "sixty one hundred",
+          "six thousand one hundred",
+          "itself",
+          "automatically",
+          "automatic",
+          "apne aap",
+          "khud ba khud",
+          "chhe hazar ek sau",
+          "taane",
+          "thaane",
+          "ಆರು ಸಾವಿರದ ನೂರು",
+          "ಆರು ಸಾವಿರ ನೂರು",
+          "ತಾನೇ",
+          "ತನ್ನಷ್ಟಕ್ಕೆ",
+          "ಆಟೋಮ್ಯಾಟಿಕ್",
+          "ಅಟೋಮ್ಯಾಟಿಕ್",
+          "छह हजार एक सौ",
+          "छह हज़ार एक सौ",
+          "छः हजार एक सौ",
+          "इकसठ सौ",
+          "अपने आप",
+          "खुद ब खुद",
+          "ऑटोमैटिक",
+          "ऑटोमेटिक"
+        ],
+        "hint": {
+          "en": "The formula adds B2 to B6 again whenever a number changes. B4 went up by ₹100. So what is ₹6,000 plus ₹100?",
+          "kn": "ಯಾವ number ಬದಲಾದ್ರೂ formula B2 ಇಂದ B6 ವರೆಗೆ ಮತ್ತೆ ಕೂಡಿಸುತ್ತೆ. B4 ₹100 ಜಾಸ್ತಿ ಆಯ್ತು. ಹಾಗಾದ್ರೆ ₹6,000 ಜೊತೆ ₹100 ಸೇರಿಸಿದ್ರೆ ಎಷ್ಟು?",
+          "hi": "कोई भी number बदलते ही formula, B2 से B6 तक फिर से जोड़ता है। B4 में ₹100 बढ़े। तो ₹6,000 में ₹100 जोड़ें तो कितना हुआ?"
+        },
+        "otherAngle": {
+          "en": "Think of the formula as a helper that never sleeps. Whenever any number from B2 to B6 changes, it adds them all again by itself. The old total was ₹6,000, and B4 grew by ₹100. What does B7 show now?",
+          "kn": "Formula ಅನ್ನ ಯಾವಾಗ್ಲೂ ಎಚ್ಚರವಾಗಿರೋ ಒಬ್ಬ helper ಅಂತ ಅಂದ್ಕೊಳ್ಳಿ. B2 ಇಂದ B6 ವರೆಗೆ ಯಾವ number ಬದಲಾದ್ರೂ, ಅದು ತಾನೇ ಎಲ್ಲಾನೂ ಮತ್ತೆ ಕೂಡಿಸುತ್ತೆ. ಹಳೆ total ₹6,000, B4 ₹100 ಜಾಸ್ತಿ ಆಯ್ತು. ಈಗ B7 ಅಲ್ಲಿ ಎಷ್ಟು?",
+          "hi": "Formula को एक ऐसा helper समझिए जो कभी सोता नहीं। B2 से B6 तक कोई भी number बदले, वो अपने आप सब फिर से जोड़ देता है। पुराना total ₹6,000 था, और B4 में ₹100 बढ़े। अब B7 में कितना है?"
+        },
+        "praise": {
+          "en": "Yes, ₹6,100! The formula updates the total by itself.",
+          "kn": "ಹೌದು, ₹6,100! Formula total ಅನ್ನ ತಾನೇ update ಮಾಡುತ್ತೆ.",
+          "hi": "हाँ, ₹6,100! Formula, total को अपने आप update कर देता है।"
+        }
+      }
+    ],
+    "outro": {
+      "en": "Well done! You can now total any column in Excel or Google Sheets. Try it on a real sheet: type 5 numbers in a column and add them up with SUM.",
+      "kn": "ಭಲೇ! ಈಗ ನೀವು Excel ಅಥವಾ Google Sheets ಅಲ್ಲಿ ಯಾವುದೇ column ನ total ಮಾಡಬಹುದು. ನಿಜವಾದ sheet ಅಲ್ಲಿ try ಮಾಡಿ: ಒಂದು column ಅಲ್ಲಿ 5 number type ಮಾಡಿ, SUM ಇಂದ total ಮಾಡಿ.",
+      "hi": "शाबाश! अब आप Excel या Google Sheets में किसी भी column का total निकाल सकते हैं। किसी असली sheet पर try कीजिए: एक column में 5 number type कीजिए और SUM से उनका total निकालिए।"
+    }
+  },
+  "faq": [
+    {
+      "id": "what-is-colon",
+      "keywords": [
+        "colon", "b6", "range", "two dots", "kolan",
+        "ಕೋಲನ್", "ಕೊಲನ್", "ರೇಂಜ್", "ಎರಡು ಚುಕ್ಕೆ", "कोलन", "रेंज", "दो बिंदु", "दो डॉट",
+        "what", "meaning", "mean", "enu", "andre", "kya", "matlab", "ಏನು", "ಅಂದ್ರೆ", "ಅಂದರೆ", "क्या", "मतलब"
+      ],
+      "answer": {
+        "en": "The colon means from here to there. B2 colon B6 means B2, B6 and every cell between them, so 5 cells. B2 colon B10 would mean 9 cells, from B2 down to B10.",
+        "kn": "Colon ಅಂದ್ರೆ ಇಲ್ಲಿಂದ ಅಲ್ಲಿವರೆಗೆ. B2 colon B6 ಅಂದ್ರೆ B2, B6 ಮತ್ತು ಅವುಗಳ ಮಧ್ಯದ ಎಲ್ಲಾ cell, ಒಟ್ಟು 5 cell. B2 colon B10 ಅಂದ್ರೆ B2 ಇಂದ B10 ವರೆಗೆ 9 cell.",
+        "hi": "Colon का मतलब है यहाँ से वहाँ तक। B2 colon B6 मतलब B2, B6 और उनके बीच के सारे cell, यानी 5 cell। B2 colon B10 मतलब B2 से B10 तक, 9 cell।"
+      }
+    },
+    {
+      "id": "what-is-cell",
+      "keywords": [
+        "cell", "address", "b2", "cells", "row", "rows",
+        "ಸೆಲ್", "ಅಡ್ರೆಸ್", "सेल", "एड्रेस", "ऐड्रेस",
+        "what", "meaning", "mean", "enu", "andre", "kya", "matlab", "ಏನು", "ಅಂದ್ರೆ", "ಅಂದರೆ", "क्या", "मतलब"
+      ],
+      "answer": {
+        "en": "A cell is one box in the grid, and it holds one value. Its address is its column letter, then its row number. So B2 is column B, row 2.",
+        "kn": "Cell ಅಂದ್ರೆ grid ಅಲ್ಲಿರೋ ಒಂದು box, ಅದರಲ್ಲಿ ಒಂದು value ಇರುತ್ತೆ. ಅದರ address ಅಂದ್ರೆ ಮೊದಲು column letter, ಆಮೇಲೆ row number. ಅದಕ್ಕೆ B2 ಅಂದ್ರೆ column B, row 2.",
+        "hi": "Cell, grid का एक box है, जिसमें एक value होती है। उसका address होता है, पहले column का letter, फिर row का number। इसलिए B2 मतलब column B, row 2।"
+      }
+    },
+    {
+      "id": "what-is-formula",
+      "keywords": [
+        "formula", "sum", "equal", "equals", "forget", "forgot", "without", "farmula",
+        "ಫಾರ್ಮುಲ", "ಫಾರ್ಮೂಲ", "ಸಮ್", "ಈಕ್ವಲ್", "ಇಕ್ವಲ್", "ಮರೆತ", "फॉर्मूला", "फार्मूला", "फ़ॉर्मूला", "इक्वल", "बराबर", "भूल",
+        "what", "why", "meaning", "enu", "andre", "yaake", "kya", "matlab", "kyun", "kyon", "ಏನು", "ಅಂದ್ರೆ", "ಅಂದರೆ", "ಯಾಕೆ", "क्या", "मतलब", "क्यों"
+      ],
+      "answer": {
+        "en": "A formula tells the sheet to calculate, and SUM is the formula that adds numbers. Every formula starts with the equals sign. Without it, the sheet takes what you typed as plain words and just shows them.",
+        "kn": "Formula ಅಂದ್ರೆ sheet ಗೆ ಲೆಕ್ಕ ಹಾಕು ಅಂತ ಹೇಳೋದು, SUM ಅನ್ನೋ formula number ಗಳನ್ನ ಕೂಡಿಸುತ್ತೆ. ಪ್ರತಿ formula equal to sign ಇಂದಲೇ ಶುರು ಆಗುತ್ತೆ. ಅದು ಇಲ್ಲ ಅಂದ್ರೆ, ನೀವು type ಮಾಡಿದ್ದನ್ನ sheet ಬರೀ ಪದ ಅಂತ ತಿಳ್ಕೊಂಡು ಹಾಗೇ ತೋರಿಸುತ್ತೆ.",
+        "hi": "Formula, sheet को हिसाब लगाने के लिए कहता है, और SUM वो formula है जो number जोड़ता है। हर formula equal to के sign से शुरू होता है। उसके बिना, आपने जो type किया, sheet उसे सिर्फ़ शब्द समझकर वैसे ही दिखा देती है।"
+      }
+    },
+    {
+      "id": "excel-or-sheets",
+      "keywords": [
+        "excel", "google sheets", "google", "sheets", "same", "different", "difference", "farak", "fark", "vyatyasa",
+        "ಎಕ್ಸೆಲ್", "ಗೂಗಲ್", "ಶೀಟ್", "ವ್ಯತ್ಯಾಸ", "एक्सेल", "गूगल", "शीट", "फर्क", "फ़र्क", "अंतर",
+        "which", "yaava", "kaunsa", "ಯಾವ", "कौन"
+      ],
+      "answer": {
+        "en": "The SUM formula works the same way in Excel and in Google Sheets, so learn it once and use it in both. Many offices use Excel, and Google Sheets is free with a Google account and runs in the browser.",
+        "kn": "SUM formula Excel ಅಲ್ಲೂ Google Sheets ಅಲ್ಲೂ ಒಂದೇ ತರಹ ಕೆಲಸ ಮಾಡುತ್ತೆ, ಒಂದ್ಸಲ ಕಲಿತ್ರೆ ಎರಡರಲ್ಲೂ ಬಳಸಬಹುದು. ತುಂಬಾ office ಗಳಲ್ಲಿ Excel ಬಳಸ್ತಾರೆ, Google Sheets ಅನ್ನ Google account ಇದ್ರೆ browser ಅಲ್ಲಿ free ಆಗಿ ಬಳಸಬಹುದು.",
+        "hi": "SUM formula, Excel और Google Sheets दोनों में एक जैसा काम करता है, एक बार सीख लिया तो दोनों में चला सकते हैं। ज़्यादातर office में Excel चलता है, और Google Sheets, Google account से browser में free चलता है।"
+      }
+    }
+  ],
+  "triggers": [
+    "spreadsheet", "spreadsheets", "spread sheet", "excel", "ms excel", "eksel", "google sheets", "google sheet", "sheet", "sheets",
+    "sum", "autosum", "auto sum", "formula", "formulas", "farmula", "column", "columns", "cell", "cells", "total", "add up",
+    "ಸ್ಪ್ರೆಡ್ಶೀಟ್", "ಎಕ್ಸೆಲ್", "ಶೀಟ್", "ಫಾರ್ಮುಲ", "ಫಾರ್ಮೂಲ", "ಕಾಲಮ್", "ಕಾಲಂ", "ಟೋಟಲ್", "ಒಟ್ಟು",
+    "स्प्रेडशीट", "एक्सेल", "शीट", "फॉर्मूला", "फार्मूला", "फ़ॉर्मूला", "फॉर्मुला", "कॉलम", "कालम", "टोटल",
+    "எக்செல்", "ஸ்ப்ரெட்ஷீட்", "ஃபார்முலா", "ఎక్సెల్", "స్ప్రెడ్షీట్", "ఫార్ములా"
+  ]
+}

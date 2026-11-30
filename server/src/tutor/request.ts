@@ -42,13 +42,15 @@ function parsePack(value: unknown): TutorRequest["pack"] {
         return [{ id: step.id, title: text(step.title) ?? step.id, target: text(step.target) ?? "", status }];
       })
     : [];
-  return {
+  const pack: NonNullable<TutorRequest["pack"]> = {
     id: value.id,
     title: text(value.title) ?? value.id,
     skill: text(value.skill) ?? "",
     steps,
     currentStepId: text(value.currentStepId),
   };
+  if (value.app === "hisaab" || value.app === "none") pack.app = value.app;
+  return pack;
 }
 
 function parseTargets(value: unknown): TutorRequest["practiceTargets"] {
