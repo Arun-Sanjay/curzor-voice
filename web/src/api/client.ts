@@ -40,20 +40,44 @@ export async function fetchConfig(): Promise<ServerConfig> {
   }
 }
 
+/** Where the app is served from: "/" normally, "/curzor-voice/" on the GitHub Pages live demo. */
+const appBase = import.meta.env.BASE_URL;
+
+/** The JSON body of a response, or null when it isn't JSON (a static host's HTML 404 page). */
+async function jsonBody(response: Response): Promise<unknown> {
+  if (!(response.headers.get("content-type") ?? "").includes("json")) return null;
+  return response.json().catch(() => null);
+}
+
 export async function fetchPacks(): Promise<PackSummary[]> {
-  const response = await fetch("/api/packs", { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`Couldn't load the skill packs (HTTP ${response.status})`);
-  const body: unknown = await response.json();
-  if (!Array.isArray(body)) throw new Error("The skill pack list came back in an unexpected shape");
+  try {
+    const response = await fetch("/api/packs", { headers: { Accept: "application/json" } });
+    const body = response.ok ? await jsonBody(response) : null;
+    if (Array.isArray(body)) return body as PackSummary[];
+  } catch {
+    // No server: fall through to the pack files shipped with the app.
+  }
+  // Static hosting (the live demo) has no /api: the build ships the packs as files.
+  const response = await fetch(`${appBase}packs/index.json`, { headers: { Accept: "application/json" } });
+  const body = response.ok ? await jsonBody(response) : null;
+  if (!Array.isArray(body)) throw new Error(`Couldn't load the skill packs (HTTP ${response.status})`);
   return body as PackSummary[];
 }
 
 export async function fetchPack(id: string): Promise<SkillPack> {
-  const response = await fetch(`/api/packs/${encodeURIComponent(id)}`, { headers: { Accept: "application/json" } });
+  try {
+    const response = await fetch(`/api/packs/${encodeURIComponent(id)}`, { headers: { Accept: "application/json" } });
+    const body = await jsonBody(response);
+    if (response.ok && isRecord(body) && typeof body.id === "string") return body as SkillPack;
+    // The server answered (JSON) but doesn't have it: a real "not found".
+    if (isRecord(body) && body.error === "pack_not_found") throw new Error(`Skill pack "${id}" not found`);
+  } catch (error) {
+    if (error instanceof Error && error.message.endsWith("not found")) throw error;
+  }
+  const response = await fetch(`${appBase}packs/${encodeURIComponent(id)}.json`, { headers: { Accept: "application/json" } });
   if (response.status === 404) throw new Error(`Skill pack "${id}" not found`);
-  if (!response.ok) throw new Error(`Couldn't load skill pack "${id}" (HTTP ${response.status})`);
-  const body: unknown = await response.json();
-  if (!isRecord(body) || typeof body.id !== "string") throw new Error(`Skill pack "${id}" came back in an unexpected shape`);
+  const body = response.ok ? await jsonBody(response) : null;
+  if (!isRecord(body) || typeof body.id !== "string") throw new Error(`Couldn't load skill pack "${id}" (HTTP ${response.status})`);
   return body as SkillPack;
 }
 
