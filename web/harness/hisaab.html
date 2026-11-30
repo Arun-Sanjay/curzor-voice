@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hisaab harness</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0a0a0c;
+        color: #e5e7eb;
+        font-family: "Inter Variable", system-ui, sans-serif;
+      }
+      #harness {
+        padding: 24px;
+      }
+      #hisaab-frame {
+        /* Pinned: with the shell's styles loaded, Tailwind's preflight would make it border-box. */
+        box-sizing: content-box;
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      .target-outline {
+        position: absolute;
+        pointer-events: none;
+        border: 1.5px dashed #ff3bd4;
+        border-radius: 6px;
+        z-index: 50;
+      }
+      .target-outline span {
+        position: absolute;
+        left: 0;
+        top: -15px;
+        padding: 0 4px;
+        border-radius: 3px;
+        background: #ff3bd4;
+        color: #fff;
+        font: 600 10px/14px ui-monospace, monospace;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="harness"></div>
+    <script type="module" src="./hisaab.tsx"></script>
+  </body>
+</html>

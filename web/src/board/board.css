@@ -1,0 +1,130 @@
+/* The teaching board (BoardView.tsx): Excalidraw's drawing surface only, in
+   the Mac app's Pro Black look (canvas-web/src/styles.css). */
+
+.curzor-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* The same black as the inverted white canvas, so the board never flashes white while it loads. */
+  background: #0a0a0a;
+  border-radius: inherit;
+  isolation: isolate;
+}
+
+.curzor-board__canvas {
+  position: absolute;
+  inset: 0;
+  /* Its own stacking context: Excalidraw's canvases carry z-indexes that would otherwise cover the empty picture. */
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  /* Watched, not edited: no panning, no focus, and the shell's keys (Space to talk) stay the shell's. */
+  pointer-events: none;
+  user-select: none;
+}
+
+.curzor-board__canvas.is-ready {
+  opacity: 1;
+}
+
+.curzor-board__canvas .excalidraw,
+.curzor-board__canvas .excalidraw .excalidraw-container {
+  background: transparent;
+}
+
+/* Dark board: white shows as Pro Black (#0a0a0a), the layout's light fills as deep tones. */
+.curzor-board__canvas .excalidraw.theme--dark {
+  --theme-filter: invert(96%) hue-rotate(180deg);
+}
+
+/* Excalidraw's own UI: toolbars, menus, footer, zoom and help. */
+.curzor-board .layer-ui__wrapper,
+.curzor-board .App-menu,
+.curzor-board .App-menu_top,
+.curzor-board .App-toolbar-container,
+.curzor-board .App-bottom-bar,
+.curzor-board .main-menu-trigger,
+.curzor-board .help-icon,
+.curzor-board .welcome-screen-center,
+.curzor-board .welcome-screen-decor,
+.curzor-board .layer-ui__wrapper__footer,
+.curzor-board .layer-ui__wrapper__top-right,
+.curzor-board .FixedSideContainer,
+.curzor-board .footer-center,
+.curzor-board .zoom-actions,
+.curzor-board .undo-redo-buttons,
+.curzor-board .disable-zen-mode,
+.curzor-board .disable-zen-mode--visible,
+.curzor-board .scroll-back-to-content,
+.curzor-board .popover,
+.curzor-board .context-menu,
+.curzor-board .Toast {
+  display: none !important;
+}
+
+/* No board open: a quiet picture of one, breathing softly. */
+.curzor-board__empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 360ms ease;
+}
+
+.curzor-board__empty.is-hidden {
+  opacity: 0;
+}
+
+.curzor-board__empty-picture {
+  width: min(220px, 44%);
+  height: auto;
+  animation: curzor-board-breathe 3.2s ease-in-out infinite;
+}
+
+.curzor-board__empty-pen {
+  animation: curzor-board-pen 1.6s linear infinite;
+}
+
+.curzor-board__empty-dot {
+  animation: curzor-board-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes curzor-board-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes curzor-board-pen {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes curzor-board-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curzor-board__empty-picture,
+  .curzor-board__empty-pen,
+  .curzor-board__empty-dot {
+    animation: none;
+  }
+}

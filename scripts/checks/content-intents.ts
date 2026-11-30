@@ -1,0 +1,149 @@
+// Tests the keyless helpers in web/src/demo/intents.ts with a table of real
+// utterances in English, Kannada, Hindi, Tamil and Telugu (native script,
+// romanised, and English words as Indic recognisers write them), against the
+// GST pack in packs/. Fails (exit 1) on any mismatch.
+//
+// Run from the repo root:  server/node_modules/.bin/tsx scripts/checks/content-intents.ts
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { QuizQuestion, SkillPack } from "../../shared/pack";
+import type { Intent } from "../../web/src/contracts";
+import { detectIntent, gradeAnswerOffline, matchFaq, matchPackForQuestion, normalizeSpeech } from "../../web/src/demo/intents";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const pack = JSON.parse(readFileSync(path.join(repoRoot, "packs/gst-sales-invoice.json"), "utf8")) as SkillPack;
+const igstPack = JSON.parse(readFileSync(path.join(repoRoot, "packs/igst-interstate-invoice.json"), "utf8")) as SkillPack;
+
+const failures: string[] = [];
+let passed = 0;
+function expectEqual<T>(label: string, actual: T, expected: T): void {
+  if (actual === expected) passed += 1;
+  else failures.push(`${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+}
+
+// ── detectIntent ───────────────────────────────────────────────────────────
+
+const intentCases: Array<[string, Intent]> = [
+  // English
+  ["next", "next"], ["Next.", "next"], ["  NEXT!! ", "next"], ["go on", "next"], ["next step", "next"], ["I'm ready", "next"],
+  ["continue", "carry-on"], ["carry on", "carry-on"], ["keep going", "carry-on"],
+  ["repeat", "repeat"], ["say that again", "repeat"], ["once more", "repeat"],
+  ["help", "help"], ["I don't know", "help"], ["no idea", "help"],
+  ["go back", "back"], ["previous", "back"],
+  ["stop", "stop"], ["wait", "stop"], ["hold on", "stop"],
+  ["yes", "yes"], ["okay", "yes"], ["sure", "yes"],
+  ["no", "no"], ["not now", "no"],
+  ["ok, next", "next"], ["no, go back", "back"],
+  ["what is IGST", "question"], ["what next", "question"], ["why", "question"],
+  ["can you please go to the next step now", "question"], ["", "question"], ["IGST", "question"], ["Sales Invoice", "question"],
+  // Kannada, romanised
+  ["mundhe", "next"], ["munde hogi", "next"], ["matte heli", "repeat"], ["innomme", "repeat"], ["gottilla", "help"], ["artha aagilla", "help"],
+  ["nange gottilla", "help"], ["hinde", "back"], ["nillisi", "stop"], ["saaku", "stop"], ["howdu", "yes"], ["sari", "yes"], ["illa", "no"],
+  ["beda", "no"], ["mundhuvarisi", "carry-on"], ["IGST andre enu", "question"], ["GST bill hege maadodu?", "question"], ["matte enu", "question"],
+  // Kannada, native script
+  ["ಮುಂದೆ", "next"], ["ಮುಂದೆ ಹೋಗೋಣ", "next"], ["ಮುಂದಕ್ಕೆ", "next"], ["ನೆಕ್ಸ್ಟ್", "next"], ["ಮತ್ತೆ ಹೇಳಿ", "repeat"], ["ಇನ್ನೊಮ್ಮೆ", "repeat"],
+  ["ಗೊತ್ತಿಲ್ಲ", "help"], ["ಅರ್ಥ ಆಗಿಲ್ಲ", "help"], ["ಅರ್ಥ ಆಗ್ತಾ ಇಲ್ಲ", "help"], ["ಹಿಂದೆ", "back"], ["ನಿಲ್ಲಿಸಿ", "stop"], ["ಸಾಕು", "stop"],
+  ["ಹೌದು", "yes"], ["ಸರಿ", "yes"], ["ಓಕೆ", "yes"], ["ಇಲ್ಲ", "no"], ["ಬೇಡ", "no"], ["ಮುಂದುವರಿಸಿ", "carry-on"],
+  ["ಐಜಿಎಸ್ಟಿ ಅಂದ್ರೆ ಏನು?", "question"], ["ಇಲ್ಲಿ", "question"], ["ಸರಿ, ಮುಂದೆ", "next"],
+  // Hindi, romanised
+  ["aage", "next"], ["agla", "next"], ["aage chalo na", "next"], ["phir se", "repeat"], ["dobara bolo", "repeat"], ["madad", "help"],
+  ["samajh nahi aaya", "help"], ["pata nahi", "help"], ["peeche", "back"], ["ruko", "stop"], ["bas", "stop"], ["haan", "yes"],
+  ["theek hai", "yes"], ["nahi", "no"], ["jaari rakho", "carry-on"], ["IGST kya hai", "question"], ["haan ruko", "stop"],
+  // Hindi, native script
+  ["आगे", "next"], ["अगला", "next"], ["आगे बढ़ो", "next"], ["नेक्स्ट", "next"], ["फिर से", "repeat"], ["दोबारा", "repeat"], ["मदद", "help"],
+  ["समझ नहीं आया", "help"], ["पता नहीं", "help"], ["पीछे", "back"], ["रुको", "stop"], ["बस", "stop"], ["हाँ", "yes"], ["हां", "yes"],
+  ["ठीक है।", "yes"], ["ओके।", "yes"], ["नहीं", "no"], ["जारी रखो", "carry-on"], ["आईजीएसटी क्या है?", "question"], ["आगे क्या", "question"],
+  // Tamil
+  ["adutha", "next"], ["அடுத்து", "next"], ["மறுபடியும்", "repeat"], ["புரியல", "help"], ["தெரியல", "help"], ["பின்னால்", "back"],
+  ["நிறுத்து", "stop"], ["போதும்", "stop"], ["சரி", "yes"], ["ஆமா", "yes"], ["இல்லை", "no"], ["வேண்டாம்", "no"], ["தொடருங்கள்", "carry-on"],
+  ["ஐஜிஎஸ்டி என்ன", "question"],
+  // Telugu
+  ["tarvata", "next"], ["తర్వాత", "next"], ["మళ్ళీ", "repeat"], ["అర్థం కాలేదు", "help"], ["తెలియదు", "help"], ["వెనక్కి", "back"], ["ఆపు", "stop"],
+  ["చాలు", "stop"], ["అవును", "yes"], ["సరే", "yes"], ["లేదు", "no"], ["వద్దు", "no"], ["కొనసాగించండి", "carry-on"], ["ఐజీఎస్టీ అంటే ఏమిటి", "question"],
+];
+for (const [text, expected] of intentCases) expectEqual(`detectIntent(${JSON.stringify(text)})`, detectIntent(text), expected);
+
+// ── matchFaq ───────────────────────────────────────────────────────────────
+
+const faqCases: Array<[string, string | null]> = [
+  ["IGST andre enu?", "what-is-igst"], ["ಐಜಿಎಸ್ಟಿ ಅಂದ್ರೆ ಏನು?", "what-is-igst"], ["IGST kya hai?", "what-is-igst"], ["आईजीएसटी क्या है", "what-is-igst"],
+  ["What is IGST?", "what-is-igst"], ["IGST matlab", "what-is-igst"], ["customer bere state alli idre yaava tax", "what-is-igst"],
+  ["CGST mattu SGST vyatyasa enu", "cgst-vs-sgst"], ["ಸಿಜಿಎಸ್ಟಿ ಮತ್ತು ಎಸ್ಜಿಎಸ್ಟಿ ವ್ಯತ್ಯಾಸ ಏನು", "cgst-vs-sgst"], ["CGST aur SGST mein kya farak hai", "cgst-vs-sgst"],
+  ["सीजीएसटी और एसजीएसटी में क्या फर्क है", "cgst-vs-sgst"], ["SGST andre enu", "cgst-vs-sgst"],
+  ["HSN code enu", "what-is-hsn"], ["HSN code kya hota hai", "what-is-hsn"], ["What is HSN?", "what-is-hsn"], ["ಎಚ್ಎಸ್ಎನ್ ಕೋಡ್ ಅಂದ್ರೆ ಏನು", "what-is-hsn"],
+  ["GSTIN andre enu", "what-is-gstin"], ["जीएसटी नंबर क्या है", "what-is-gstin"], ["ಜಿಎಸ್ಟಿ ನಂಬರ್ ಅಂದ್ರೆ ಏನು", "what-is-gstin"],
+  ["GST andre enu?", "what-is-gst"], ["ಜಿಎಸ್ಟಿ ಅಂದ್ರೆ ಏನು", "what-is-gst"], ["GST kya hai", "what-is-gst"], ["what is GST", "what-is-gst"], ["जीएसटी क्यों", "what-is-gst"],
+  ["place of supply andre enu", "place-of-supply"], ["Place of supply kya hai", "place-of-supply"],
+  ["rice ge yaake 5 percent", "why-5-and-18"], ["ಅಕ್ಕಿಗೆ ಯಾಕೆ 5 ಪರ್ಸೆಂಟ್", "why-5-and-18"], ["चावल पर 5 percent क्यों", "why-5-and-18"], ["why is fan 18 percent", "why-5-and-18"],
+  ["purchase bill andre enu", "what-is-purchase-bill"], ["purchase bill kya hota hai", "what-is-purchase-bill"], ["sales invoice and purchase bill difference", "what-is-purchase-bill"],
+  ["which jobs use this", "which-jobs"], ["ಯಾವ ಕೆಲಸಕ್ಕೆ ಇದು ಉಪಯೋಗ", "which-jobs"], ["कौन सी नौकरी में काम आएगा", "which-jobs"],
+  ["is it same as tally", "real-software"], ["Tally ಅಲ್ಲೂ ಇದೇ ರೀತಿ ನಾ", "real-software"], ["Tally में भी ऐसे ही होता है क्या", "real-software"], ["Tally andre enu", "real-software"],
+  ["how to type quantity", "how-to-type-qty"], ["Qty hege haakodu", "how-to-type-qty"], ["क्वांटिटी कैसे डालें", "how-to-type-qty"],
+  // Questions it has no answer for: nothing, rather than a wrong answer.
+  ["UPI andre enu", null], ["what is this", null], ["hello", null], ["GST bill hege maadodu", null], ["", null], ["ಇದು ಏನು", null], ["क्या करूँ", null],
+  ["photosynthesis andre enu", null], ["IGST", null],
+];
+for (const [text, expected] of faqCases) expectEqual(`matchFaq(${JSON.stringify(text)})`, matchFaq(pack, text)?.id ?? null, expected);
+
+// ── gradeAnswerOffline ─────────────────────────────────────────────────────
+
+const questionById = new Map<string, QuizQuestion>(pack.quiz.questions.map((question) => [question.id, question]));
+const gradeCases: Array<[string, string, "correct" | "wrong"]> = [
+  ["other-state-tax", "IGST", "correct"], ["other-state-tax", "igst aagutte", "correct"], ["other-state-tax", "ಐಜಿಎಸ್ಟಿ ಬರುತ್ತೆ", "correct"],
+  ["other-state-tax", "ಐಜಿಎಸ್‌ಟಿ", "correct"], ["other-state-tax", "आईजीएसटी लगेगा", "correct"], ["other-state-tax", "Integrated GST", "correct"],
+  ["other-state-tax", "I.G.S.T.", "correct"], ["other-state-tax", "CGST and SGST", "wrong"], ["other-state-tax", "ಸಿಜಿಎಸ್ಟಿ", "wrong"],
+  ["other-state-tax", "gottilla", "wrong"], ["other-state-tax", "", "wrong"],
+  ["cgst-amount", "90", "correct"], ["cgst-amount", "90 rupees", "correct"], ["cgst-amount", "Rs.90", "correct"], ["cgst-amount", "₹90", "correct"],
+  ["cgst-amount", "೯೦ ರೂಪಾಯಿ", "correct"], ["cgst-amount", "९० रुपये", "correct"], ["cgst-amount", "ತೊಂಬತ್ತು ರೂಪಾಯಿ", "correct"], ["cgst-amount", "नब्बे रुपये", "correct"],
+  ["cgst-amount", "ninety", "correct"], ["cgst-amount", "180", "wrong"], ["cgst-amount", "1,090", "wrong"], ["cgst-amount", "9 percent", "wrong"], ["cgst-amount", "190", "wrong"],
+  ["sales-or-purchase", "Sales Invoice", "correct"], ["sales-or-purchase", "sales", "correct"], ["sales-or-purchase", "ಸೇಲ್ಸ್ ಇನ್ವಾಯ್ಸ್", "correct"],
+  ["sales-or-purchase", "सेल्स इनवॉइस", "correct"], ["sales-or-purchase", "बिक्री वाला", "correct"], ["sales-or-purchase", "Purchase Bill", "wrong"],
+  ["sales-or-purchase", "ಪರ್ಚೇಸ್ ಬಿಲ್", "wrong"], ["sales-or-purchase", "परचेज बिल", "wrong"],
+];
+// The IGST pack's amount question (2,160).
+for (const question of igstPack.quiz.questions) questionById.set(`igst:${question.id}`, question);
+gradeCases.push(
+  ["igst:igst-amount", "2160", "correct"], ["igst:igst-amount", "2,160 rupees", "correct"], ["igst:igst-amount", "₹2,160", "correct"],
+  ["igst:igst-amount", "೨೧೬೦", "correct"], ["igst:igst-amount", "इक्कीस सौ साठ", "correct"], ["igst:igst-amount", "1080", "wrong"],
+  ["igst:igst-amount", "21600", "wrong"], ["igst:kerala-customer", "IGST", "correct"], ["igst:kerala-customer", "CGST SGST", "wrong"],
+);
+for (const [questionId, text, expected] of gradeCases) {
+  const question = questionById.get(questionId);
+  if (!question) failures.push(`no quiz question "${questionId}" in the pack`);
+  else expectEqual(`gradeAnswerOffline(${questionId}, ${JSON.stringify(text)})`, gradeAnswerOffline(question, text), expected);
+}
+
+// ── matchPackForQuestion ───────────────────────────────────────────────────
+
+const packs = [{ id: pack.id, triggers: pack.triggers }];
+const twoPacks = [{ id: "excel-salary", triggers: ["excel", "salary", "sheet"] }, ...packs];
+// As /api/packs lists them (sorted by file name): the main GST lesson first, then IGST.
+const bothGstPacks = [...packs, { id: igstPack.id, triggers: igstPack.triggers }];
+const packCases: Array<[typeof packs, string, string | null]> = [
+  [packs, "GST bill hege maadodu?", pack.id], [packs, "ಜಿಎಸ್ಟಿ ಬಿಲ್ ಹೇಗೆ ಮಾಡೋದು", pack.id], [packs, "बिल कैसे बनाते हैं", pack.id],
+  [packs, "how to make an invoice", pack.id], [packs, "జీఎస్టీ బిల్లు ఎలా", pack.id], [packs, "பில் எப்படி போடுவது", pack.id],
+  [packs, "बिलकुल ठीक", null], [packs, "ಬಿಲ್ಡಿಂಗ್ ಎಲ್ಲಿದೆ", null], [packs, "how does UPI work", null], [packs, "photosynthesis explain maadi", null], [packs, "", null],
+  [twoPacks, "Excel mein salary ka total kaise nikale", "excel-salary"], [twoPacks, "GST invoice kaise banaye", pack.id],
+  // With both GST packs: the demo opener and plain "bill" go to the main lesson; IGST requests to the IGST one.
+  [bothGstPacks, "GST bill hege maadodu?", pack.id], [bothGstPacks, "ಜಿಎಸ್ಟಿ ಬಿಲ್ ಹೇಗೆ ಮಾಡೋದು", pack.id], [bothGstPacks, "बिल कैसे बनाते हैं", pack.id],
+  [bothGstPacks, "IGST bill hege maadodu", igstPack.id], [bothGstPacks, "ಐಜಿಎಸ್ಟಿ ಬಿಲ್ ಹೇಗೆ", igstPack.id], [bothGstPacks, "आईजीएसटी बिल कैसे बनाएं", igstPack.id],
+  [bothGstPacks, "Maharashtra customer ge bill", igstPack.id], [bothGstPacks, "other state customer invoice", igstPack.id],
+];
+for (const [candidates, text, expected] of packCases) expectEqual(`matchPackForQuestion(${JSON.stringify(text)})`, matchPackForQuestion(candidates, text), expected);
+
+// ── normalizeSpeech ────────────────────────────────────────────────────────
+
+const normalizeCases: Array<[string, string]> = [
+  ["Rs. 1,180!", "rs 1180"], ["₹1,00,000", "100000"], ["2.5%", "2.5"], ["೧೨೩", "123"], ["आगे।", "आगे"], ["ಐ.ಜಿ.ಎಸ್.ಟಿ", "ಐ ಜಿ ಎಸ್ ಟಿ"],
+  ["ಐಜಿಎಸ್‌ಟಿ", "ಐಜಿಎಸ್ಟಿ"], ["rs90", "rs 90"], ["  Hello,   WORLD  ", "hello world"], ["৯০ ௯௦ ౯౦", "90 90 90"],
+];
+for (const [text, expected] of normalizeCases) expectEqual(`normalizeSpeech(${JSON.stringify(text)})`, normalizeSpeech(text), expected);
+
+if (failures.length > 0) {
+  console.error(`✗ content intents: ${failures.length} failed, ${passed} passed`);
+  for (const failure of failures) console.error(`  - ${failure}`);
+  process.exit(1);
+}
+console.log(`✓ content intents: ${passed} checks passed (intents ${intentCases.length}, FAQ ${faqCases.length}, grading ${gradeCases.length}, packs ${packCases.length}, normalising ${normalizeCases.length})`);

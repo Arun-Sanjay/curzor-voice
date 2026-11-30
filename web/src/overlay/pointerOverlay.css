@@ -1,0 +1,276 @@
+/* Curzor's pointer over the practice app (PointerOverlay.tsx, moved by
+   pointerMotion.ts). Nothing here takes the mouse. Curzor blue #3b8bff;
+   mistake red #ff453a. The arrow box (30×34.6, tip at 2.3,2.3) and the
+   bubble offset (23,25 from the tip) are mirrored in pointerGeometry.ts. */
+
+.cz-ptr-layer {
+  --cz-ptr-accent: #3b8bff;
+  --cz-ptr-accent-deep: #2b74ec;
+  --cz-ptr-halo: rgba(59, 139, 255, 0.17);
+  --cz-ptr-glow: rgba(59, 139, 255, 0.34);
+  --cz-ptr-ping: rgba(59, 139, 255, 0.45);
+  --cz-ptr-bubble-glow: rgba(59, 139, 255, 0.32);
+  position: absolute;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cz-ptr-layer,
+.cz-ptr-layer * {
+  pointer-events: none;
+  user-select: none;
+}
+
+.cz-ptr-layer[data-tone="mistake"] {
+  --cz-ptr-accent: #ff453a;
+  --cz-ptr-accent-deep: #e5342a;
+  --cz-ptr-halo: rgba(255, 69, 58, 0.17);
+  --cz-ptr-glow: rgba(255, 69, 58, 0.34);
+  --cz-ptr-ping: rgba(255, 69, 58, 0.45);
+  --cz-ptr-bubble-glow: rgba(255, 69, 58, 0.3);
+}
+
+/* ── Ring around the element ─────────────────────────────────────────────── */
+
+.cz-ptr-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: 14px;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  will-change: transform, opacity;
+}
+
+.cz-ptr-ring[data-shown="true"] {
+  opacity: 1;
+}
+
+.cz-ptr-ring-shake,
+.cz-ptr-ring-glow,
+.cz-ptr-ring-ping,
+.cz-ptr-ring-line {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* A soft glow that breathes. */
+.cz-ptr-ring-glow {
+  box-shadow: 0 0 20px 3px var(--cz-ptr-glow);
+  transition: box-shadow 240ms ease;
+  animation: cz-ptr-breathe 2.6s ease-in-out infinite;
+}
+
+/* A wave that leaves the ring now and then. */
+.cz-ptr-ring-ping {
+  animation: cz-ptr-ping 2.2s cubic-bezier(0.25, 0.6, 0.35, 1) infinite;
+}
+
+.cz-ptr-ring-line {
+  border: 2px solid var(--cz-ptr-accent);
+  box-shadow:
+    0 0 0 4px var(--cz-ptr-halo),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transition:
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+@keyframes cz-ptr-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cz-ptr-ping {
+  0% {
+    box-shadow: 0 0 0 0 var(--cz-ptr-ping);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px rgba(59, 139, 255, 0);
+  }
+}
+
+/* ── The companion cursor ────────────────────────────────────────────────── */
+
+.cz-ptr-cursor {
+  --cz-ptr-dx: -1;
+  --cz-ptr-dy: -1;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+.cz-ptr-cursor[data-shown="true"] {
+  opacity: 1;
+}
+
+.cz-ptr-cursor[data-placement="bl"] {
+  --cz-ptr-dx: 1;
+  --cz-ptr-dy: -1;
+}
+
+.cz-ptr-cursor[data-placement="tr"] {
+  --cz-ptr-dx: -1;
+  --cz-ptr-dy: 1;
+}
+
+.cz-ptr-cursor[data-placement="tl"] {
+  --cz-ptr-dx: 1;
+  --cz-ptr-dy: 1;
+}
+
+.cz-ptr-shake,
+.cz-ptr-lift {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.cz-ptr-lift {
+  transform-origin: 0 0;
+}
+
+.cz-ptr-arrow {
+  position: absolute;
+  left: -2.3px;
+  top: -2.3px;
+  display: block;
+  width: 30px;
+  height: 34.6px;
+  overflow: visible;
+  transform-origin: 2.3px 2.3px;
+  filter: drop-shadow(0 1.5px 1.5px rgba(6, 16, 38, 0.42)) drop-shadow(0 0 7px rgba(59, 139, 255, 0.62));
+}
+
+/* Mirrored so the tip always points at the element. */
+.cz-ptr-cursor[data-placement="bl"] .cz-ptr-arrow {
+  transform: scaleX(-1);
+}
+
+.cz-ptr-cursor[data-placement="tr"] .cz-ptr-arrow {
+  transform: scaleY(-1);
+}
+
+.cz-ptr-cursor[data-placement="tl"] .cz-ptr-arrow {
+  transform: scale(-1, -1);
+}
+
+/* Once it has landed, it nudges toward the element now and then. */
+.cz-ptr-cursor[data-arrived="true"] .cz-ptr-arrow {
+  animation: cz-ptr-nudge 1.9s ease-in-out 0.5s infinite;
+}
+
+@keyframes cz-ptr-nudge {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: calc(var(--cz-ptr-dx) * 3px) calc(var(--cz-ptr-dy) * 3px);
+  }
+}
+
+/* ── Label bubble ────────────────────────────────────────────────────────── */
+
+.cz-ptr-bubble {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  max-width: 280px;
+  padding: 6px 13px 7px;
+  border-radius: 999px;
+  background-color: var(--cz-ptr-accent);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.07) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 8px 22px rgba(10, 24, 60, 0.26),
+    0 2px 6px rgba(10, 24, 60, 0.16),
+    0 0 18px var(--cz-ptr-bubble-glow);
+  color: #ffffff;
+  font-family:
+    "Inter Variable", Inter, "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 1px rgba(0, 24, 70, 0.22);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(4px) scale(0.92);
+  transition:
+    opacity 180ms ease,
+    transform 280ms cubic-bezier(0.2, 0.9, 0.3, 1.25),
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.cz-ptr-bubble[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.cz-ptr-cursor[data-placement="br"] .cz-ptr-bubble {
+  left: 23px;
+  top: 25px;
+  transform-origin: 0 0;
+}
+
+.cz-ptr-cursor[data-placement="bl"] .cz-ptr-bubble {
+  right: 23px;
+  top: 25px;
+  transform-origin: 100% 0;
+}
+
+.cz-ptr-cursor[data-placement="tr"] .cz-ptr-bubble {
+  left: 23px;
+  bottom: 25px;
+  transform-origin: 0 100%;
+}
+
+.cz-ptr-cursor[data-placement="tl"] .cz-ptr-bubble {
+  right: 23px;
+  bottom: 25px;
+  transform-origin: 100% 100%;
+}
+
+/* No cursor placement yet: the bubble sits like "br". */
+.cz-ptr-cursor:not([data-placement]) .cz-ptr-bubble {
+  left: 23px;
+  top: 25px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-ptr-ring-glow,
+  .cz-ptr-ring-ping,
+  .cz-ptr-cursor[data-arrived="true"] .cz-ptr-arrow {
+    animation: none;
+  }
+
+  .cz-ptr-bubble {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+}

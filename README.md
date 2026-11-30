@@ -1,0 +1,83 @@
+# Curzor: learn job software by voice, in your own language
+
+**India Runs on Voice (Scaler × Wispr Flow), Round 2 · Theme: Livelihoods and small business**
+
+Curzor is a voice tutor for job software. You ask out loud in Kannada, Hindi or a mix (*"GST bill hege maadodu?"*). Curzor explains the idea on a whiteboard that draws itself while it talks. Then it teaches you on the software: it points an arrow at the right button, waits while you do the step, **checks that you actually did it**, and catches you when you click the wrong thing. A spoken quiz and a skill card finish the lesson.
+
+- **Demo video:** _link added at submission_
+- **Pitch deck:** [`docs/deck/Curzor-Voice-Pitch.pdf`](docs/deck/Curzor-Voice-Pitch.pdf)
+
+## Run it (one command, no keys)
+
+```bash
+docker compose up --build
+# open http://localhost:3000
+```
+
+The app starts and shows its main screen **with no `.env` and no API keys**. Without keys:
+
+- the full GST lesson runs from its **skill pack**: board narration, practice steps, step checking, wrong-click corrections and the quiz;
+- speech recognition and voice come from the browser (Chrome or Edge recommended; allow the microphone);
+- free-form questions that need the AI tutor show "AI key not set". Prepared answers still work.
+
+To switch on the live AI tutor and Indian-language voices, copy `.env.example` to `.env`, fill in the keys you have, and run `docker compose up --build` again.
+
+| Variable | What it turns on |
+|---|---|
+| `ANTHROPIC_API_KEY` | The live Claude tutor: answers any question, draws on the board, points at the screen, grades spoken quiz answers |
+| `CURZOR_MODEL` | Claude model (default `claude-opus-5-5`) |
+| `SARVAM_API_KEY` | Sarvam AI speech to text and text to speech for Indian languages (Kannada, Hindi, Tamil, Telugu, English) |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | ElevenLabs as the other speech provider |
+| `CURZOR_STT_PROVIDER`, `CURZOR_TTS_PROVIDER` | `auto` (default), `sarvam`, `elevenlabs` or `none` |
+
+## What it does
+
+1. **Ask by voice** in Kannada, Hindi, English, Tamil or Telugu, or a mix of them. Curzor replies in your mix and keeps software labels in English exactly as they appear on screen ("**Sales Invoice** ಮೇಲೆ click ಮಾಡಿ").
+2. **Learn on the board.** Concepts such as GST, CGST + SGST and IGST are drawn on an Excalidraw board **in step with the voice**. Interrupt any time: Curzor stops at once, answers, and carries on.
+3. **Do it on the software.** **Hisaab** is a practice billing app built into Curzor. Curzor points at the exact element and verifies each step from the app's state (party, item, quantity, tax, save). Wrong clicks are caught and corrected by voice.
+4. **Check by voice.** A spoken quiz, graded by Claude or offline by keywords, with a hint and a re-explanation from another angle on a wrong answer.
+5. **Skill card.** Steps done without help, mistakes caught, quiz score and time: what a skilling centre would track.
+
+Every skill is a **skill pack** (`packs/*.json`): the board narration, the practice steps with their state checks and common mistakes, the quiz, and prepared answers. A new skill needs no code.
+
+## How it works
+
+```
+Browser                                              Server (Node + Fastify, port 3000)
+───────                                              ──────────────────────────────────
+Hold mic / Space → 16 kHz WAV ─────────────────────▶ /api/stt  → Sarvam │ ElevenLabs   (no key: browser speech recognition)
+Transcript + context (step, app state, board) ─────▶ /api/tutor → Claude, streamed (SSE)
+Turn player ◀── text with markers ───────────────────┘
+  ├─ sentence by sentence ──────────────────────────▶ /api/tts  → Sarvam │ ElevenLabs   (no key: browser voice)
+  ├─ [[canvas:…]] [[draw:…]] → board, drawn when the voice reaches them
+  ├─ [[point:inv.save|Save Invoice]] → arrow on the element
+  └─ [[show:practice]] → switch the workspace
+Step engine: Hisaab state → step done? wrong click? → spoken correction
+```
+
+## Built on Curzor
+
+Curzor is the builder's macOS voice tutor (Swift app + Node bridge, built before this hackathon). These modules were **ported from it unchanged**, because they were already tested:
+
+- `shared/markers/*`: the streaming marker parser and the board and guide marker grammar;
+- `shared/canvas/canvasLayout.ts`: automatic board layout (flowchart, tree, cycle, sequence, timeline, stack, compare).
+
+**Written during the hackathon:**
+- the web app and server;
+- the Hisaab practice app;
+- the step engine and pointer overlay;
+- the voice pipeline (capture, server and browser speech, the sentence-synced turn player);
+- the Indian-language tutor persona;
+- the board controller for the web;
+- the skill pack format and the GST pack;
+- keyless mode;
+- Docker.
+
+## Develop
+
+```bash
+cd server && npm install && npm run dev      # API on :3000 (CURZOR_USE_CLAUDE_CODE=1 uses a local Claude Code login instead of a key)
+cd web && npm install && npm run dev         # UI on :5173, proxies /api to :3000
+```
+
+Checks: `node --import ./server/node_modules/tsx/dist/esm/index.mjs --test shared/test/*.test.ts`, and the scripts in `scripts/checks/`.

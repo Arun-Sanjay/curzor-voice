@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Curzor voice harness</title>
+    <style>
+      :root { color-scheme: dark; font-family: Inter, "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif; }
+      body { margin: 0; padding: 28px; background: #0a0a0c; color: #f2f2f5; }
+      h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+      p.note { margin: 0 0 20px; color: #9a9aa5; font-size: 13px; }
+      section { background: #141418; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
+      h2 { font-size: 13px; font-weight: 600; color: #9a9aa5; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 12px; }
+      .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      button, select { font: inherit; font-size: 14px; color: #f2f2f5; background: #1d1d23; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 9px 14px; cursor: pointer; }
+      button:hover { border-color: #3b8bff; }
+      button.talk { background: #3b8bff; border-color: #3b8bff; font-weight: 600; min-width: 170px; }
+      button.talk.listening { background: #ff453a; border-color: #ff453a; }
+      label { font-size: 14px; color: #c9c9d1; display: inline-flex; gap: 6px; align-items: center; }
+      .meter { width: 220px; height: 10px; border-radius: 6px; background: #22222a; overflow: hidden; }
+      .meter > div { height: 100%; width: 0%; background: #34c759; transition: width 40ms linear; }
+      .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #b9b9c4; white-space: pre-wrap; }
+      .caption { font-size: 22px; line-height: 1.5; min-height: 34px; }
+      table { border-collapse: collapse; width: 100%; font-size: 13px; }
+      td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+      th { color: #9a9aa5; font-weight: 500; }
+      .ok { color: #34c759; } .warn { color: #ff9f0a; } .bad { color: #ff453a; }
+    </style>
+  </head>
+  <body>
+    <h1>Curzor voice harness</h1>
+    <p class="note">Mic capture, speech output and the turn player on their own. Add <code>?mock=1</code> to use an in-page fake server, <code>?synth=fake&amp;voices=hi-IN,en-IN</code> or <code>?synth=none</code> to stand in for the browser's voices.</p>
+
+    <section>
+      <h2>Settings</h2>
+      <div class="row">
+        <label>Language
+          <select id="language">
+            <option value="kn">ಕನ್ನಡ (kn)</option>
+            <option value="hi">हिन्दी (hi)</option>
+            <option value="en">English (en)</option>
+            <option value="ta">தமிழ் (ta)</option>
+            <option value="te">తెలుగు (te)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="voice-on" checked /> Voice on</label>
+        <label><input type="checkbox" id="server-tts" /> Server TTS ready</label>
+        <label><input type="checkbox" id="server-stt" /> Server STT ready</label>
+        <button id="unlock">Unlock audio</button>
+      </div>
+      <p class="mono" id="status">loading…</p>
+    </section>
+
+    <section>
+      <h2>Speak</h2>
+      <div class="row">
+        <button id="speak-sample">Play sample turn</button>
+        <button id="stop-speaking">Interrupt</button>
+        <button id="carry-on">Carry on (held back)</button>
+      </div>
+      <p class="caption" id="caption"></p>
+      <p class="mono" id="turn-log"></p>
+    </section>
+
+    <section>
+      <h2>Listen</h2>
+      <div class="row">
+        <button class="talk" id="talk">Hold to talk (or Space)</button>
+        <div class="meter"><div id="meter"></div></div>
+      </div>
+      <p class="caption" id="partial"></p>
+      <p class="mono" id="capture-log"></p>
+    </section>
+
+    <section>
+      <h2>Browser voices</h2>
+      <table id="voices"><tr><td>loading…</td></tr></table>
+    </section>
+
+    <script type="module" src="./voice.ts"></script>
+  </body>
+</html>

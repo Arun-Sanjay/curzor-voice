@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Step engine + pointer harness</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0a0a0c;
+        color: #e5e7eb;
+        font-family: "Inter Variable", system-ui, sans-serif;
+      }
+      #harness {
+        padding: 24px;
+      }
+      .eh-row {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .eh-frame {
+        position: relative;
+        flex: none;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        background: #f6f7fb;
+      }
+      .eh-panel {
+        width: 330px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 13px;
+      }
+      .eh-card {
+        background: #141418;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+      .eh-card h3 {
+        margin: 0 0 8px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8b8f98;
+      }
+      .eh-steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 6px;
+      }
+      .eh-steps li {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .eh-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #3a3d45;
+        flex: none;
+      }
+      .eh-steps li[data-status="current"] .eh-dot {
+        background: #3b8bff;
+        box-shadow: 0 0 0 3px rgba(59, 139, 255, 0.25);
+      }
+      .eh-steps li[data-status="done"] .eh-dot {
+        background: #34c759;
+      }
+      .eh-steps li[data-status="done"] {
+        color: #9aa0a8;
+      }
+      .eh-say {
+        font-size: 15px;
+        line-height: 1.45;
+        font-family: "Inter Variable", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif;
+        min-height: 44px;
+      }
+      .eh-say[data-kind="mistake"] {
+        color: #ff8a80;
+      }
+      .eh-log {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font: 11px/1.5 ui-monospace, SFMono-Regular, monospace;
+        color: #9aa0a8;
+        max-height: 220px;
+        overflow: auto;
+      }
+      .eh-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .eh-buttons button {
+        background: #1c1d22;
+        color: #e5e7eb;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 9px;
+        padding: 6px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      /* Mock mode: a light page of buttons. */
+      .mk-page {
+        font-family: "Inter Variable", system-ui, sans-serif;
+        color: #1d2433;
+        padding: 18px 22px 40px;
+      }
+      .mk-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .mk-brand {
+        font-weight: 800;
+        font-size: 20px;
+        color: #0f766e;
+        margin-right: auto;
+      }
+      .mk-btn {
+        border: 1px solid #d5d9e3;
+        background: #ffffff;
+        color: #1d2433;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font: 600 14px "Inter Variable", system-ui, sans-serif;
+        cursor: pointer;
+      }
+      .mk-btn.primary {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #fff;
+      }
+      .mk-tiles {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .mk-tile {
+        height: 96px;
+        border-radius: 16px;
+        border: 1px solid #e2e6ee;
+        background: #fff;
+        display: flex;
+        align-items: flex-end;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 16px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+        cursor: pointer;
+        transition: transform 300ms ease;
+      }
+      .mk-form {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 12px;
+      }
+      .mk-field {
+        border: 1px solid #d5d9e3;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #fff;
+        font-size: 14px;
+      }
+      .mk-long {
+        margin-top: 22px;
+        display: grid;
+        gap: 10px;
+      }
+      .mk-row {
+        height: 44px;
+        border-radius: 10px;
+        background: #eef1f6;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="harness"></div>
+    <script type="module" src="./engine.tsx"></script>
+  </body>
+</html>
