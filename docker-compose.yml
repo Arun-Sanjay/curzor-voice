@@ -5,6 +5,9 @@ services:
   curzor:
     build: .
     image: curzor-voice:latest
+    # Always build locally: plain `docker compose up` never tries to pull
+    # curzor-voice from Docker Hub, and never reuses an old image.
+    pull_policy: build
     ports:
       - "3000:3000"
     environment:

@@ -75,6 +75,8 @@ async function main(): Promise<void> {
     await page.evaluateOnNewDocument(
       "try { if (location.search.includes('quiet=1')) localStorage.setItem('curzor.voiceOn', '0'); else localStorage.removeItem('curzor.voiceOn'); } catch {}",
     );
+    // Captions at the quick check pace, not the slower reading pace real captions use.
+    await page.evaluateOnNewDocument("window.__curzorFastCaptions = true");
 
     const open = async (language: string, extra = "") => {
       await page.goto(`http://127.0.0.1:${port}/?mock=1&lang=${language}${extra}`, { waitUntil: "networkidle0", timeout: 30000 });

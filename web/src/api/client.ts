@@ -40,8 +40,14 @@ export async function fetchConfig(): Promise<ServerConfig> {
   }
 }
 
-/** Where the app is served from: "/" normally, "/curzor-voice/" on the GitHub Pages live demo. */
-const appBase = import.meta.env.BASE_URL;
+/**
+ * Where the app is served from: "/" normally, "/curzor-voice/" on the GitHub
+ * Pages live demo. Read when needed, never at load: outside Vite (the Node
+ * checks import this file) import.meta.env is undefined, so it falls back to "/".
+ */
+function appBase(): string {
+  return import.meta.env?.BASE_URL ?? "/";
+}
 
 /** The JSON body of a response, or null when it isn't JSON (a static host's HTML 404 page). */
 async function jsonBody(response: Response): Promise<unknown> {
@@ -58,7 +64,7 @@ export async function fetchPacks(): Promise<PackSummary[]> {
     // No server: fall through to the pack files shipped with the app.
   }
   // Static hosting (the live demo) has no /api: the build ships the packs as files.
-  const response = await fetch(`${appBase}packs/index.json`, { headers: { Accept: "application/json" } });
+  const response = await fetch(`${appBase()}packs/index.json`, { headers: { Accept: "application/json" } });
   const body = response.ok ? await jsonBody(response) : null;
   if (!Array.isArray(body)) throw new Error(`Couldn't load the skill packs (HTTP ${response.status})`);
   return body as PackSummary[];
@@ -74,7 +80,7 @@ export async function fetchPack(id: string): Promise<SkillPack> {
   } catch (error) {
     if (error instanceof Error && error.message.endsWith("not found")) throw error;
   }
-  const response = await fetch(`${appBase}packs/${encodeURIComponent(id)}.json`, { headers: { Accept: "application/json" } });
+  const response = await fetch(`${appBase()}packs/${encodeURIComponent(id)}.json`, { headers: { Accept: "application/json" } });
   if (response.status === 404) throw new Error(`Skill pack "${id}" not found`);
   const body = response.ok ? await jsonBody(response) : null;
   if (!isRecord(body) || typeof body.id !== "string") throw new Error(`Couldn't load skill pack "${id}" (HTTP ${response.status})`);

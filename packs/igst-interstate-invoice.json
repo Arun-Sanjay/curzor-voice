@@ -181,6 +181,16 @@
             "path": "invoice.lines.0.itemId",
             "op": "eq",
             "value": "i-fan"
+          },
+          {
+            "path": "invoice.partyId",
+            "op": "eq",
+            "value": "p-mehta"
+          },
+          {
+            "path": "invoice.placeOfSupply",
+            "op": "eq",
+            "value": "Maharashtra"
           }
         ],
         "praise": {
@@ -213,6 +223,51 @@
               "kn": "ಅದು ಬೇರೆ item. ಇವತ್ತು ನಾವು ceiling fan ಬಿಲ್ ಮಾಡ್ತಿದೀವಿ, Ceiling fan ಆಯ್ಕೆ ಮಾಡಿ. [[point:inv.line-0.item|Item]]",
               "hi": "ये कोई दूसरा item है। आज हम ceiling fan का बिल बना रहे हैं, तो Ceiling fan चुनिए। [[point:inv.line-0.item|Item]]"
             }
+          },
+          {
+            "id": "party-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.partyId",
+                "op": "neq",
+                "value": "p-mehta"
+              }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Mehta Textiles. Click Party and choose Mehta Textiles again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Mehta Textiles ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Mehta Textiles ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Mehta Textiles का है। Party पर click करके फिर से Mehta Textiles चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "eq",
+                "value": "p-mehta"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "neq",
+                "value": "Maharashtra"
+              }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Mehta Textiles is in Maharashtra, so set Place of Supply back to Maharashtra.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Mehta Textiles ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Maharashtra ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Mehta Textiles महाराष्ट्र में है, इसलिए Place of Supply को फिर से Maharashtra कीजिए।"
+            }
           }
         ]
       },
@@ -239,6 +294,16 @@
             "path": "invoice.lines.0.rate",
             "op": "eq",
             "value": 2400
+          },
+          {
+            "path": "invoice.partyId",
+            "op": "eq",
+            "value": "p-mehta"
+          },
+          {
+            "path": "invoice.placeOfSupply",
+            "op": "eq",
+            "value": "Maharashtra"
           }
         ],
         "praise": {
@@ -268,9 +333,9 @@
             ],
             "recoverTarget": "inv.line-0.rate",
             "say": {
-              "en": "You typed 5 in Rate, but 5 is the quantity. Make the Rate 2,400 again, then type 5 in Qty, the box just before it. [[point:inv.line-0.rate|Rate]]",
-              "kn": "ನೀವು 5 ಅನ್ನ Rate ಅಲ್ಲಿ ಹಾಕಿದ್ರಿ, ಆದ್ರೆ 5 ಅನ್ನೋದು quantity. Rate ಅನ್ನ ಮತ್ತೆ 2,400 ಮಾಡಿ, ಆಮೇಲೆ ಅದಕ್ಕಿಂತ ಮುಂಚೆ ಇರೋ Qty box ಅಲ್ಲಿ 5 ಹಾಕಿ. [[point:inv.line-0.rate|Rate]]",
-              "hi": "आपने 5, Rate में डाल दिया, पर 5 तो quantity है। Rate को फिर से 2,400 कीजिए, फिर उससे पहले वाले Qty box में 5 डालिए। [[point:inv.line-0.rate|Rate]]"
+              "en": "You typed 5 in Rate, but 5 is the quantity. Make the Rate 2,400 again, then type 5 in Qty, the box just before it.",
+              "kn": "ನೀವು 5 ಅನ್ನ Rate ಅಲ್ಲಿ ಹಾಕಿದ್ರಿ, ಆದ್ರೆ 5 ಅನ್ನೋದು quantity. Rate ಅನ್ನ ಮತ್ತೆ 2,400 ಮಾಡಿ, ಆಮೇಲೆ ಅದಕ್ಕಿಂತ ಮುಂಚೆ ಇರೋ Qty box ಅಲ್ಲಿ 5 ಹಾಕಿ.",
+              "hi": "आपने 5, Rate में डाल दिया, पर 5 तो quantity है। Rate को फिर से 2,400 कीजिए, फिर उससे पहले वाले Qty box में 5 डालिए।"
             }
           },
           {
@@ -287,6 +352,51 @@
               "en": "That's more than 5. Clear the Qty box first, then type just 5. [[point:inv.line-0.qty|Qty]]",
               "kn": "ಅದು 5 ಕ್ಕಿಂತ ಜಾಸ್ತಿ ಆಯ್ತು. ಮೊದಲು Qty box ಖಾಲಿ ಮಾಡಿ, ಆಮೇಲೆ ಬರೀ 5 type ಮಾಡಿ. [[point:inv.line-0.qty|Qty]]",
               "hi": "ये 5 से ज़्यादा हो गया। पहले Qty box खाली कीजिए, फिर सिर्फ़ 5 type कीजिए। [[point:inv.line-0.qty|Qty]]"
+            }
+          },
+          {
+            "id": "party-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.partyId",
+                "op": "neq",
+                "value": "p-mehta"
+              }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Mehta Textiles. Click Party and choose Mehta Textiles again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Mehta Textiles ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Mehta Textiles ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Mehta Textiles का है। Party पर click करके फिर से Mehta Textiles चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "eq",
+                "value": "p-mehta"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "neq",
+                "value": "Maharashtra"
+              }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Mehta Textiles is in Maharashtra, so set Place of Supply back to Maharashtra.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Mehta Textiles ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Maharashtra ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Mehta Textiles महाराष्ट्र में है, इसलिए Place of Supply को फिर से Maharashtra कीजिए।"
             }
           }
         ]
@@ -309,6 +419,16 @@
             "path": "invoice.taxDetailsOpen",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "invoice.partyId",
+            "op": "eq",
+            "value": "p-mehta"
+          },
+          {
+            "path": "invoice.placeOfSupply",
+            "op": "eq",
+            "value": "Maharashtra"
           }
         ],
         "praise": {
@@ -320,7 +440,54 @@
           "en": "Look near the total of the bill. Click the words Tax Details to open the tax breakup.",
           "kn": "ಬಿಲ್ಲಿನ Total ಹತ್ರ ನೋಡಿ. Tax ವಿವರ ನೋಡೋಕೆ Tax Details ಮೇಲೆ click ಮಾಡಿ.",
           "hi": "बिल के Total के पास देखिए। Tax का पूरा हिसाब देखने के लिए Tax Details पर click कीजिए।"
-        }
+        },
+        "mistakes": [
+          {
+            "id": "party-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.partyId",
+                "op": "neq",
+                "value": "p-mehta"
+              }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Mehta Textiles. Click Party and choose Mehta Textiles again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Mehta Textiles ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Mehta Textiles ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Mehta Textiles का है। Party पर click करके फिर से Mehta Textiles चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "eq",
+                "value": "p-mehta"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "neq",
+                "value": "Maharashtra"
+              }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Mehta Textiles is in Maharashtra, so set Place of Supply back to Maharashtra.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Mehta Textiles ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Maharashtra ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Mehta Textiles महाराष्ट्र में है, इसलिए Place of Supply को फिर से Maharashtra कीजिए।"
+            }
+          }
+        ]
       },
       {
         "id": "save",
@@ -340,6 +507,16 @@
             "path": "invoice.saved",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "invoice.partyId",
+            "op": "eq",
+            "value": "p-mehta"
+          },
+          {
+            "path": "invoice.placeOfSupply",
+            "op": "eq",
+            "value": "Maharashtra"
           }
         ],
         "praise": {
@@ -351,7 +528,54 @@
           "en": "Find the button that says Save Invoice, with the blue arrow on it, and click it once.",
           "kn": "Save Invoice ಅಂತ ಬರೆದಿರೋ button ನೋಡಿ, ನೀಲಿ arrow ಅದರ ಮೇಲಿದೆ. ಅದನ್ನ ಒಂದು ಸಲ click ಮಾಡಿ.",
           "hi": "Save Invoice लिखा हुआ button देखिए, नीला arrow उसी पर है। उस पर एक बार click कीजिए।"
-        }
+        },
+        "mistakes": [
+          {
+            "id": "party-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.partyId",
+                "op": "neq",
+                "value": "p-mehta"
+              }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Mehta Textiles. Click Party and choose Mehta Textiles again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Mehta Textiles ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Mehta Textiles ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Mehta Textiles का है। Party पर click करके फिर से Mehta Textiles चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              {
+                "path": "invoice.partyId",
+                "op": "eq",
+                "value": "p-mehta"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "truthy"
+              },
+              {
+                "path": "invoice.placeOfSupply",
+                "op": "neq",
+                "value": "Maharashtra"
+              }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Mehta Textiles is in Maharashtra, so set Place of Supply back to Maharashtra.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Mehta Textiles ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Maharashtra ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Mehta Textiles महाराष्ट्र में है, इसलिए Place of Supply को फिर से Maharashtra कीजिए।"
+            }
+          }
+        ]
       },
       {
         "id": "print",
@@ -413,11 +637,21 @@
         "acceptKeywords": [
           "igst",
           "i g s t",
+          "i gst",
+          "ig st",
           "integrated",
           "ಐಜಿಎಸ್ಟಿ",
           "ಐ ಜಿ ಎಸ್ ಟಿ",
+          "ಐ ಜಿ ಎಸ ಟಿ",
+          "ಐ ಜಿಎಸ್ಟಿ",
+          "ಐಜಿ ಎಸ್ ಟಿ",
+          "ಇಂಟಿಗ್ರೇಟೆಡ್",
+          "ಇಂತಿಗ್ರೇಟೆಡ್",
           "आईजीएसटी",
           "आई जी एस टी",
+          "आई जीएसटी",
+          "इंटीग्रेटेड",
+          "इंटिग्रेटेड",
           "ஐஜிஎஸ்டி",
           "ఐజీఎస్టీ",
           "ఐజిఎస్టి"
@@ -621,9 +855,9 @@
         "मतलब"
       ],
       "answer": {
-        "en": "CGST and SGST are two halves of the same GST, used when the customer is in the same state as the shop. CGST goes to the central government and SGST to the state government, so 18 percent becomes 9 plus 9. On our 1,000 rupee fan, that's 90 rupees each.",
-        "kn": "CGST ಮತ್ತು SGST ಒಂದೇ GST ಯ ಎರಡು ಅರ್ಧ ಭಾಗ, customer ಅಂಗಡಿ ಇರೋ state ಅಲ್ಲೇ ಇದ್ದಾಗ ಬರುತ್ತೆ. CGST ಕೇಂದ್ರ ಸರ್ಕಾರಕ್ಕೆ, SGST ರಾಜ್ಯ ಸರ್ಕಾರಕ್ಕೆ ಹೋಗುತ್ತೆ, ಅದಕ್ಕೆ 18 percent ಅಂದ್ರೆ 9 ಮತ್ತು 9. ನಮ್ಮ 1,000 ರೂಪಾಯಿ fan ಮೇಲೆ ಎರಡೂ ತಲಾ 90 ರೂಪಾಯಿ.",
-        "hi": "CGST और SGST एक ही GST के दो आधे हिस्से हैं, जो तब लगते हैं जब customer उसी state में हो जहाँ दुकान है। CGST केंद्र सरकार को और SGST राज्य सरकार को जाता है, इसलिए 18 percent बन जाता है 9 और 9। हमारे 1,000 रुपये के fan पर दोनों 90 रुपये के हैं।"
+        "en": "CGST and SGST are two halves of the same GST, used when the customer is in the same state as the shop. CGST goes to the central government and SGST to the state government, so 18 percent becomes 9 plus 9. If this 2,400 rupee fan were sold inside Karnataka, CGST and SGST would be 216 rupees each.",
+        "kn": "CGST ಮತ್ತು SGST ಒಂದೇ GST ಯ ಎರಡು ಅರ್ಧ ಭಾಗ, customer ಅಂಗಡಿ ಇರೋ state ಅಲ್ಲೇ ಇದ್ದಾಗ ಬರುತ್ತೆ. CGST ಕೇಂದ್ರ ಸರ್ಕಾರಕ್ಕೆ, SGST ರಾಜ್ಯ ಸರ್ಕಾರಕ್ಕೆ ಹೋಗುತ್ತೆ, ಅದಕ್ಕೆ 18 percent ಅಂದ್ರೆ 9 ಮತ್ತು 9. ಇದೇ 2,400 ರೂಪಾಯಿ fan ಅನ್ನ ಕರ್ನಾಟಕದ ಒಳಗೇ ಮಾರಿದ್ರೆ, CGST ಮತ್ತು SGST ಎರಡೂ ತಲಾ 216 ರೂಪಾಯಿ ಆಗುತ್ತೆ.",
+        "hi": "CGST और SGST एक ही GST के दो आधे हिस्से हैं, जो तब लगते हैं जब customer उसी state में हो जहाँ दुकान है। CGST केंद्र सरकार को और SGST राज्य सरकार को जाता है, इसलिए 18 percent बन जाता है 9 और 9। अगर यही 2,400 रुपये का fan कर्नाटक के अंदर ही बिकता, तो CGST और SGST दोनों 216 रुपये के होते।"
       }
     },
     {

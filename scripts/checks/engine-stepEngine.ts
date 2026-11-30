@@ -12,7 +12,7 @@ import type { HisaabController, PracticeEvent, StepEngine, StepEngineEvent } fro
 import { HISAAB_BUSINESS, HISAAB_TARGETS, hisaabTargetLabel } from "../../shared/hisaab";
 import type { HisaabInvoice, HisaabLine, HisaabState } from "../../shared/hisaab";
 import type { LanguageCode } from "../../shared/languages";
-import type { PracticeMistake, SkillPack } from "../../shared/pack";
+import type { PracticeMistake, PracticeStep, SkillPack } from "../../shared/pack";
 
 // ── Harness ─────────────────────────────────────────────────────────────────
 
@@ -69,9 +69,28 @@ function initialState(): HisaabState {
 
 type Listener = (state: HisaabState, event: PracticeEvent | null) => void;
 
-/** A stand-in for the real controller: plain state, visible targets derived from the screen. */
-function createFakeHisaab(start: HisaabState = initialState()) {
+/** The targets a screen shows (line targets for every line). */
+function visibleTargetsFor(state: HisaabState): { id: string; label: string }[] {
+  const visible: { id: string; label: string }[] = [];
+  for (const target of HISAAB_TARGETS) {
+    if (target.screen !== "any" && target.screen !== state.screen) continue;
+    if (target.id.startsWith("inv.line-0.")) {
+      const field = target.id.slice("inv.line-0.".length);
+      state.invoice.lines.forEach((_, index) => visible.push({ id: `inv.line-${index}.${field}`, label: hisaabTargetLabel(`inv.line-${index}.${field}`) }));
+      continue;
+    }
+    visible.push({ id: target.id, label: target.label });
+  }
+  return visible;
+}
+
+/**
+ * A stand-in for the real controller: plain state, visible targets derived from the screen.
+ * With renderLagMs, the visible targets are those of the screen rendered that long ago (an app that reads the DOM).
+ */
+function createFakeHisaab(start: HisaabState = initialState(), renderLagMs = 0) {
   let state = start;
+  let rendered = start;
   const listeners = new Set<Listener>();
   const notify = (event: PracticeEvent | null): void => {
     for (const listener of [...listeners]) listener(state, event);
@@ -81,6 +100,8 @@ function createFakeHisaab(start: HisaabState = initialState()) {
     change(draft);
     draft.invoice.lineCount = draft.invoice.lines.length;
     state = draft;
+    if (renderLagMs <= 0) rendered = draft;
+    else setTimeout(() => (rendered = draft), renderLagMs);
   };
   const controller: HisaabController = {
     getState: () => state,
@@ -92,20 +113,11 @@ function createFakeHisaab(start: HisaabState = initialState()) {
     },
     reset() {
       state = initialState();
+      rendered = state;
       notify(null);
     },
     visibleTargets() {
-      const visible: { id: string; label: string }[] = [];
-      for (const target of HISAAB_TARGETS) {
-        if (target.screen !== "any" && target.screen !== state.screen) continue;
-        if (target.id.startsWith("inv.line-0.")) {
-          const field = target.id.slice("inv.line-0.".length);
-          state.invoice.lines.forEach((_, index) => visible.push({ id: `inv.line-${index}.${field}`, label: hisaabTargetLabel(`inv.line-${index}.${field}`) }));
-          continue;
-        }
-        visible.push({ id: target.id, label: target.label });
-      }
-      return visible;
+      return visibleTargetsFor(rendered);
     },
   };
   return {
@@ -585,11 +597,234 @@ async function reentrancyCheck(): Promise<void> {
   checkEqual("stopped run: no late events", log2.take(), []);
 }
 
+// ── Later steps, screens that can't be opened again, mistakes put right ─────
+
+const en = (text: string) => ({ en: text });
+const OPEN_SALES_STEP: PracticeStep = { id: "open-sales", target: "dash.sales-invoice", title: en("Open"), say: en("Click Sales Invoice."), doneWhen: [{ path: "screen", op: "eq", value: "sales-invoice" }] };
+const PARTY_STEP: PracticeStep = { id: "pick-party", target: "inv.party", title: en("Party"), say: en("Choose Sri Lakshmi Traders."), doneWhen: [{ path: "invoice.partyId", op: "eq", value: "p-lakshmi" }] };
+const TAX_STEP: PracticeStep = { id: "tax", target: "inv.tax-summary", title: en("Tax"), say: en("Click Tax Details."), doneWhen: [{ path: "invoice.taxDetailsOpen", op: "eq", value: true }] };
+const SAVE_STEP: PracticeStep = { id: "save", target: "inv.save", title: en("Save"), say: en("Click Save Invoice."), doneWhen: [{ path: "invoice.saved", op: "eq", value: true }] };
+const PRINT_STEP: PracticeStep = { id: "print", target: "preview.print", title: en("Print"), say: en("Click Print."), doneWhen: [{ path: "invoice.printed", op: "eq", value: true }] };
+const REPORTS_STEP: PracticeStep = { id: "reports", target: "dash.reports", title: en("Reports"), say: en("Click Reports."), doneWhen: [{ path: "screen", op: "eq", value: "reports" }] };
+
+function packWithSteps(steps: PracticeStep[]): SkillPack {
+  const pack = makePack();
+  return { ...pack, practice: { ...pack.practice, steps } };
+}
+
+// The fake app saves whatever is on the form (the real one checks party, item and qty first).
+const saveForm = (draft: HisaabState): void => {
+  draft.invoice.saved = true;
+  draft.screen = "invoice-preview";
+};
+const print = (draft: HisaabState): void => {
+  draft.invoice.printed = true;
+};
+/** Home keeps a saved bill as the last document (an unsaved form is thrown away). */
+const goHome = (draft: HisaabState): void => {
+  draft.screen = "dashboard";
+  if (!draft.invoice.saved) draft.invoice = blankInvoice();
+};
+
+async function laterStepCheck(): Promise<void> {
+  console.log("\n— going straight to a later step —");
+  const steps = [OPEN_SALES_STEP, PARTY_STEP, TAX_STEP, SAVE_STEP, PRINT_STEP];
+  {
+    const hisaab = createFakeHisaab();
+    const engine = createStepEngine({ pack: packWithSteps(steps), practice: hisaab.controller, getLanguage: () => "en" });
+    const log = record(engine);
+    engine.start();
+    hisaab.click("dash.sales-invoice", openSales);
+    hisaab.change("inv.party", "p-lakshmi", chooseParty("p-lakshmi"));
+    log.take();
+    hisaab.click("inv.save", saveForm);
+    checkEqual("Save on the Tax Details step: Save ticks, Tax Details is passed over, Print starts", log.take(), ["done:3:clean", "started:4", "pointer:preview.print:guide"]);
+    checkEqual("…Tax Details stays unticked", engine.statuses(), ["done", "done", "todo", "done", "current"]);
+    hisaab.click("preview.print", print);
+    checkEqual("Print: all done", log.take(), ["done:4:clean", "pointer:none:guide", "all-done"]);
+    checkEqual("…stats count only what was done", [engine.stats().stepsDone, engine.stats().stepsTotal, engine.stats().mistakesCaught], [4, 5, 0]);
+    engine.stop();
+  }
+  {
+    const hisaab = createFakeHisaab();
+    const engine = createStepEngine({ pack: packWithSteps(steps), practice: hisaab.controller, getLanguage: () => "en" });
+    const log = record(engine);
+    engine.start();
+    hisaab.click("dash.sales-invoice", openSales);
+    log.take();
+    advance(5000);
+    hisaab.click("inv.save", saveForm);
+    checkEqual("Save on the Party step, a bill saved with no party: a correction, never the goal", log.take(), ["mistake:generic:inv.save"]);
+    checkEqual("…still on the Party step", engine.currentIndex, 1);
+    advance(5000);
+    hisaab.click("preview.print", print);
+    checkEqual("Print on that bill: a correction, never the goal", log.take(), ["mistake:generic:preview.print"]);
+    checkEqual("…still on the Party step, nothing ticked after it", [engine.currentIndex, engine.statuses()], [1, ["done", "current", "todo", "todo", "todo"]]);
+    engine.stop();
+  }
+  {
+    const hisaab = createFakeHisaab();
+    const engine = createStepEngine({ pack: packWithSteps(steps), practice: hisaab.controller, getLanguage: () => "en" });
+    const log = record(engine);
+    engine.start();
+    hisaab.click("dash.sales-invoice", openSales);
+    log.take();
+    hisaab.click("inv.tax-summary", (draft) => {
+      draft.invoice.taxDetailsOpen = true;
+    });
+    checkEqual("Tax Details on the Party step: a form field, no correction and no jump", [log.take(), engine.currentIndex], [[], 1]);
+    hisaab.change("inv.party", "p-lakshmi", chooseParty("p-lakshmi"));
+    checkEqual("…the party then ticks it and the open Tax Details too", log.take(), ["done:1:clean", "started:2", "done:2:clean", "started:3", "pointer:inv.save:guide"]);
+    engine.stop();
+  }
+}
+
+async function noWayBackCheck(): Promise<void> {
+  console.log("\n— leaving a screen that can't be opened again —");
+  const steps = [OPEN_SALES_STEP, PARTY_STEP, SAVE_STEP, PRINT_STEP];
+  const leaves: Array<[string, string, (draft: HisaabState) => void]> = [
+    ["Home", "nav.home", goHome],
+    ["New Invoice", "preview.new", openSales],
+  ];
+  for (const [label, targetId, leave] of leaves) {
+    const hisaab = createFakeHisaab();
+    const engine = createStepEngine({ pack: packWithSteps(steps), practice: hisaab.controller, getLanguage: () => "en" });
+    const log = record(engine);
+    engine.start();
+    hisaab.click("dash.sales-invoice", openSales);
+    hisaab.change("inv.party", "p-lakshmi", chooseParty("p-lakshmi"));
+    hisaab.click("inv.save", saveForm);
+    log.take();
+    await sleep(SETTLE_MS);
+    checkEqual(`on the bill preview: the arrow stays on Print (${label})`, [log.take(), engine.pointerTarget()], [[], { targetId: "preview.print", tone: "guide" }]);
+    hisaab.click(targetId, leave);
+    checkEqual(`${label} on the preview before Print: no correction, Print is passed over, all done`, log.take(), ["pointer:none:guide", "all-done"]);
+    checkEqual(`…Print stays unticked (${label})`, [engine.statuses(), engine.stats().stepsDone, engine.stats().mistakesCaught], [["done", "done", "done", "todo"], 3, 0]);
+    await sleep(SETTLE_MS);
+    checkEqual(`…and nothing comes after (${label})`, log.take(), []);
+    engine.stop();
+  }
+  {
+    // An app that lists what is on screen from the DOM still shows the preview for a moment after Home.
+    const hisaab = createFakeHisaab(initialState(), 20);
+    const engine = createStepEngine({ pack: packWithSteps(steps), practice: hisaab.controller, getLanguage: () => "en" });
+    const log = record(engine);
+    engine.start();
+    hisaab.click("dash.sales-invoice", openSales);
+    hisaab.change("inv.party", "p-lakshmi", chooseParty("p-lakshmi"));
+    hisaab.click("inv.save", saveForm);
+    await sleep(SETTLE_MS);
+    log.take();
+    hisaab.click("nav.home", goHome);
+    checkEqual("Home while the preview is still drawn: the usual correction first", log.take(), ["mistake:generic:nav.home"]);
+    await sleep(FIRST_CHECK_MS);
+    checkEqual("…once the dashboard is drawn, Print is passed over", log.take(), ["pointer:none:guide", "all-done"]);
+    engine.stop();
+  }
+  {
+    // A saved bill was not thrown away: coming back to a step's screen never sends the lesson back to the form.
+    const hisaab = createFakeHisaab();
+    const engine = createStepEngine({ pack: packWithSteps([OPEN_SALES_STEP, PARTY_STEP, SAVE_STEP, REPORTS_STEP]), practice: hisaab.controller, getLanguage: () => "en" });
+    const log = record(engine);
+    engine.start();
+    hisaab.click("dash.sales-invoice", openSales);
+    hisaab.change("inv.party", "p-lakshmi", chooseParty("p-lakshmi"));
+    hisaab.click("inv.save", saveForm);
+    log.take();
+    await sleep(FIRST_CHECK_MS);
+    checkEqual("on the preview, the Reports step: the arrow shows the way back (Home)", log.take(), ["pointer:nav.home:guide"]);
+    hisaab.click("nav.home", goHome);
+    await sleep(FIRST_CHECK_MS);
+    checkEqual("Home with the bill saved: the arrow goes to Reports, no going back to the form steps", [log.take(), engine.currentIndex], [["pointer:dash.reports:guide"], 3]);
+    engine.stop();
+  }
+}
+
+async function putRightCheck(): Promise<void> {
+  console.log("\n— a state mistake put right —");
+  const QTY_STEP: PracticeStep = {
+    id: "qty",
+    target: "inv.line-0.qty",
+    title: en("Qty"),
+    say: en("Type 2 in Qty."),
+    doneWhen: [
+      { path: "invoice.lines.0.qty", op: "eq", value: 2 },
+      { path: "invoice.lines.0.rate", op: "eq", value: 100 },
+    ],
+    allowedTargets: ["inv.line-0.rate"],
+    mistakes: [
+      { id: "qty-in-rate", whenState: [{ path: "invoice.lines.0.rate", op: "eq", value: 2 }], recoverTarget: "inv.line-0.rate", say: en("You typed 2 in Rate. Make the Rate 100 again.") },
+      { id: "qty-too-many", whenState: [{ path: "invoice.lines.0.qty", op: "gt", value: 2 }], recoverTarget: "inv.line-0.qty", say: en("That's more than 2.") },
+    ],
+  };
+  const onForm = (rate: number): HisaabState => {
+    const state = initialState();
+    state.screen = "sales-invoice";
+    state.invoice = blankInvoice("sales");
+    state.invoice.lines[0] = { ...state.invoice.lines[0], itemId: "i-rice", qty: 0, rate };
+    return state;
+  };
+  const setRate = (rate: number) => (draft: HisaabState) => {
+    draft.invoice.lines[0].rate = rate;
+  };
+  const setQty = (qty: number) => (draft: HisaabState) => {
+    draft.invoice.lines[0].qty = qty;
+  };
+  const lesson = (rateAtStart: number) => {
+    const hisaab = createFakeHisaab(onForm(rateAtStart));
+    const engine = createStepEngine({ pack: packWithSteps([OPEN_SALES_STEP, QTY_STEP]), practice: hisaab.controller, getLanguage: () => "en" });
+    const log = record(engine);
+    engine.start();
+    log.take();
+    return { hisaab, engine, log };
+  };
+  {
+    const { hisaab, engine, log } = lesson(100);
+    hisaab.change("inv.line-0.rate", "2", setRate(2));
+    checkEqual("2 in Rate: the correction, the arrow red on Rate", log.take(), ["mistake:qty-in-rate:-", "pointer:inv.line-0.rate:mistake"]);
+    for (const rate of [1, 10]) hisaab.change("inv.line-0.rate", String(rate), setRate(rate));
+    checkEqual("typing the Rate again (1, 10): the arrow waits on Rate", [log.take(), engine.pointerTarget()], [[], { targetId: "inv.line-0.rate", tone: "mistake" }]);
+    hisaab.change("inv.line-0.rate", "100", setRate(100));
+    checkEqual("Rate back to 100: the arrow returns to Qty", log.take(), ["pointer:inv.line-0.qty:guide"]);
+    hisaab.change("inv.line-0.qty", "2", setQty(2));
+    checkEqual("…then Qty 2 ticks the step", log.take(), ["done:1:helped", "pointer:none:guide", "all-done"]);
+    engine.stop();
+  }
+  {
+    const { hisaab, engine, log } = lesson(100);
+    hisaab.change("inv.line-0.rate", "2", setRate(2));
+    log.take();
+    hisaab.change("inv.line-0.rate", "120", setRate(120));
+    checkEqual("Rate changed to 120, still not 100: the arrow stays red on Rate", [log.take(), engine.pointerTarget()], [[], { targetId: "inv.line-0.rate", tone: "mistake" }]);
+    engine.stop();
+  }
+  {
+    const { hisaab, log, engine } = lesson(100);
+    hisaab.change("inv.line-0.qty", "3", setQty(3));
+    checkEqual("Qty 3: the correction, the arrow red on Qty", log.take(), ["mistake:qty-too-many:-", "pointer:inv.line-0.qty:mistake"]);
+    hisaab.change("inv.line-0.qty", "", setQty(0));
+    checkEqual("Qty cleared: the arrow is blue again", log.take(), ["pointer:inv.line-0.qty:guide"]);
+    engine.stop();
+  }
+  {
+    // Nothing of the step held when it started: the arrow waits for the step itself, as before.
+    const { hisaab, engine, log } = lesson(0);
+    hisaab.change("inv.line-0.rate", "2", setRate(2));
+    log.take();
+    hisaab.change("inv.line-0.rate", "100", setRate(100));
+    checkEqual("a step that started with nothing right: the arrow stays on the recover target", [log.take(), engine.pointerTarget()], [[], { targetId: "inv.line-0.rate", tone: "mistake" }]);
+    engine.stop();
+  }
+}
+
 async function main(): Promise<void> {
   await mainWalkThrough();
   await chainCheck();
   await recoverTargetCheck();
   await reentrancyCheck();
+  await laterStepCheck();
+  await noWayBackCheck();
+  await putRightCheck();
   console.log(`\n${passes} passed, ${failures} failed`);
   process.exitCode = failures > 0 ? 1 : 0;
 }

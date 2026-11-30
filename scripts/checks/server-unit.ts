@@ -1,7 +1,8 @@
 // Offline checks of the server's pieces (no network, no keys):
 // settings, packs, rate limits, the tutor context and messages, the persona's
 // marker examples against the shared parsers, the Sarvam / ElevenLabs /
-// Anthropic request shapes, WAV parsing, marker stripping and the TTS cache.
+// Anthropic request shapes, WAV parsing, marker stripping, the TTS cache and
+// the voice keys that keep saved audio to one voice.
 //
 //   server/node_modules/.bin/tsx scripts/checks/server-unit.ts
 
@@ -22,6 +23,7 @@ import { normalizeAudioContentType, parseWav, pcm16kMonoSamples, sniffAudioConte
 import {
   buildElevenLabsSttForm,
   buildElevenLabsTtsBody,
+  createElevenLabsTts,
   ELEVENLABS_TTS_MODELS,
   languageFromElevenLabsCode,
   parseElevenLabsSttResponse,
@@ -31,6 +33,7 @@ import { speakableText } from "../../server/src/speech/routes";
 import {
   buildSarvamSttForm,
   buildSarvamTtsBody,
+  createSarvamTts,
   parseSarvamSttResponse,
   parseSarvamTtsResponse,
   SARVAM_STT_MODEL,
@@ -384,6 +387,16 @@ check("tts text: only markers is empty", speakableText("[[show:board]] [[canvas:
   check("cache: byte limit evicts", cache.size === 1 && cache.get("big") !== null);
   cache.set("huge", speech(5_000));
   check("cache: an entry over the limit is not stored", cache.get("huge") === null);
+}
+
+// ── TTS voice keys (part of the disk cache key) ─────────────────────────────
+
+{
+  const eleven = (voiceId: string) => createElevenLabsTts("key", voiceId);
+  check("voice key: the ElevenLabs voice id is in it", eleven("voiceA").voiceKey !== eleven("voiceB").voiceKey && eleven("voiceA").voiceKey === eleven("voiceA").voiceKey);
+  const sarvam = (speaker: string | null) => createSarvamTts("key", speaker);
+  check("voice key: the Sarvam speaker is in it", sarvam("ishita").voiceKey !== sarvam("shubh").voiceKey && sarvam(null).voiceKey === sarvam("ishita").voiceKey);
+  check("voice key: the Sarvam model is in it", sarvam("chaitra_kn_conversation").voiceKey.includes("bulbul:v4-flash") && sarvam("shubh").voiceKey.includes("bulbul:v3"));
 }
 
 console.log(`server-unit: ${passes} passed, ${failures} failed`);

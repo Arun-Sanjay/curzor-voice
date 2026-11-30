@@ -95,6 +95,15 @@ const gradeCases: Array<[string, string, "correct" | "wrong"]> = [
   ["other-state-tax", "ಐಜಿಎಸ್‌ಟಿ", "correct"], ["other-state-tax", "आईजीएसटी लगेगा", "correct"], ["other-state-tax", "Integrated GST", "correct"],
   ["other-state-tax", "I.G.S.T.", "correct"], ["other-state-tax", "CGST and SGST", "wrong"], ["other-state-tax", "ಸಿಜಿಎಸ್ಟಿ", "wrong"],
   ["other-state-tax", "gottilla", "wrong"], ["other-state-tax", "", "wrong"],
+  // What Chrome's recognisers really write for "IGST" / "Integrated GST": split letters, and "Integrated" in Indic script.
+  ["other-state-tax", "I GST", "correct"], ["other-state-tax", "it will be I GST", "correct"], ["other-state-tax", "IG ST", "correct"],
+  ["other-state-tax", "इंटीग्रेटेड जीएसटी", "correct"], ["other-state-tax", "इंटिग्रेटेड जीएसटी लगेगा", "correct"], ["other-state-tax", "आई जीएसटी", "correct"],
+  ["other-state-tax", "ಇಂಟಿಗ್ರೇಟೆಡ್ ಜಿಎಸ್‌ಟಿ", "correct"], ["other-state-tax", "ಇಂತಿಗ್ರೇಟೆಡ್ ಜಿಎಸ್‌ಟಿ", "correct"], ["other-state-tax", "ಐ ಜಿ ಎಸ ಟಿ ಬರುತ್ತೆ", "correct"],
+  ["other-state-tax", "ಐ ಜಿಎಸ್ಟಿ", "correct"], ["other-state-tax", "ಐಜಿ ಎಸ್ ಟಿ", "correct"],
+  // …while the wrong answers stay wrong.
+  ["other-state-tax", "ಸಿ ಜಿ ಎಸ ಟಿ", "wrong"], ["other-state-tax", "सीजीएसटी और एसजीएसटी", "wrong"], ["other-state-tax", "I think CGST", "wrong"],
+  ["other-state-tax", "ಸಿಜಿಎಸ್‌ಟಿ ಮತ್ತು ಎಸ್‌ಜಿಎಸ್‌ಟಿ", "wrong"], // the demo's wrong answer on purpose (shot 5)
+  ["other-state-tax", "GST", "wrong"], ["other-state-tax", "is it GST", "wrong"],
   ["cgst-amount", "90", "correct"], ["cgst-amount", "90 rupees", "correct"], ["cgst-amount", "Rs.90", "correct"], ["cgst-amount", "₹90", "correct"],
   ["cgst-amount", "೯೦ ರೂಪಾಯಿ", "correct"], ["cgst-amount", "९० रुपये", "correct"], ["cgst-amount", "ತೊಂಬತ್ತು ರೂಪಾಯಿ", "correct"], ["cgst-amount", "नब्बे रुपये", "correct"],
   ["cgst-amount", "ninety", "correct"], ["cgst-amount", "180", "wrong"], ["cgst-amount", "1,090", "wrong"], ["cgst-amount", "9 percent", "wrong"], ["cgst-amount", "190", "wrong"],
@@ -108,11 +117,20 @@ gradeCases.push(
   ["igst:igst-amount", "2160", "correct"], ["igst:igst-amount", "2,160 rupees", "correct"], ["igst:igst-amount", "₹2,160", "correct"],
   ["igst:igst-amount", "೨೧೬೦", "correct"], ["igst:igst-amount", "इक्कीस सौ साठ", "correct"], ["igst:igst-amount", "1080", "wrong"],
   ["igst:igst-amount", "21600", "wrong"], ["igst:kerala-customer", "IGST", "correct"], ["igst:kerala-customer", "CGST SGST", "wrong"],
+  ["igst:kerala-customer", "I GST", "correct"], ["igst:kerala-customer", "इंटीग्रेटेड जीएसटी", "correct"], ["igst:kerala-customer", "ಇಂಟಿಗ್ರೇಟೆಡ್ ಜಿಎಸ್‌ಟಿ", "correct"],
+  ["igst:kerala-customer", "ಐ ಜಿ ಎಸ ಟಿ", "correct"], ["igst:kerala-customer", "ಸಿ ಜಿ ಎಸ ಟಿ", "wrong"],
 );
 for (const [questionId, text, expected] of gradeCases) {
   const question = questionById.get(questionId);
   if (!question) failures.push(`no quiz question "${questionId}" in the pack`);
   else expectEqual(`gradeAnswerOffline(${questionId}, ${JSON.stringify(text)})`, gradeAnswerOffline(question, text), expected);
+}
+
+// The IGST lesson bills ₹2,400 fans: its CGST/SGST answer must not borrow the GST lesson's ₹1,000 fan (9% of 2,400 is 216).
+const igstCgstAnswer = igstPack.faq.find((entry) => entry.id === "cgst-vs-sgst")?.answer;
+for (const code of ["en", "kn", "hi"] as const) {
+  const answer = igstCgstAnswer?.[code] ?? "";
+  expectEqual(`IGST pack cgst-vs-sgst answer (${code}) uses the lesson's 2,400 rupee fan`, answer.includes("2,400") && answer.includes("216") && !answer.includes("1,000"), true);
 }
 
 // ── matchPackForQuestion ───────────────────────────────────────────────────

@@ -1,6 +1,8 @@
 // Every piece of UI chrome text and every line the shell itself speaks, in all
-// five languages. Software words (Start, Next, AI key, browser…) stay in
-// English, the way learners see them on screen.
+// five languages. Software words (AI key, browser, Space…) stay in English,
+// the way learners see them on screen. A line that names one of Curzor's own
+// buttons gets its label through {next} or {start} (filled from `next` and
+// `start` below), so it always matches what the button shows.
 
 import { pickLocalized, type LanguageCode, type Localized } from "../../../shared/languages";
 
@@ -152,12 +154,13 @@ export const UI = {
     ta: "எப்போது வேண்டுமானாலும் இடையில் கேளுங்கள்: மைக்கை அழுத்திப் பிடியுங்கள்.",
     te: "ఎప్పుడైనా మధ్యలో అడగండి: మైక్ నొక్కి పట్టుకోండి.",
   },
+  /** {next}: the Next chip's label. */
   waitingNext: {
-    en: "Say “next” or tap Next when you are ready.",
-    kn: "ಸಿದ್ಧವಾದಾಗ “ಮುಂದೆ” ಎನ್ನಿ ಅಥವಾ Next ಒತ್ತಿ.",
-    hi: "तैयार हों तो “आगे” बोलिए या Next दबाइए।",
-    ta: "தயாரானதும் “அடுத்து” என்று சொல்லுங்கள் அல்லது Next அழுத்துங்கள்.",
-    te: "సిద్ధమైతే “తర్వాత” అనండి లేదా Next నొక్కండి.",
+    en: "Say “next” or tap {next} when you are ready.",
+    kn: "ಸಿದ್ಧವಾದಾಗ “ಮುಂದೆ” ಎನ್ನಿ ಅಥವಾ {next} button ಒತ್ತಿ.",
+    hi: "तैयार हों तो “आगे” बोलिए या {next} button दबाइए।",
+    ta: "தயாரானதும் “அடுத்து” என்று சொல்லுங்கள் அல்லது {next} button-ஐ அழுத்துங்கள்.",
+    te: "సిద్ధమైతే “తర్వాత” అనండి లేదా {next} button నొక్కండి.",
   },
   canCarryOnHint: {
     en: "Say “carry on” to continue the lesson.",
@@ -298,12 +301,13 @@ export const LINES = {
     ta: "பாடத்தைத் தொடரட்டுமா?",
     te: "పాఠం కొనసాగించనా?",
   },
+  /** {start}: the Start button's label. */
   homeSuggest: {
-    en: "I have a ready lesson: {title}. Tap Start, or ask for it by name.",
-    kn: "ಒಂದು ಪಾಠ ಸಿದ್ಧವಿದೆ: {title}. Start ಒತ್ತಿ, ಅಥವಾ ಅದರ ಹೆಸರು ಹೇಳಿ.",
-    hi: "एक पाठ तैयार है: {title}। Start दबाइए, या उसका नाम बोलिए।",
-    ta: "ஒரு பாடம் தயார்: {title}. Start அழுத்துங்கள், அல்லது அதன் பெயரைச் சொல்லுங்கள்.",
-    te: "ఒక పాఠం సిద్ధంగా ఉంది: {title}. Start నొక్కండి, లేదా దాని పేరు చెప్పండి.",
+    en: "I have a ready lesson: {title}. Tap {start}, or ask for it by name.",
+    kn: "ಒಂದು ಪಾಠ ಸಿದ್ಧವಿದೆ: {title}. {start} button ಒತ್ತಿ, ಅಥವಾ ಅದರ ಹೆಸರು ಹೇಳಿ.",
+    hi: "एक पाठ तैयार है: {title}। {start} button दबाइए, या उसका नाम बोलिए।",
+    ta: "ஒரு பாடம் தயார்: {title}. {start} button-ஐ அழுத்துங்கள், அல்லது அதன் பெயரைச் சொல்லுங்கள்.",
+    te: "ఒక పాఠం సిద్ధంగా ఉంది: {title}. {start} button నొక్కండి, లేదా దాని పేరు చెప్పండి.",
   },
   homeNoLessons: {
     en: "The lessons have not loaded yet. Please try again in a moment.",
@@ -319,12 +323,13 @@ export const LINES = {
     ta: "எதையும் கேளுங்கள். பலகையில் விளக்குகிறேன்.",
     te: "ఏదైనా అడగండి. బోర్డుపై వివరిస్తాను.",
   },
+  /** {start}: the Start button's label. */
   askNoKey: {
-    en: "Open questions need the AI tutor key, which is not set. The prepared lessons still work - tap Start on a lesson.",
-    kn: "ಮುಕ್ತ ಪ್ರಶ್ನೆಗಳಿಗೆ AI ಟ್ಯೂಟರ್ key ಬೇಕು, ಅದು ಹಾಕಿಲ್ಲ. ಸಿದ್ಧ ಪಾಠಗಳು ಕೆಲಸ ಮಾಡುತ್ತವೆ - ಪಾಠದ Start ಒತ್ತಿ.",
-    hi: "खुले सवालों के लिए AI ट्यूटर की key चाहिए, जो सेट नहीं है। तैयार पाठ चलते हैं - किसी पाठ पर Start दबाइए।",
-    ta: "திறந்த கேள்விகளுக்கு AI ஆசிரியர் key தேவை, அது அமைக்கப்படவில்லை. தயார் பாடங்கள் இயங்கும் - ஒரு பாடத்தில் Start அழுத்துங்கள்.",
-    te: "ఓపెన్ ప్రశ్నలకు AI ట్యూటర్ key కావాలి, అది సెట్ చేయలేదు. సిద్ధమైన పాఠాలు పనిచేస్తాయి - ఒక పాఠంలో Start నొక్కండి.",
+    en: "Open questions need the AI tutor key, which is not set. The prepared lessons still work - tap {start} on a lesson.",
+    kn: "ಮುಕ್ತ ಪ್ರಶ್ನೆಗಳಿಗೆ AI ಟ್ಯೂಟರ್ key ಬೇಕು, ಅದು ಹಾಕಿಲ್ಲ. ಸಿದ್ಧ ಪಾಠಗಳು ಕೆಲಸ ಮಾಡುತ್ತವೆ - ಪಾಠದ {start} button ಒತ್ತಿ.",
+    hi: "खुले सवालों के लिए AI ट्यूटर की key चाहिए, जो सेट नहीं है। तैयार पाठ चलते हैं - किसी पाठ पर {start} button दबाइए।",
+    ta: "திறந்த கேள்விகளுக்கு AI ஆசிரியர் key தேவை, அது அமைக்கப்படவில்லை. தயார் பாடங்கள் இயங்கும் - ஒரு பாடத்தில் {start} button-ஐ அழுத்துங்கள்.",
+    te: "ఓపెన్ ప్రశ్నలకు AI ట్యూటర్ key కావాలి, అది సెట్ చేయలేదు. సిద్ధమైన పాఠాలు పనిచేస్తాయి - ఒక పాఠంలో {start} button నొక్కండి.",
   },
   finishStepFirst: {
     en: "Let's finish this step first.",

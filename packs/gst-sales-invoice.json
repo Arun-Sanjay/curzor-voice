@@ -146,7 +146,11 @@
           "kn": "ಈಗ ನಾವು ಮಾರ್ತಿರೋ Item ಹಾಕೋಣ. [[point:inv.line-0.item|Item]] Item ಮೇಲೆ click ಮಾಡಿ, Rice 25 kg bag ಆಯ್ಕೆ ಮಾಡಿ.",
           "hi": "अब वो Item चुनते हैं जो हम बेच रहे हैं। [[point:inv.line-0.item|Item]] Item पर click करके Rice 25 kg bag चुनिए।"
         },
-        "doneWhen": [{ "path": "invoice.lines.0.itemId", "op": "eq", "value": "i-rice" }],
+        "doneWhen": [
+          { "path": "invoice.lines.0.itemId", "op": "eq", "value": "i-rice" },
+          { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+          { "path": "invoice.placeOfSupply", "op": "eq", "value": "Karnataka" }
+        ],
         "praise": {
           "en": "Nice!",
           "kn": "ಸಕ್ಕತ್!",
@@ -170,6 +174,33 @@
               "kn": "ಅದು ಬೇರೆ item. ಇವತ್ತು ನಾವು ಅಕ್ಕಿಗೆ ಬಿಲ್ ಮಾಡ್ತಿದೀವಿ, Rice 25 kg bag ಆಯ್ಕೆ ಮಾಡಿ. [[point:inv.line-0.item|Item]]",
               "hi": "ये कोई दूसरा item है। आज हम चावल का बिल बना रहे हैं, तो Rice 25 kg bag चुनिए। [[point:inv.line-0.item|Item]]"
             }
+          },
+          {
+            "id": "party-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "truthy" },
+              { "path": "invoice.partyId", "op": "neq", "value": "p-lakshmi" }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Sri Lakshmi Traders. Click Party and choose Sri Lakshmi Traders again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Sri Lakshmi Traders ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Sri Lakshmi Traders ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Sri Lakshmi Traders का है। Party पर click करके फिर से Sri Lakshmi Traders चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+              { "path": "invoice.placeOfSupply", "op": "truthy" },
+              { "path": "invoice.placeOfSupply", "op": "neq", "value": "Karnataka" }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Sri Lakshmi Traders is in Karnataka, so set Place of Supply back to Karnataka.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Sri Lakshmi Traders ಕರ್ನಾಟಕದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Karnataka ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Sri Lakshmi Traders कर्नाटक में है, इसलिए Place of Supply को फिर से Karnataka कीजिए।"
+            }
           }
         ]
       },
@@ -188,7 +219,9 @@
         },
         "doneWhen": [
           { "path": "invoice.lines.0.qty", "op": "eq", "value": 10 },
-          { "path": "invoice.lines.0.rate", "op": "eq", "value": 1250 }
+          { "path": "invoice.lines.0.rate", "op": "eq", "value": 1250 },
+          { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+          { "path": "invoice.placeOfSupply", "op": "eq", "value": "Karnataka" }
         ],
         "praise": {
           "en": "Perfect!",
@@ -207,9 +240,9 @@
             "whenState": [{ "path": "invoice.lines.0.rate", "op": "eq", "value": 10 }],
             "recoverTarget": "inv.line-0.rate",
             "say": {
-              "en": "You typed 10 in Rate, but 10 is the quantity. Make the Rate 1,250 again, then type 10 in Qty, the box just before it. [[point:inv.line-0.rate|Rate]]",
-              "kn": "ನೀವು 10 ಅನ್ನ Rate ಅಲ್ಲಿ ಹಾಕಿದ್ರಿ, ಆದ್ರೆ 10 ಅನ್ನೋದು quantity. Rate ಅನ್ನ ಮತ್ತೆ 1,250 ಮಾಡಿ, ಆಮೇಲೆ ಅದಕ್ಕಿಂತ ಮುಂಚೆ ಇರೋ Qty box ಅಲ್ಲಿ 10 ಹಾಕಿ. [[point:inv.line-0.rate|Rate]]",
-              "hi": "आपने 10, Rate में डाल दिया, पर 10 तो quantity है। Rate को फिर से 1,250 कीजिए, फिर उससे पहले वाले Qty box में 10 डालिए। [[point:inv.line-0.rate|Rate]]"
+              "en": "You typed 10 in Rate, but 10 is the quantity. Make the Rate 1,250 again, then type 10 in Qty, the box just before it.",
+              "kn": "ನೀವು 10 ಅನ್ನ Rate ಅಲ್ಲಿ ಹಾಕಿದ್ರಿ, ಆದ್ರೆ 10 ಅನ್ನೋದು quantity. Rate ಅನ್ನ ಮತ್ತೆ 1,250 ಮಾಡಿ, ಆಮೇಲೆ ಅದಕ್ಕಿಂತ ಮುಂಚೆ ಇರೋ Qty box ಅಲ್ಲಿ 10 ಹಾಕಿ.",
+              "hi": "आपने 10, Rate में डाल दिया, पर 10 तो quantity है। Rate को फिर से 1,250 कीजिए, फिर उससे पहले वाले Qty box में 10 डालिए।"
             }
           },
           {
@@ -220,6 +253,33 @@
               "en": "That's more than 10. Clear the Qty box first, then type just 10. [[point:inv.line-0.qty|Qty]]",
               "kn": "ಅದು 10 ಕ್ಕಿಂತ ಜಾಸ್ತಿ ಆಯ್ತು. ಮೊದಲು Qty box ಖಾಲಿ ಮಾಡಿ, ಆಮೇಲೆ ಬರೀ 10 type ಮಾಡಿ. [[point:inv.line-0.qty|Qty]]",
               "hi": "ये 10 से ज़्यादा हो गया। पहले Qty box खाली कीजिए, फिर सिर्फ़ 10 type कीजिए। [[point:inv.line-0.qty|Qty]]"
+            }
+          },
+          {
+            "id": "party-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "truthy" },
+              { "path": "invoice.partyId", "op": "neq", "value": "p-lakshmi" }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Sri Lakshmi Traders. Click Party and choose Sri Lakshmi Traders again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Sri Lakshmi Traders ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Sri Lakshmi Traders ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Sri Lakshmi Traders का है। Party पर click करके फिर से Sri Lakshmi Traders चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+              { "path": "invoice.placeOfSupply", "op": "truthy" },
+              { "path": "invoice.placeOfSupply", "op": "neq", "value": "Karnataka" }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Sri Lakshmi Traders is in Karnataka, so set Place of Supply back to Karnataka.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Sri Lakshmi Traders ಕರ್ನಾಟಕದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Karnataka ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Sri Lakshmi Traders कर्नाटक में है, इसलिए Place of Supply को फिर से Karnataka कीजिए।"
             }
           }
         ]
@@ -237,7 +297,11 @@
           "kn": "Hisaab ಲೆಕ್ಕ ಹಾಕಿರೋ tax ನೋಡೋಣ. [[point:inv.tax-summary|Tax Details]] Total ಹತ್ರ ಇರೋ Tax Details ಮೇಲೆ click ಮಾಡಿ.",
           "hi": "अब देखते हैं Hisaab ने कितना tax जोड़ा। [[point:inv.tax-summary|Tax Details]] Total के पास Tax Details पर click कीजिए।"
         },
-        "doneWhen": [{ "path": "invoice.taxDetailsOpen", "op": "eq", "value": true }],
+        "doneWhen": [
+          { "path": "invoice.taxDetailsOpen", "op": "eq", "value": true },
+          { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+          { "path": "invoice.placeOfSupply", "op": "eq", "value": "Karnataka" }
+        ],
         "praise": {
           "en": "See, 10 bags at 1,250 rupees is 12,500 rupees. Rice has 5 percent GST, so it splits in two: CGST 2.5 percent, 312 rupees 50 paise, and SGST 2.5 percent, another 312 rupees 50 paise. The total bill is 13,125 rupees.",
           "kn": "ನೋಡಿ, 1,250 ರೂಪಾಯಿಯ 10 ಚೀಲ ಅಂದ್ರೆ 12,500 ರೂಪಾಯಿ. ಅಕ್ಕಿಗೆ GST 5 percent, ಅದು ಎರಡು ಭಾಗ ಆಗುತ್ತೆ: CGST 2.5 percent, ಅಂದ್ರೆ 312 ರೂಪಾಯಿ 50 ಪೈಸೆ, SGST ಕೂಡ 2.5 percent, ಅದೂ 312 ರೂಪಾಯಿ 50 ಪೈಸೆ. ಒಟ್ಟು ಬಿಲ್ 13,125 ರೂಪಾಯಿ.",
@@ -247,7 +311,36 @@
           "en": "Look near the total of the bill. Click the words Tax Details to open the tax breakup.",
           "kn": "ಬಿಲ್ಲಿನ Total ಹತ್ರ ನೋಡಿ. Tax ವಿವರ ನೋಡೋಕೆ Tax Details ಮೇಲೆ click ಮಾಡಿ.",
           "hi": "बिल के Total के पास देखिए। Tax का पूरा हिसाब देखने के लिए Tax Details पर click कीजिए।"
-        }
+        },
+        "mistakes": [
+          {
+            "id": "party-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "truthy" },
+              { "path": "invoice.partyId", "op": "neq", "value": "p-lakshmi" }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Sri Lakshmi Traders. Click Party and choose Sri Lakshmi Traders again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Sri Lakshmi Traders ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Sri Lakshmi Traders ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Sri Lakshmi Traders का है। Party पर click करके फिर से Sri Lakshmi Traders चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+              { "path": "invoice.placeOfSupply", "op": "truthy" },
+              { "path": "invoice.placeOfSupply", "op": "neq", "value": "Karnataka" }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Sri Lakshmi Traders is in Karnataka, so set Place of Supply back to Karnataka.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Sri Lakshmi Traders ಕರ್ನಾಟಕದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Karnataka ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Sri Lakshmi Traders कर्नाटक में है, इसलिए Place of Supply को फिर से Karnataka कीजिए।"
+            }
+          }
+        ]
       },
       {
         "id": "save",
@@ -262,7 +355,11 @@
           "kn": "ಎಲ್ಲಾ ಸರಿಯಾಗಿದೆ, ಈಗ ಬಿಲ್ save ಮಾಡೋಣ. [[point:inv.save|Save Invoice]] Save Invoice ಮೇಲೆ click ಮಾಡಿ.",
           "hi": "सब सही है, अब बिल save करते हैं। [[point:inv.save|Save Invoice]] Save Invoice पर click कीजिए।"
         },
-        "doneWhen": [{ "path": "invoice.saved", "op": "eq", "value": true }],
+        "doneWhen": [
+          { "path": "invoice.saved", "op": "eq", "value": true },
+          { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+          { "path": "invoice.placeOfSupply", "op": "eq", "value": "Karnataka" }
+        ],
         "praise": {
           "en": "Saved! Well done.",
           "kn": "Save ಆಯ್ತು, ಸೂಪರ್!",
@@ -272,7 +369,36 @@
           "en": "Find the button that says Save Invoice, with the blue arrow on it, and click it once.",
           "kn": "Save Invoice ಅಂತ ಬರೆದಿರೋ button ನೋಡಿ, ನೀಲಿ arrow ಅದರ ಮೇಲಿದೆ. ಅದನ್ನ ಒಂದು ಸಲ click ಮಾಡಿ.",
           "hi": "Save Invoice लिखा हुआ button देखिए, नीला arrow उसी पर है। उस पर एक बार click कीजिए।"
-        }
+        },
+        "mistakes": [
+          {
+            "id": "party-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "truthy" },
+              { "path": "invoice.partyId", "op": "neq", "value": "p-lakshmi" }
+            ],
+            "recoverTarget": "inv.party",
+            "say": {
+              "en": "Today's bill is for Sri Lakshmi Traders. Click Party and choose Sri Lakshmi Traders again.",
+              "kn": "ಇವತ್ತಿನ ಬಿಲ್ Sri Lakshmi Traders ಗೆ. Party ಮೇಲೆ click ಮಾಡಿ, ಮತ್ತೆ Sri Lakshmi Traders ಆಯ್ಕೆ ಮಾಡಿ.",
+              "hi": "आज का बिल Sri Lakshmi Traders का है। Party पर click करके फिर से Sri Lakshmi Traders चुनिए।"
+            }
+          },
+          {
+            "id": "place-of-supply-changed",
+            "whenState": [
+              { "path": "invoice.partyId", "op": "eq", "value": "p-lakshmi" },
+              { "path": "invoice.placeOfSupply", "op": "truthy" },
+              { "path": "invoice.placeOfSupply", "op": "neq", "value": "Karnataka" }
+            ],
+            "recoverTarget": "inv.place-of-supply",
+            "say": {
+              "en": "Place of Supply is the state the goods go to. Sri Lakshmi Traders is in Karnataka, so set Place of Supply back to Karnataka.",
+              "kn": "Place of Supply ಅಂದ್ರೆ ಸಾಮಾನು ಹೋಗೋ state. Sri Lakshmi Traders ಕರ್ನಾಟಕದಲ್ಲಿದೆ, ಅದಕ್ಕೆ Place of Supply ಅನ್ನ ಮತ್ತೆ Karnataka ಮಾಡಿ.",
+              "hi": "Place of Supply वो state है जहाँ सामान जाता है। Sri Lakshmi Traders कर्नाटक में है, इसलिए Place of Supply को फिर से Karnataka कीजिए।"
+            }
+          }
+        ]
       },
       {
         "id": "print",
@@ -328,11 +454,21 @@
         "acceptKeywords": [
           "igst",
           "i g s t",
+          "i gst",
+          "ig st",
           "integrated",
           "ಐಜಿಎಸ್ಟಿ",
           "ಐ ಜಿ ಎಸ್ ಟಿ",
+          "ಐ ಜಿ ಎಸ ಟಿ",
+          "ಐ ಜಿಎಸ್ಟಿ",
+          "ಐಜಿ ಎಸ್ ಟಿ",
+          "ಇಂಟಿಗ್ರೇಟೆಡ್",
+          "ಇಂತಿಗ್ರೇಟೆಡ್",
           "आईजीएसटी",
           "आई जी एस टी",
+          "आई जीएसटी",
+          "इंटीग्रेटेड",
+          "इंटिग्रेटेड",
           "ஐஜிஎஸ்டி",
           "ఐజీఎస్టీ",
           "ఐజిఎస్టి"

@@ -121,7 +121,7 @@ export interface PlayingTurn {
 export type TurnOptions = {
   language: LanguageCode;
   handlers: TurnHandlers;
-  /** False: captions and actions only, paced at about 14 characters per 100 ms per sentence. */
+  /** False: captions and actions only, each sentence held for reading (about 65 ms a character, at least 900 ms); automated checks set window.__curzorFastCaptions = true for the old ~14 characters per 100 ms. */
   speak: boolean;
 };
 

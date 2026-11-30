@@ -130,9 +130,11 @@ export const OFFLINE_CONFIG: ServerConfig = {
 type Continuation = () => void;
 /** lesson: a prepared line (held back on interrupt); reply: an answer; correction: a mistake or hint; system: small talk. */
 type LineKind = "lesson" | "reply" | "correction" | "system";
-type ActiveLine = { id: number; kind: LineKind; then: Continuation | null };
-type HeldBack = { text: string; then: Continuation | null };
-type Deferred = { text: string; then: Continuation | null };
+/** language: what the text is written in, so it is always spoken with that language's voice. */
+/** live: streamed from the tutor (not a prepared pack line). */
+type ActiveLine = { id: number; kind: LineKind; then: Continuation | null; language: LanguageCode; live?: boolean };
+type HeldBack = { text: string; then: Continuation | null; language: LanguageCode };
+type Deferred = { text: string; then: Continuation | null; language: LanguageCode };
 type LessonVerdict = { action: "passed" | "retry" | "struggle" | "resume" | "skip"; concept: string | null };
 type StreamOutcome = { status: "ok" | "interrupted" | "aborted" | "failed"; verdicts: LessonVerdict[] };
 
@@ -224,7 +226,7 @@ export class SessionController {
   /** Engine speech that waits while the learner talks or a reply plays. */
   private deferred: Deferred | null = null;
   /** The last prepared line started, for "repeat". */
-  private lastLesson: { text: string; then: Continuation | null } | null = null;
+  private lastLesson: { text: string; then: Continuation | null; language: LanguageCode } | null = null;
   private streamAbort: AbortController | null = null;
   private verdictSink: LessonVerdict[] | null = null;
   private history: TutorHistoryEntry[] = [];
@@ -294,6 +296,14 @@ export class SessionController {
     });
     this.board = createBoardController();
     this.hisaab = createHisaabController();
+    // The learner did something in Hisaab: the step engine's arrow (which follows what they do)
+    // takes over at once from a pointer the live tutor is still showing.
+    this.hisaab.subscribe((_state, event) => {
+      if (event && this.tutorPointerTimer && this.state.phase === "practice") {
+        this.clearTutorPointer();
+        this.restoreEnginePointer();
+      }
+    });
     this.state = { ...this.state, speechMode: this.readSpeechMode() };
   }
 
@@ -613,7 +623,9 @@ export class SessionController {
   next(): void {
     this.guard(() => {
       const { phase, waitingForNext } = this.state;
-      if (this.hasHeld() && phase !== "quiz") {
+      // "next" carries on with what an interrupt cut off, except while the concept's outro
+      // asks for "next" (it may still be playing): then it goes to practice.
+      if (this.hasHeld() && phase !== "quiz" && !(phase === "concept" && waitingForNext)) {
         this.carryOn();
         return;
       }
@@ -669,12 +681,16 @@ export class SessionController {
         }
       }
       if (this.lastLesson) {
-        const { text, then } = this.lastLesson;
+        const { text, then, language } = this.lastLesson;
         this.held = null;
         this.set({ canCarryOn: false });
+        if (language !== this.state.language) {
+          this.sayPartAgain(then);
+          return;
+        }
         // Replaying a concept redraws its board from the start, in step again.
         if (/\[\[canvas:\s*new\b/i.test(text)) this.board.clear();
-        void this.speak(text, "lesson", then);
+        void this.speak(text, "lesson", then, language);
       }
     });
   }
@@ -711,9 +727,53 @@ export class SessionController {
         return;
       }
       this.cancelReply();
-      if (held.text.trim()) void this.speak(held.text, "lesson", held.then);
+      // The learner switched language since it was cut off: never the old text in the new voice.
+      if (held.language !== this.state.language) {
+        this.sayPartAgain(held.then);
+        return;
+      }
+      if (held.text.trim()) void this.speak(held.text, "lesson", held.then, held.language);
       else held.then?.();
     });
+  }
+
+  /**
+   * After a language switch: the part of the lesson that was cut off (or is
+   * being repeated), said again from the pack in the new language.
+   */
+  private sayPartAgain(then: Continuation | null): void {
+    const { phase, pack, quiz, waitingForNext, language } = this.state;
+    if (pack) {
+      switch (phase) {
+        case "intro":
+          void this.speak(this.pick(pack.intro), "lesson", then);
+          return;
+        case "concept":
+          // The board is drawn in step with the narration, so it starts again (runConcept clears it).
+          if (waitingForNext) void this.speak(this.pick(pack.concept.outro), "lesson");
+          else this.runConcept();
+          return;
+        case "practice": {
+          const step = this.engine?.currentStep();
+          if (step) void this.speak(this.pick(step.say), "lesson");
+          else void this.speak(this.pick(pack.practice.outro) || line("allStepsDone", language), "lesson", then);
+          return;
+        }
+        case "quiz": {
+          const question = quiz ? pack.quiz.questions[quiz.index] : undefined;
+          if (quiz && question) {
+            this.set({ quiz: { ...quiz, awaiting: false } });
+            void this.speak(this.pick(question.ask), "lesson", () => this.awaitAnswer());
+            return;
+          }
+          break;
+        }
+        case "done":
+          void this.speak(this.pick(pack.quiz.outro), "lesson");
+          return;
+      }
+    }
+    then?.();
   }
 
   // ── What the learner said ─────────────────────────────────────────────────
@@ -786,7 +846,7 @@ export class SessionController {
       return;
     }
     const first = this.state.packs[0];
-    const reply = first ? line("homeSuggest", language, { title: this.pick(first.title) }) : line("homeNoLessons", language);
+    const reply = first ? line("homeSuggest", language, { title: this.pick(first.title), start: t("start", language) }) : line("homeNoLessons", language);
     void this.speak(reply, "system");
   }
 
@@ -803,7 +863,7 @@ export class SessionController {
       if (outcome.status !== "failed") return;
     }
     const prepared = this.safeFaq(text);
-    const fallback = this.state.phase === "ask" || !this.state.pack ? line("askNoKey", language) : line("noKeyAnswer", language);
+    const fallback = this.state.phase === "ask" || !this.state.pack ? line("askNoKey", language, { start: t("start", language) }) : line("noKeyAnswer", language);
     const reply = prepared ?? fallback;
     this.pushHistory("user", text);
     const result = await this.speak(reply, "reply");
@@ -846,9 +906,10 @@ export class SessionController {
     const epoch = this.epoch;
     void this.speak(this.pick(pack.concept.narration), "lesson", () => {
       if (epoch !== this.epoch) return;
-      void this.speak(this.pick(pack.concept.outro), "lesson", () => {
-        if (epoch === this.epoch) this.set({ waitingForNext: true });
-      });
+      // The outro asks for "next": from its first word, "next" goes to practice, even when
+      // the learner cuts the outro (or its trailing silence) off to say it.
+      this.set({ waitingForNext: true });
+      void this.speak(this.pick(pack.concept.outro), "lesson");
     });
   }
 
@@ -963,7 +1024,7 @@ export class SessionController {
       return;
     }
     if (this.learnerBusy()) {
-      this.deferred = { text, then };
+      this.deferred = { text, then, language: this.state.language };
       return;
     }
     this.held = null;
@@ -980,7 +1041,8 @@ export class SessionController {
       this.stepSpeechTimer = null;
     }
     if (this.isListening() || this.state.talk === "thinking") {
-      this.deferred = { text: say, then: null };
+      // The engine wrote the correction in the language of the moment.
+      this.deferred = { text: say, then: null, language: this.state.language };
       return;
     }
     this.held = null;
@@ -1038,7 +1100,8 @@ export class SessionController {
     void this.speak([lead ?? "", this.pick(question.ask)].filter((part) => part.trim()).join("\n"), "lesson", () => this.awaitAnswer());
   }
 
-  private nextQuestion(lead?: string): void {
+  /** transition ("Let's go to the next one") is said only when there is a next question. */
+  private nextQuestion(lead?: string, transition?: string): void {
     const pack = this.state.pack;
     const quiz = this.state.quiz;
     if (!pack || !quiz) return;
@@ -1047,7 +1110,7 @@ export class SessionController {
       this.finishLesson(lead);
       return;
     }
-    this.askQuestion(index, lead);
+    this.askQuestion(index, [lead ?? "", transition ?? ""].filter((part) => part.trim()).join("\n"));
   }
 
   private async gradeAnswer(answer: string): Promise<void> {
@@ -1106,7 +1169,7 @@ export class SessionController {
         this.struggles.push(verdict.concept ?? this.pick(question.ask));
         const quiz = this.state.quiz;
         if (quiz) this.set({ quiz: { ...quiz, attempts: quiz.attempts + 1, lastResult: "wrong", awaiting: false } });
-        this.nextQuestion(line("moveOn", this.state.language));
+        this.nextQuestion(undefined, line("moveOn", this.state.language));
         return;
       }
       case "skip":
@@ -1136,8 +1199,8 @@ export class SessionController {
     if (attempts >= 2) {
       // Wrong twice: say the answer, note the struggle, move on.
       this.struggles.push(this.pick(question.ask));
-      const lead = [line("answerIs", language), this.pick(question.idealAnswer), line("moveOn", language)].join("\n");
-      this.nextQuestion(lead);
+      const lead = [line("answerIs", language), this.pick(question.idealAnswer)].join("\n");
+      this.nextQuestion(lead, line("moveOn", language));
       return;
     }
     if (!speakFeedback) {
@@ -1184,17 +1247,18 @@ export class SessionController {
   /**
    * Says a line (with markers). Resolves when it ends or is cut off; `then`
    * runs only if it ended normally and the lesson is still the same one.
+   * `language` is what the text is written in (a replay keeps its own).
    */
-  private async speak(rawText: string, kind: LineKind, then: Continuation | null = null): Promise<TurnResult | null> {
+  private async speak(rawText: string, kind: LineKind, then: Continuation | null = null, language: LanguageCode = this.state.language): Promise<TurnResult | null> {
     const text = rawText.trim();
     if (!text) {
       then?.();
       return null;
     }
     const epoch = this.epoch;
-    const activeLine: ActiveLine = { id: ++this.lineSeq, kind, then };
+    const activeLine: ActiveLine = { id: ++this.lineSeq, kind, then, language };
     this.activeLine = activeLine;
-    if (kind === "lesson") this.lastLesson = { text, then };
+    if (kind === "lesson") this.lastLesson = { text, then, language };
     this.set({ speechMode: this.readSpeechMode() });
     let result: TurnResult;
     try {
@@ -1228,7 +1292,7 @@ export class SessionController {
     const verdicts: LessonVerdict[] = [];
     this.verdictSink = verdicts;
     const request = this.buildRequest(userText, mode, quiz);
-    const activeLine: ActiveLine = { id: ++this.lineSeq, kind: "reply", then: null };
+    const activeLine: ActiveLine = { id: ++this.lineSeq, kind: "reply", then: null, language: request.language, live: true };
     this.activeLine = activeLine;
     this.set({ talk: "thinking" });
 
@@ -1296,7 +1360,7 @@ export class SessionController {
     let spokenBefore = "";
     const isLive = () => this.activeLine === activeLine;
     return {
-      language: this.state.language,
+      language: activeLine.language,
       speak: this.state.voiceOn && this.speech.mode !== "silent",
       handlers: {
         onAction: (action) => {
@@ -1339,10 +1403,20 @@ export class SessionController {
     try {
       switch (action.kind) {
         case "board":
-          if (this.state.view !== "board") this.set({ view: "board" });
+          // In practice the learner is working in Hisaab: a prepared answer's drawing (the
+          // IGST note) goes onto the board without taking Hisaab away. The live tutor's own
+          // drawings still bring the board forward, since it chose to explain on it.
+          if (this.state.view !== "board" && (this.state.phase !== "practice" || this.activeLine?.live === true)) this.set({ view: "board" });
           this.board.apply(action.raw);
           return;
         case "point":
+          // In practice the step engine owns the arrow. A prepared line points where the engine
+          // already points (the step's element, or a mistake's way back), and a marker that runs
+          // as the line ends must not move the arrow back after the learner has clicked.
+          if (this.state.phase === "practice" && this.engine && this.activeLine?.kind !== "reply") {
+            if (this.state.view !== "practice") this.set({ view: "practice" });
+            return;
+          }
           // A correction's pointer keeps the mistake colour while it is said.
           this.showTutorPointer(action.targetId, action.label, this.activeLine?.kind === "correction" ? "mistake" : "guide");
           return;
@@ -1383,7 +1457,7 @@ export class SessionController {
       // Nothing playing.
     }
     if (activeLine?.kind === "lesson" && (rest.trim() || activeLine.then)) {
-      this.held = { text: rest, then: activeLine.then };
+      this.held = { text: rest, then: activeLine.then, language: activeLine.language };
     }
     if (this.state.talk === "speaking") this.set({ talk: "idle" });
   }
@@ -1410,16 +1484,16 @@ export class SessionController {
     this.deferred = null;
     if (!deferred) return;
     if (this.state.phase === "practice") this.set({ view: "practice" });
-    void this.speak(deferred.text, "lesson", deferred.then);
+    void this.speak(deferred.text, "lesson", deferred.then, deferred.language);
   }
 
   // ── Pointer ───────────────────────────────────────────────────────────────
 
   private applyEnginePointer(targetId: string | null, tone: PointerTone): void {
     if (this.state.phase !== "practice") return;
-    // The tutor's own pointer shows for a few seconds; a mistake takes over at once.
-    if (this.tutorPointerTimer && tone !== "mistake") return;
-    if (tone === "mistake") this.clearTutorPointer();
+    // The engine's arrow follows what the learner does, so it takes over at once from a
+    // pointer the live tutor is still showing.
+    this.clearTutorPointer();
     this.set({ pointer: { targetId, label: targetId ? hisaabTargetLabel(targetId) : null, tone } });
   }
 

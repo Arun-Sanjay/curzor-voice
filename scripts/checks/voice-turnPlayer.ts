@@ -530,6 +530,27 @@ async function main(): Promise<void> {
 
   console.log("\n# turn player: pacing");
   {
+    // Captions only (voice off, or no voice at all) stay up long enough to read, like a silent sentence.
+    equal(
+      "speak:false captions are paced for reading (65 ms a character, at least 900 ms)",
+      [captionPaceMs("Short one."), captionPaceMs("And a second, longer sentence for the caption pace here.")],
+      [900, 56 * 65],
+    );
+    // The automated lesson checks set window.__curzorFastCaptions = true for the old fast pace; it is read per caption.
+    const scope = globalThis as unknown as { window?: unknown };
+    const previousWindow = scope.window;
+    try {
+      scope.window = { __curzorFastCaptions: true };
+      equal("window.__curzorFastCaptions === true: fast captions (~14 characters per 100 ms, at least 700 ms)", [captionPaceMs("Short one."), captionPaceMs("x".repeat(140))], [700, 1000]);
+      scope.window = { __curzorFastCaptions: "1" };
+      equal("…only when the flag is exactly true", captionPaceMs("Short one."), 900);
+    } finally {
+      if (previousWindow === undefined) delete scope.window;
+      else scope.window = previousWindow;
+    }
+    equal("…and reading pace again once the flag is gone", captionPaceMs("Short one."), 900);
+  }
+  {
     const timeline: string[] = [];
     const speech = new FakeSpeech(timeline);
     const player = createTurnPlayer(speech);
@@ -538,8 +559,8 @@ async function main(): Promise<void> {
     const startedAt = Date.now();
     await player.play(text, options("en", handlers, false));
     const elapsed = Date.now() - startedAt;
-    const expected = captionPaceMs("Short one.") + captionPaceMs("And a second, longer sentence for the caption pace here.");
-    check(`speak:false paces captions (${elapsed} ms, expected ~${expected} ms)`, elapsed >= expected - 30 && elapsed < expected + 400, { elapsed, expected });
+    const expected = 900 + 56 * 65;
+    check(`speak:false holds each caption for reading (${elapsed} ms, expected ~${expected} ms)`, elapsed >= expected - 30 && elapsed < expected + 400, { elapsed, expected });
     equal("speak:false fetches no audio", speech.prepares, []);
     equal("speak:false still runs actions in order", timeline, ["action:[[draw:node a|A]]"]);
     equal("speak:false still captions", captions.length, 2);

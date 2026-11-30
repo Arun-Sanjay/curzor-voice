@@ -254,7 +254,7 @@ function CoachPanel({ snapshot }: { snapshot: SessionSnapshot }) {
         <p key={caption} className="caption-line caption-in">
           {caption || (phase === "ask" ? tr("askModeHint") : tr("askAnytime"))}
         </p>
-        {waitingForNext ? <p className="coach-hint">{tr("waitingNext")}</p> : null}
+        {waitingForNext ? <p className="coach-hint">{tr("waitingNext", { next: tr("next") })}</p> : null}
         {canCarryOn ? <p className="coach-hint">{tr("canCarryOnHint")}</p> : null}
       </div>
 

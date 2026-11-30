@@ -1,8 +1,9 @@
 // Synthesized sentences kept on disk, so a skill pack's narration is paid for
 // once per language and voice, not once per learner: the next learner (and
 // the next server start) plays the same lines from here with no provider call.
-// The key covers the provider, its voice and model (description), the
-// language and the exact text, so changing the voice never plays old audio.
+// The key covers the provider, its voice and model (voiceKey: the ElevenLabs
+// voice id, the Sarvam speaker), the language and the exact text, so changing
+// the voice never plays old audio.
 //
 // CURZOR_TTS_CACHE_DIR sets the folder (default .cache/tts under the working
 // folder); "off" turns it off. Failures only log: the cache is never in the
@@ -27,7 +28,7 @@ export function createDiskTtsCache(directory: string | null): DiskTtsCache | nul
   const folder = path.resolve(directory);
   let folderReady: Promise<void> | null = null;
   const keyOf = (provider: TtsProvider, language: LanguageCode, text: string) =>
-    createHash("sha256").update(`${provider.name}\n${provider.description}\n${language}\n${text}`).digest("hex").slice(0, 40);
+    createHash("sha256").update(`${provider.name}\n${provider.voiceKey}\n${language}\n${text}`).digest("hex").slice(0, 40);
 
   return {
     directory: folder,

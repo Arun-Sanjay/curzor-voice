@@ -32,6 +32,15 @@ To switch on the live AI tutor and Indian-language voices, copy `.env.example` t
 | `CURZOR_STT_PROVIDER`, `CURZOR_TTS_PROVIDER` | `auto` (default), `sarvam`, `elevenlabs` or `none` |
 | `CURZOR_TTS_CACHE_DIR` | Where spoken lines are saved, so each prepared line is paid for once per language and voice (default `.cache/tts`; `off` to disable) |
 
+## Try it in 60 seconds
+
+1. Open **http://localhost:3000** in **Chrome or Edge** (or the live demo link above) and allow the microphone when asked.
+2. Pick a language: **ಕನ್ನಡ**, **हिन्दी** or **English**.
+3. **Hold Space** (or press and hold the blue mic) and say *"GST bill hege maadodu?"* / *"GST बिल कैसे बनाते हैं?"* / *"How do I make a GST bill?"*, then let go. No microphone? Click one of the example chips, or type in the box.
+4. Watch the board draw while Curzor talks. Hold Space any time to interrupt with a question, then say *"carry on"*.
+5. Say **"next"** (*mundhe* / *aage*) to move to **Hisaab**. Follow the blue arrow. Try clicking **Purchase Bill** first: Curzor catches it.
+6. Answer the spoken quiz, then see your skill card.
+
 ## What it does
 
 1. **Ask by voice** in Kannada, Hindi, English, Tamil or Telugu, or a mix of them. Curzor replies in your mix and keeps software labels in English exactly as they appear on screen ("**Sales Invoice** ಮೇಲೆ click ಮಾಡಿ").

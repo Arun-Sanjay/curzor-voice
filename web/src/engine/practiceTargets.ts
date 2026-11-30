@@ -25,6 +25,16 @@ export function isNavigationOrAction(targetId: string): boolean {
   return line !== null && line[2] === "remove";
 }
 
+/**
+ * Elements that only show something and change nothing on the bill: Tax
+ * Details opens the tax breakup. A step on one may be passed over when the
+ * learner goes straight to a later step (Save before Tax Details); a step
+ * that fills in the bill may not.
+ */
+export function isViewOnly(targetId: string): boolean {
+  return targetId === "inv.tax-summary";
+}
+
 /** The Hisaab screen an element lives on ("any" for the top bar), or null if unknown. */
 export function screenOfTarget(targetId: string): HisaabScreen | "any" | null {
   const known = HISAAB_TARGETS.find((target) => target.id === targetId);

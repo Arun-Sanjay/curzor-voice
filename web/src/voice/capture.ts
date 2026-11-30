@@ -315,11 +315,13 @@ class RecordingSession implements CaptureSession {
 
   async begin(): Promise<void> {
     const stream = await openMicrophone();
-    this.stream = stream;
     if (this.cancelled) {
-      this.release();
+      // Cancelled while the mic was opening: release() has already run (with
+      // no stream yet), so stop this one here or the mic stays on.
+      stopTracks(stream);
       return;
     }
+    this.stream = stream;
     const Constructor = audioContextConstructor();
     if (!Constructor) throw new Error("not_supported");
     let context = new Constructor({ latencyHint: "interactive" });

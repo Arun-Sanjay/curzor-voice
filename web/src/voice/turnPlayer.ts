@@ -18,15 +18,22 @@
 // start) and everything after it, with the markers that hadn't run. Playing
 // it again carries on without repeating any action.
 //
-// No DOM here (only timers), so scripts/checks/voice-turnPlayer.ts runs it in Node.
+// No DOM here (only timers, and the optional window.__curzorFastCaptions flag,
+// read only when window exists), so scripts/checks/voice-turnPlayer.ts runs it in Node.
 
 import { ReplyMarkerStreamParser, type ReplyMarkerName, type ReplyStreamPiece } from "../../../shared/markers/replyMarkers";
 import type { PlayingTurn, PreparedSpeech, SpeechOutput, TurnAction, TurnOptions, TurnPlayer, TurnResult } from "../contracts";
 import { cleanSpokenText, hasSpokenContent, SentenceSplitter, type Sentence } from "./sentences";
 
-/** speak:false: captions only, about 14 characters per 100 ms. */
-const CAPTION_MS_PER_CHARACTER = 100 / 14;
-const CAPTION_MIN_MS = 700;
+/**
+ * speak:false (voice off, or no voice at all): each caption is held as long
+ * as it takes to read, about 15 characters a second, like a silent sentence.
+ */
+const CAPTION_MS_PER_CHARACTER = 65;
+const CAPTION_MIN_MS = 900;
+/** Automated checks set window.__curzorFastCaptions = true to page through captions at about 14 characters per 100 ms. */
+const FAST_CAPTION_MS_PER_CHARACTER = 100 / 14;
+const FAST_CAPTION_MIN_MS = 700;
 /** A sentence whose voice failed is held as long as it would take to read. */
 const FALLBACK_MS_PER_CHARACTER = 65;
 const FALLBACK_MIN_MS = 900;
@@ -64,8 +71,16 @@ export function markerToAction(name: ReplyMarkerName, raw: string): TurnAction |
   }
 }
 
+/** Whether the page asked for fast captions (checked for each caption, so it may be set after load; false outside a browser). */
+function fastCaptions(): boolean {
+  if (typeof window === "undefined") return false;
+  return (window as Window & { __curzorFastCaptions?: unknown }).__curzorFastCaptions === true;
+}
+
+/** How long a speak:false caption stays up. */
 export function captionPaceMs(text: string): number {
-  return Math.max(CAPTION_MIN_MS, Math.round(text.length * CAPTION_MS_PER_CHARACTER));
+  if (fastCaptions()) return Math.max(FAST_CAPTION_MIN_MS, Math.round(text.length * FAST_CAPTION_MS_PER_CHARACTER));
+  return Math.max(CAPTION_MIN_MS, text.length * CAPTION_MS_PER_CHARACTER);
 }
 
 export function fallbackPaceMs(text: string): number {

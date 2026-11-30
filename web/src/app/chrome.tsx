@@ -55,6 +55,8 @@ export function LanguagePicker({ language, onChange }: { language: LanguageCode;
         onChange={(event) => {
           const next = LANGUAGES.find((info) => info.code === event.target.value);
           if (next) onChange(next.code);
+          // Hand the keyboard back to the page, so holding Space talks instead of opening the list.
+          event.currentTarget.blur();
         }}
       >
         {LANGUAGES.map((info) => (

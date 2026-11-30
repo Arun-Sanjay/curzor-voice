@@ -135,6 +135,7 @@ export function createElevenLabsTts(apiKey: string, voiceId: string): TtsProvide
   return {
     name: "elevenlabs",
     description: `ElevenLabs voice (${ELEVENLABS_TTS_MODELS.kn[0]})`,
+    voiceKey: `ElevenLabs voice ${voiceId} (${ELEVENLABS_TTS_MODELS.kn[0]})`,
     supports: (language) => ELEVENLABS_TTS_MODELS[language].length > 0,
     async synthesize(text, language, signal): Promise<SynthesizedSpeech> {
       const chain = ELEVENLABS_TTS_MODELS[language];

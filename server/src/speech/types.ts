@@ -25,6 +25,8 @@ export interface TtsProvider {
   readonly name: SpeechProviderName;
   /** For /api/config and logs ("Sarvam bulbul:v3, speaker ishita"). */
   readonly description: string;
+  /** What decides how it sounds (voice or speaker, and model). Part of the disk cache key, so a new voice never plays old audio. */
+  readonly voiceKey: string;
   supports(language: LanguageCode): boolean;
   synthesize(text: string, language: LanguageCode, signal: AbortSignal): Promise<SynthesizedSpeech>;
 }

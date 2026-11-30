@@ -165,10 +165,13 @@ export function createSarvamTts(apiKey: string, speakerSetting: string | null): 
   ];
   // The request shape that worked last, so a retry ladder is paid once, not per sentence.
   let workingVariant = variants[0];
+  const description = `Sarvam voice (${sarvamTtsModelFor(speaker)}, speaker ${speaker})`;
 
   return {
     name: "sarvam",
-    description: `Sarvam voice (${sarvamTtsModelFor(speaker)}, speaker ${speaker})`,
+    description,
+    // Model and speaker: the same words as the description, so Sarvam audio already saved keeps matching.
+    voiceKey: description,
     // bulbul speaks all of Curzor's languages: kn, hi, en, ta, te.
     supports: () => true,
     async synthesize(text, language, signal) {

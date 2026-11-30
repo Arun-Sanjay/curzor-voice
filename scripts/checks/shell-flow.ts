@@ -96,6 +96,8 @@ async function main(): Promise<void> {
     await page.setViewport({ width: 1440, height: 900 });
     // Captions only: the lesson is paced by text length, not by a voice.
     await page.evaluateOnNewDocument("try { localStorage.setItem('curzor.voiceOn', '0'); } catch {}");
+    // ...at the quick check pace, not the slower reading pace real captions use.
+    await page.evaluateOnNewDocument("window.__curzorFastCaptions = true");
     const url = `http://127.0.0.1:${port}/?mock=1&debug=1&lang=${language}${withAi ? "&ai=1" : ""}`;
     await page.goto(url, { waitUntil: "networkidle0", timeout: 30000 });
 

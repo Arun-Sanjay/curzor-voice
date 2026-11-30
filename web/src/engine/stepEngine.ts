@@ -12,14 +12,19 @@
 //   - normally on the current step's element (tone "guide");
 //   - after a pack mistake with a recoverTarget, on that element (tone
 //     "mistake") until the learner recovers: they click it, it leaves the
-//     screen, or the step's own element comes back on screen;
+//     screen, the step's own element comes back on screen, or (a state
+//     mistake) they put it right, e.g. Rate back to 1,250;
 //   - when the step's element is not on screen at all (the learner wandered
 //     off), on the way back to it: the dashboard tile for its screen, or Home.
 // When the learner comes back to the step's screen, earlier steps are checked
 // again: Cancel or Home throws an unsaved form away, so the lesson goes back
-// to the first step that no longer holds. A learner who goes straight to the
-// goal (clicks the last step's element and its check holds, e.g. Save before
-// opening Tax Details) is done; the steps they skipped stay unticked.
+// to the first step that no longer holds (never once the bill is saved).
+// A learner who goes straight to a later step (clicks its own button and its
+// check holds, e.g. Save before opening Tax Details) moves on from there; the
+// steps passed over stay unticked. Only a step that just shows something
+// (Tax Details) is passed over this way, never one that fills in the bill.
+// A step whose screen can't be opened again (the invoice preview shows only
+// after a save) is passed over when the learner leaves that screen.
 // Decisions that depend on what is on screen run a moment after each change
 // (VISIBILITY_CHECK_DELAYS_MS), so a practice app that lists its visible
 // targets from the DOM has re-rendered by then and the arrow never flickers.
@@ -29,7 +34,7 @@ import { pickLocalized } from "../../../shared/languages";
 import { allConditionsHold } from "../../../shared/pack";
 import type { PracticeMistake, PracticeStep, StateCondition } from "../../../shared/pack";
 import type { PracticeEvent, StepEngine, StepEngineEvent, StepEngineOptions, StepStats, StepStatus } from "../contracts";
-import { isNavigationOrAction, targetLabel, wayBackCandidates, wrongClickLine } from "./practiceTargets";
+import { isNavigationOrAction, isViewOnly, targetLabel, wayBackCandidates, wrongClickLine } from "./practiceTargets";
 
 /** The same correction is not said again within this time. */
 export const SAME_MISTAKE_INTERVAL_MS = 4000;
@@ -44,6 +49,8 @@ type PointerReason = "none" | "step" | "recover" | "way-back";
 type PointerState = { targetId: string | null; tone: PointerTone; reason: PointerReason };
 
 type Recovery = {
+  /** The pack mistake that moved the arrow (a state mistake's recovery ends once it is put right). */
+  mistake: PracticeMistake;
   /** The recover target was seen on screen, so its disappearance means the learner left that screen. */
   sawRecoverTargetVisible: boolean;
   /** The step's element was seen off screen, so its return means the learner is back on track. */
@@ -89,6 +96,8 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
   let recovery: Recovery | null = null;
   /** The current step's element was seen off screen since the step started. */
   let stepTargetLeftScreen = false;
+  /** The current step's conditions that already held when it started (Rate 1,250 on the Qty step). */
+  let heldAtStepStart: StateCondition[] = [];
   /** For each whenState mistake of the current step: did it match at the last change? */
   let whenStateMatched = new Map<string, boolean>();
   const lastSaidAt = new Map<string, number>();
@@ -155,6 +164,7 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
       recovery = null;
       stepTargetLeftScreen = false;
       const state = practice.getState();
+      heldAtStepStart = step.doneWhen.filter((condition) => allConditionsHold(state, [condition]));
       // Edge-triggered: a whenState mistake that already matches when the step starts is not the learner's doing.
       whenStateMatched = new Map(
         (step.mistakes ?? []).filter(hasWhenState).map((mistake) => [mistake.id, allConditionsHold(state, mistake.whenState)]),
@@ -174,6 +184,7 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
     const index = currentIndex;
     const withoutHelp = !helpedSteps.has(index);
     doneWithoutHelp[index] = withoutHelp;
+    skippedSteps.delete(index);
     currentIndex = index + 1;
     recovery = null;
     emit({ kind: "step-done", step: steps[index], index, withoutHelp });
@@ -196,9 +207,10 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
     const clickedId = event?.kind === "click" ? event.targetId : null;
 
     // Following the arrow is never a mistake, and clicking the recover target
-    // (or the step's own element) ends a recovery.
+    // (or the step's own element) ends a recovery, unless its state mistake
+    // still holds (Tax Details clicked while Place of Supply is still wrong).
     const followedArrow = clickedId !== null && (clickedId === pointer.targetId || clickedId === step.target);
-    if (followedArrow && pointer.reason === "recover") {
+    if (followedArrow && pointer.reason === "recover" && !(recovery && stillWrong(recovery.mistake, state))) {
       endRecovery(step);
       if (!isLive(runId)) return;
     }
@@ -207,10 +219,23 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
     // Tracked on every change, so an old edge never fires later.
     const newlyMatched = updateWhenStateMatches(step, state);
 
-    if (!done && reachedGoalEarly(state, clickedId)) {
-      const goalIndex = steps.length - 1;
-      for (let index = currentIndex; index < goalIndex; index += 1) skippedSteps.add(index);
-      currentIndex = goalIndex;
+    // A state mistake that was put right (Rate back to 1,250) ends its recovery: the arrow goes back to the step.
+    if (!done && recovery && pointer.reason === "recover" && mistakePutRight(recovery.mistake, state)) {
+      endRecovery(step);
+      if (!isLive(runId)) return;
+    }
+
+    const laterIndex = done ? -1 : laterStepReached(state, clickedId);
+    if (laterIndex >= 0) {
+      for (let index = currentIndex; index < laterIndex; index += 1) {
+        if (!allConditionsHold(state, steps[index].doneWhen)) {
+          skippedSteps.add(index);
+          continue;
+        }
+        skippedSteps.delete(index);
+        doneWithoutHelp[index] = !helpedSteps.has(index);
+      }
+      currentIndex = laterIndex;
       completeCurrentStep();
       enterStep(currentIndex, runId);
       return;
@@ -218,12 +243,17 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
 
     // A change that finishes the step is never a mistake, whatever was clicked.
     if (!done) {
+      const visible = visibleTargetIds();
+      // Leaving a screen that can't be opened again (Home on the invoice preview) is not a mistake: the lesson moves on.
+      if (visible && cannotGoBackTo(step, visible)) {
+        passOverCurrentStep(runId);
+        return;
+      }
       const found = findMistake(step, clickedId, followedArrow, newlyMatched);
       if (found) {
         reportMistake(step, found, event, runId);
         if (!isLive(runId)) return;
       }
-      const visible = visibleTargetIds();
       if (visible) observeScreen(step, visible);
       scheduleVisibilityChecks(runId);
       return;
@@ -232,11 +262,44 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
     enterStep(currentIndex, runId);
   }
 
-  /** The learner clicked the last step's own element and its check holds, with steps still open before it. */
-  function reachedGoalEarly(state: HisaabState, clickedId: string | null): boolean {
-    const goal = steps[steps.length - 1];
-    if (!goal || clickedId === null || currentIndex >= steps.length - 1) return false;
-    return clickedId === goal.target && allConditionsHold(state, goal.doneWhen);
+  /**
+   * The learner clicked a later step's own button and its check holds (Save
+   * before opening Tax Details): that step's index, so the lesson goes on
+   * from there; else -1. Every step passed over on the way must hold already
+   * or just show something (Tax Details), so a bill with a field still wrong
+   * (Save with the wrong Qty) is never taken as done. Form fields never jump.
+   */
+  function laterStepReached(state: HisaabState, clickedId: string | null): number {
+    if (clickedId === null || !isNavigationOrAction(clickedId)) return -1;
+    for (let index = steps.length - 1; index > currentIndex; index -= 1) {
+      const later = steps[index];
+      if (later.target !== clickedId || !allConditionsHold(state, later.doneWhen)) continue;
+      const passedOver = steps.slice(currentIndex, index);
+      if (passedOver.every((passed) => isViewOnly(passed.target) || allConditionsHold(state, passed.doneWhen))) return index;
+    }
+    return -1;
+  }
+
+  /** The step's element is off screen and nothing leads back to its screen (the invoice preview opens only on a save). */
+  function cannotGoBackTo(step: PracticeStep, visible: Set<string>): boolean {
+    return !visible.has(step.target) && wayBackCandidates(step.target).length === 0;
+  }
+
+  /** Moves on without ticking the current step (Print, after the learner left the bill preview). */
+  function passOverCurrentStep(runId: number): void {
+    skippedSteps.add(currentIndex);
+    enterStep(currentIndex + 1, runId);
+  }
+
+  /** A state mistake whose condition still holds. */
+  function stillWrong(mistake: PracticeMistake, state: HisaabState): boolean {
+    return hasWhenState(mistake) && allConditionsHold(state, mistake.whenState);
+  }
+
+  /** A state mistake was put right: its condition no longer holds, and the step's conditions that held when it started hold again. */
+  function mistakePutRight(mistake: PracticeMistake, state: HisaabState): boolean {
+    if (!hasWhenState(mistake) || stillWrong(mistake, state)) return false;
+    return heldAtStepStart.length > 0 && allConditionsHold(state, heldAtStepStart);
   }
 
   function updateWhenStateMatches(step: PracticeStep, state: HisaabState): StateMistake[] {
@@ -291,10 +354,10 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
       if (!isLive(runId)) return;
     }
     // The arrow moves even when the words are held back, so it always shows the way out.
-    const recoverTarget = found.mistake?.recoverTarget;
-    if (recoverTarget) {
-      recovery = { sawRecoverTargetVisible: false, sawStepTargetHidden: false, visibilityChecks: 0 };
-      setPointer(recoverTarget, "mistake", "recover");
+    const mistake = found.mistake;
+    if (mistake?.recoverTarget) {
+      recovery = { mistake, sawRecoverTargetVisible: false, sawStepTargetHidden: false, visibilityChecks: 0 };
+      setPointer(mistake.recoverTarget, "mistake", "recover");
     }
   }
 
@@ -342,11 +405,18 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
     observeScreen(step, visible);
     const stepTargetVisible = visible.has(step.target);
 
+    // Off a screen that can't be opened again: move on instead of pointing at nothing.
+    if (cannotGoBackTo(step, visible)) {
+      passOverCurrentStep(runId);
+      return;
+    }
+
     // Back on the step's screen after leaving it: go back to the first earlier step that no longer holds.
+    // A saved bill was not thrown away, so there is nothing to redo.
     if (stepTargetVisible && stepTargetLeftScreen) {
       stepTargetLeftScreen = false;
       const state = practice.getState();
-      const undone = steps.findIndex((earlier, index) => index < currentIndex && !allConditionsHold(state, earlier.doneWhen));
+      const undone = state.invoice.saved ? -1 : steps.findIndex((earlier, index) => index < currentIndex && !allConditionsHold(state, earlier.doneWhen));
       if (undone >= 0) {
         enterStep(undone, runId);
         return;
@@ -397,6 +467,7 @@ export function createStepEngine(options: StepEngineOptions): StepEngine {
         helpedSteps.clear();
         skippedSteps.clear();
         stepTargetLeftScreen = false;
+        heldAtStepStart = [];
         hintsUsed = 0;
         mistakesCaught = 0;
         startedAt = Date.now();

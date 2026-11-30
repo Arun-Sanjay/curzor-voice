@@ -1,10 +1,16 @@
 // The step engine driven by the real Hisaab controller (web/src/practice/hisaab),
 // through the demo's GST invoice flow: the wrong click on Purchase Bill, the
 // recovery, a state mistake, a premature Save, and Save straight after the
-// quantity (skipping Tax Details).
+// quantity (skipping Tax Details). Then both real packs (packs/*.json, seven
+// steps ending with Print) through the ways a learner goes off the path:
+// Save before Tax Details, Home or New Invoice on the bill before Print, Save
+// with the wrong Qty, 10 in Rate, and a changed Place of Supply or Party.
 //
 //   server/node_modules/.bin/tsx scripts/checks/engine-withHisaab.ts
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createStepEngine, VISIBILITY_CHECK_DELAYS_MS } from "../../web/src/engine/stepEngine";
 import type { StepEngineEvent } from "../../web/src/contracts";
 import { createHisaabController } from "../../web/src/practice/hisaab/controller";
@@ -177,10 +183,149 @@ async function cancelMidForm(): Promise<void> {
   engine.stop();
 }
 
+// ── The real packs ───────────────────────────────────────────────────────────
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+type RealLesson = { file: string; partyId: string; otherPartyId: string; state: string; otherState: string; itemId: string; qty: number; rate: number };
+const REAL_LESSONS: RealLesson[] = [
+  { file: "gst-sales-invoice.json", partyId: "p-lakshmi", otherPartyId: "p-mehta", state: "Karnataka", otherState: "Maharashtra", itemId: "i-rice", qty: 10, rate: 1250 },
+  { file: "igst-interstate-invoice.json", partyId: "p-mehta", otherPartyId: "p-lakshmi", state: "Maharashtra", otherState: "Karnataka", itemId: "i-fan", qty: 5, rate: 2400 },
+];
+
+async function realPack(lesson: RealLesson): Promise<void> {
+  const pack = JSON.parse(readFileSync(path.join(repoRoot, "packs", lesson.file), "utf8")) as SkillPack;
+  const name = lesson.file.replace(/\.json$/, "");
+  console.log(`— ${name} —`);
+  checkEqual(`${name}: the seven steps`, pack.practice.steps.map((step) => step.id), ["open-sales", "pick-party", "choose-item", "qty", "tax-details", "save", "print"]);
+
+  const begin = () => {
+    const hisaab = createHisaabController();
+    const engine = createStepEngine({ pack, practice: hisaab, getLanguage: () => "en" });
+    const log: string[] = [];
+    engine.subscribe((event) => log.push(describe(event)));
+    engine.start();
+    return { engine, actions: hisaab.actions, take: (): string[] => log.splice(0, log.length) };
+  };
+  type Lesson = ReturnType<typeof begin>;
+  /** Up to the Qty step (the item chosen). */
+  const toQty = ({ actions }: Lesson): void => {
+    actions.openScreen("sales-invoice");
+    actions.chooseParty(lesson.partyId);
+    actions.chooseItem(0, lesson.itemId);
+  };
+  /** Up to the Tax Details step (the right Qty typed). */
+  const toTaxDetails = (current: Lesson): void => {
+    toQty(current);
+    current.actions.setQty(0, String(lesson.qty));
+  };
+
+  {
+    const current = begin();
+    toTaxDetails(current);
+    current.take();
+    current.actions.saveInvoice();
+    checkEqual(`${name}: Save before Tax Details: Save ticks and the arrow goes to Print`, current.take(), ["done:save:clean", "started:print", "pointer:preview.print:guide"]);
+    checkEqual(`${name}: …Tax Details stays unticked`, current.engine.statuses(), ["done", "done", "done", "done", "todo", "done", "current"]);
+    current.actions.print();
+    checkEqual(`${name}: …Print: the lesson is done, 6 of 7 steps`, [current.take(), current.engine.stats().stepsDone], [["done:print:clean", "pointer:none:guide", "all-done"], 6]);
+    current.engine.stop();
+  }
+
+  for (const leave of ["goHome", "newInvoice"] as const) {
+    const current = begin();
+    toTaxDetails(current);
+    current.actions.toggleTaxDetails();
+    current.actions.saveInvoice();
+    await sleep(SETTLE_MS);
+    current.take();
+    current.actions[leave]();
+    checkEqual(`${name}: ${leave === "goHome" ? "Home" : "New Invoice"} on the bill before Print: no correction, the lesson is done`, current.take(), ["pointer:none:guide", "all-done"]);
+    checkEqual(`${name}: …six ticks, Print left unticked`, current.engine.statuses(), ["done", "done", "done", "done", "done", "done", "todo"]);
+    await sleep(SETTLE_MS);
+    checkEqual(`${name}: …nothing after`, current.take(), []);
+    current.engine.stop();
+  }
+
+  {
+    const current = begin();
+    toQty(current);
+    current.actions.setQty(0, "3");
+    current.take();
+    fakeNow += 5000;
+    current.actions.saveInvoice();
+    checkEqual(`${name}: Save with Qty 3 (Hisaab saves it): a correction, never the goal`, [current.take(), current.engine.currentStep()?.id], [["mistake:generic"], "qty"]);
+    current.engine.stop();
+  }
+
+  {
+    const current = begin();
+    toQty(current);
+    current.take();
+    current.actions.setRate(0, String(lesson.qty));
+    checkEqual(`${name}: ${lesson.qty} in Rate: caught, the arrow red on Rate`, current.take(), ["mistake:qty-in-rate", "pointer:inv.line-0.rate:mistake"]);
+    const digits = String(lesson.rate);
+    for (let length = 1; length < digits.length; length += 1) current.actions.setRate(0, digits.slice(0, length));
+    checkEqual(`${name}: …typing the Rate again: the arrow waits on Rate until it is ${lesson.rate}`, current.take(), []);
+    current.actions.setRate(0, digits);
+    checkEqual(`${name}: …Rate ${lesson.rate}: the arrow is back on Qty`, current.take(), ["pointer:inv.line-0.qty:guide"]);
+    current.actions.setQty(0, String(lesson.qty));
+    checkEqual(`${name}: …then Qty ticks the step`, current.take(), ["done:qty:helped", "started:tax-details", "pointer:inv.tax-summary:guide"]);
+    current.engine.stop();
+  }
+
+  {
+    const current = begin();
+    toQty(current);
+    current.take();
+    current.actions.setPlaceOfSupply(lesson.otherState);
+    checkEqual(`${name}: Place of Supply changed on the Qty step: caught, the arrow on Place of Supply`, current.take(), ["mistake:place-of-supply-changed", "pointer:inv.place-of-supply:mistake"]);
+    current.actions.setQty(0, String(lesson.qty));
+    checkEqual(`${name}: …the right Qty doesn't tick while the tax is wrong`, current.take(), []);
+    current.actions.setPlaceOfSupply(lesson.state);
+    checkEqual(`${name}: …Place of Supply put back: the step ticks`, current.take(), ["done:qty:helped", "started:tax-details", "pointer:inv.tax-summary:guide"]);
+    current.engine.stop();
+  }
+
+  {
+    const current = begin();
+    toTaxDetails(current);
+    current.take();
+    current.actions.setPlaceOfSupply(lesson.otherState);
+    checkEqual(`${name}: Place of Supply changed on the Tax Details step: caught`, current.take(), ["mistake:place-of-supply-changed", "pointer:inv.place-of-supply:mistake"]);
+    current.actions.toggleTaxDetails();
+    checkEqual(`${name}: …Tax Details opened anyway: no tick (its praise would contradict the screen), the arrow stays on Place of Supply`, current.take(), []);
+    current.actions.setPlaceOfSupply(lesson.state);
+    checkEqual(`${name}: …Place of Supply put back: Tax Details ticks`, current.take(), ["done:tax-details:helped", "started:save", "pointer:inv.save:guide"]);
+    current.engine.stop();
+  }
+
+  {
+    const current = begin();
+    toQty(current);
+    current.take();
+    current.actions.chooseParty(lesson.otherPartyId);
+    checkEqual(`${name}: another party chosen on the Qty step: caught as the party, the arrow on Party`, current.take(), ["mistake:party-changed", "pointer:inv.party:mistake"]);
+    current.actions.chooseParty(lesson.partyId);
+    checkEqual(`${name}: …the right party again: the arrow is back on Qty`, current.take(), ["pointer:inv.line-0.qty:guide"]);
+    current.engine.stop();
+  }
+
+  {
+    const current = begin();
+    toQty(current);
+    current.take();
+    fakeNow += 5000;
+    current.actions.goHome();
+    checkEqual(`${name}: Home in the middle of the form: only the usual correction (an empty form is not a changed party)`, current.take(), ["mistake:generic"]);
+    current.engine.stop();
+  }
+}
+
 async function main(): Promise<void> {
   await demoFlow();
   await saveWithoutTaxDetails();
   await cancelMidForm();
+  for (const lesson of REAL_LESSONS) await realPack(lesson);
   console.log(failures === 0 ? "\nall passed" : `\n${failures} failed`);
   process.exitCode = failures > 0 ? 1 : 0;
 }

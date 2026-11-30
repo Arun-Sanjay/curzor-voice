@@ -5,12 +5,15 @@
 //   - /api/stt and /api/tts through the real Sarvam and ElevenLabs providers,
 //     with their endpoints answered by a fetch stub (request shapes, retries,
 //     model fallbacks, the cache, a rejected key turning the route to 503);
+//   - saved audio never playing in the wrong voice: a healthy primary always
+//     beats the backup's saved lines, and a new voice or speaker never replays
+//     the old one's (TTS caches in a temporary folder, never the real one);
 //   - the web app: static files, cache headers, the SPA fallback, JSON 404s.
 // The server listens on port 3101 (the server engineer's test port).
 //
 //   server/node_modules/.bin/tsx scripts/checks/server-api.ts
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
@@ -21,7 +24,7 @@ import { loadSettings } from "../../server/src/config";
 import { createLlmService } from "../../server/src/llm";
 import { createPackStore } from "../../server/src/packs";
 import { TUTOR_PERSONA } from "../../server/src/persona";
-import { createSpeechService } from "../../server/src/speech";
+import { createSpeechService, type SpeechService } from "../../server/src/speech";
 
 const PORT = 3101;
 let passes = 0;
@@ -102,6 +105,8 @@ type StubbedCall = { url: string; method: string; headers: Record<string, string
 const speechCalls: StubbedCall[] = [];
 let sarvamRejectsLanguageCode = false;
 let elevenLabsRejectsKey = false;
+/** How many of the next Sarvam text-to-speech calls answer 429 (a passing rate limit). */
+let sarvamTtsFailures = 0;
 const originalFetch = globalThis.fetch;
 
 function tinyWav(): Buffer {
@@ -151,6 +156,10 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit): Pr
 
   if (url === "https://api.sarvam.ai/text-to-speech") {
     if (headers["api-subscription-key"] !== "sarvam-test-key") return json(403, { error: { message: "Invalid API key", code: "invalid_api_key_error" } });
+    if (sarvamTtsFailures > 0) {
+      sarvamTtsFailures -= 1;
+      return json(429, { error: { message: "Rate limit exceeded", code: "rate_limit_exceeded_error" } });
+    }
     if (sarvamRejectsLanguageCode && call.json && "language_code" in call.json) return json(422, { error: { message: "target_language_code: field required", code: "invalid_request_error" } });
     return json(200, { request_id: "r1", audios: [tinyWav().toString("base64")] });
   }
@@ -163,7 +172,9 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit): Pr
   if (url.startsWith("https://api.elevenlabs.io/v1/text-to-speech/")) {
     if (elevenLabsRejectsKey) return json(401, { detail: { status: "invalid_api_key", message: "Invalid API key" } });
     if (call.json?.model_id === "eleven_v4_turbo") return json(400, { detail: { status: "model_not_found", message: "Model eleven_v4_turbo not found" } });
-    return new Response(Buffer.from("ID3\u0004fake-mp3-bytes"), { status: 200, headers: { "content-type": "audio/mpeg" } });
+    // The voice id goes into the bytes, so a check can tell one voice's audio from another's.
+    const voice = decodeURIComponent(url.slice("https://api.elevenlabs.io/v1/text-to-speech/".length).split("?")[0]);
+    return new Response(Buffer.from(`ID3\u0004fake-mp3-${voice}`), { status: 200, headers: { "content-type": "audio/mpeg" } });
   }
   return json(404, { error: "unexpected stub URL" });
 };
@@ -202,16 +213,103 @@ function makeWebDist(): string {
   return directory;
 }
 
+// ── TTS: saved audio never plays in the wrong voice ─────────────────────────
+
+/** Disk cache writes finish in the background: waits until `folder` holds `count` audio files. */
+async function waitForSavedAudio(folder: string, count: number): Promise<boolean> {
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    if (existsSync(folder) && readdirSync(folder).filter((name) => /\.(wav|mp3)$/.test(name)).length >= count) return true;
+    await sleep(10);
+  }
+  return false;
+}
+
+/** Each service is one server start; services sharing a folder share the disk cache. */
+async function checkSavedVoices(cacheRoot: string): Promise<void> {
+  sarvamRejectsLanguageCode = false;
+  elevenLabsRejectsKey = false;
+  const line = "ಇವತ್ತು GST ಬಿಲ್ ಮಾಡೋಣ.";
+  const sarvamKey = { SARVAM_API_KEY: "sarvam-test-key" };
+  const elevenKey = (voice: string) => ({ ELEVENLABS_API_KEY: "eleven-test-key", ELEVENLABS_VOICE_ID: voice });
+  const service = (folder: string, env: Record<string, string>) => createSpeechService(loadSettings({ CURZOR_TTS_CACHE_DIR: path.join(cacheRoot, folder), ...env }));
+  const ttsCalls = (host: string) => speechCalls.filter((call) => call.url.startsWith(host) && call.url.includes("/text-to-speech")).length;
+  const speak = async (speech: SpeechService, text = line) => {
+    const sarvamBefore = ttsCalls("https://api.sarvam.ai/");
+    const elevenBefore = ttsCalls("https://api.elevenlabs.io/");
+    const spoken = await speech.synthesize(text, "kn");
+    const result = {
+      provider: spoken.provider,
+      cached: spoken.cached,
+      sarvamCalls: ttsCalls("https://api.sarvam.ai/") - sarvamBefore,
+      elevenCalls: ttsCalls("https://api.elevenlabs.io/") - elevenBefore,
+      bytes: spoken.audio.toString("latin1"),
+    };
+    return { ...result, detail: JSON.stringify({ ...result, bytes: result.bytes.slice(0, 24) }) };
+  };
+
+  // Rehearsed with ElevenLabs only, then the Sarvam key added (auto: Sarvam first).
+  await speak(service("added", elevenKey("voiceA")));
+  check("tts saved voices: the backup-only line is on disk", await waitForSavedAudio(path.join(cacheRoot, "added"), 1));
+  const added = await speak(service("added", { ...sarvamKey, ...elevenKey("voiceA") }));
+  check("tts saved voices: a new primary speaks lines the backup saved earlier", added.provider === "sarvam" && !added.cached && added.sarvamCalls === 1 && added.elevenCalls === 0, added.detail);
+
+  // One passing Sarvam failure: the backup speaks that once, then the primary's voice is back.
+  const both = service("passing", { ...sarvamKey, ...elevenKey("voiceA") });
+  sarvamTtsFailures = 1;
+  const failed = await speak(both);
+  check("tts saved voices: a failed primary falls back to the backup", failed.provider === "elevenlabs" && !failed.cached && failed.sarvamCalls === 1, failed.detail);
+  const recovered = await speak(both);
+  check("tts saved voices: the healthy primary speaks it again, not the backup's saved audio", recovered.provider === "sarvam" && !recovered.cached && recovered.sarvamCalls === 1 && recovered.elevenCalls === 0, recovered.detail);
+  const replayed = await speak(both);
+  check("tts saved voices: then the primary's own audio is the hit", replayed.provider === "sarvam" && replayed.cached && replayed.sarvamCalls === 0 && replayed.elevenCalls === 0, replayed.detail);
+  check("tts saved voices: both voices on disk", await waitForSavedAudio(path.join(cacheRoot, "passing"), 2));
+  const restarted = await speak(service("passing", { ...sarvamKey, ...elevenKey("voiceA") }));
+  check("tts saved voices: after a restart, the primary's saved audio wins", restarted.provider === "sarvam" && restarted.cached && restarted.sarvamCalls === 0 && restarted.elevenCalls === 0, restarted.detail);
+
+  // While the primary keeps failing, the backup's saved audio saves a call.
+  const outage = service("outage", { ...sarvamKey, ...elevenKey("voiceA") });
+  sarvamTtsFailures = 2;
+  await speak(outage);
+  const duringOutage = await speak(outage);
+  check("tts saved voices: the backup's saved audio is used only after the primary fails", duringOutage.provider === "elevenlabs" && duringOutage.cached && duringOutage.sarvamCalls === 1 && duringOutage.elevenCalls === 0, duringOutage.detail);
+  sarvamTtsFailures = 0;
+
+  // CURZOR_TTS_PROVIDER switched to elevenlabs after a take with Sarvam.
+  await speak(service("switch", { ...sarvamKey, ...elevenKey("voiceA") }));
+  check("tts saved voices: the Sarvam take is on disk", await waitForSavedAudio(path.join(cacheRoot, "switch"), 1));
+  const switched = await speak(service("switch", { ...sarvamKey, ...elevenKey("voiceA"), CURZOR_TTS_PROVIDER: "elevenlabs" }));
+  check("tts saved voices: switching the provider takes effect for saved lines", switched.provider === "elevenlabs" && !switched.cached && switched.sarvamCalls === 0, switched.detail);
+
+  // ELEVENLABS_VOICE_ID changed between two server starts.
+  const voiceA = await speak(service("voices", elevenKey("voiceA")));
+  check("tts saved voices: voice A spoke", voiceA.provider === "elevenlabs" && voiceA.bytes.endsWith("voiceA"), voiceA.detail);
+  check("tts saved voices: voice A's line is on disk", await waitForSavedAudio(path.join(cacheRoot, "voices"), 1));
+  const voiceAAgain = await speak(service("voices", elevenKey("voiceA")));
+  check("tts saved voices: the same voice replays its saved line after a restart", voiceAAgain.cached && voiceAAgain.elevenCalls === 0 && voiceAAgain.bytes.endsWith("voiceA"), voiceAAgain.detail);
+  const voiceB = await speak(service("voices", elevenKey("voiceB")));
+  check("tts saved voices: a new ELEVENLABS_VOICE_ID never plays the old voice's audio", !voiceB.cached && voiceB.elevenCalls > 0 && voiceB.bytes.endsWith("voiceB"), voiceB.detail);
+
+  // SARVAM_TTS_SPEAKER changed between two server starts.
+  await speak(service("speakers", sarvamKey));
+  check("tts saved voices: the default speaker's line is on disk", await waitForSavedAudio(path.join(cacheRoot, "speakers"), 1));
+  const newSpeaker = await speak(service("speakers", { ...sarvamKey, SARVAM_TTS_SPEAKER: "shubh" }));
+  const lastSarvamCall = speechCalls.filter((call) => call.url === "https://api.sarvam.ai/text-to-speech").pop();
+  check("tts saved voices: a new SARVAM_TTS_SPEAKER never plays the old speaker's audio", !newSpeaker.cached && newSpeaker.sarvamCalls === 1 && lastSarvamCall?.json?.speaker === "shubh", newSpeaker.detail);
+}
+
 async function main(): Promise<void> {
   await new Promise<void>((resolve) => mockAnthropic.listen(0, "127.0.0.1", resolve));
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${(mockAnthropic.address() as AddressInfo).port}`;
 
+  // Never the real .cache/tts: test audio there would play in the app, and a second run would read it back.
+  const ttsCacheRoot = mkdtempSync(path.join(os.tmpdir(), "curzor-tts-cache-"));
   const settings = loadSettings({
     PORT: String(PORT),
     ANTHROPIC_API_KEY: "sk-ant-test",
     SARVAM_API_KEY: "sarvam-test-key",
     ELEVENLABS_API_KEY: "eleven-test-key",
     ELEVENLABS_VOICE_ID: "voice123",
+    CURZOR_TTS_CACHE_DIR: path.join(ttsCacheRoot, "main"),
   });
   const llm = createLlmService(settings, TUTOR_PERSONA);
   const speech = createSpeechService(settings);
@@ -307,7 +405,7 @@ async function main(): Promise<void> {
     await sleep(300);
 
     // ── ElevenLabs only: model fallback, STT cleanup, a rejected key
-    const elevenSettings = loadSettings({ PORT: String(PORT), ELEVENLABS_API_KEY: "eleven-test-key", ELEVENLABS_VOICE_ID: "voice123" });
+    const elevenSettings = loadSettings({ PORT: String(PORT), ELEVENLABS_API_KEY: "eleven-test-key", ELEVENLABS_VOICE_ID: "voice123", CURZOR_TTS_CACHE_DIR: path.join(ttsCacheRoot, "eleven") });
     const elevenSpeech = createSpeechService(elevenSettings);
     const elevenApp = await buildApp({ llm: createLlmService(elevenSettings, TUTOR_PERSONA), speech: elevenSpeech, packs: createPackStore(null), webDist, rateLimits: { tutor: 100, tts: 100, stt: 100 } });
     await elevenApp.listen({ port: PORT, host: "127.0.0.1" });
@@ -357,6 +455,8 @@ async function main(): Promise<void> {
       await elevenApp.close();
     }
 
+    await checkSavedVoices(ttsCacheRoot);
+
     // ── A rejected Claude key turns the tutor off with a clear message
     rejectKey = true;
     const badKeySettings = loadSettings({ PORT: String(PORT), ANTHROPIC_API_KEY: "sk-ant-wrong" });
@@ -366,6 +466,7 @@ async function main(): Promise<void> {
   } finally {
     mockAnthropic.close();
     rmSync(webDist, { recursive: true, force: true });
+    rmSync(ttsCacheRoot, { recursive: true, force: true });
   }
 
   console.log(`server-api: ${passes} passed, ${failures} failed`);

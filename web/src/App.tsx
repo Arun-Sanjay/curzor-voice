@@ -60,10 +60,11 @@ function useAudioUnlock(session: SessionController): void {
   }, [session]);
 }
 
+/** Space types a space here. Not in a <select>: there Space talks (and doesn't open the list). */
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+  return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
 }
 
 function isSpace(event: KeyboardEvent): boolean {

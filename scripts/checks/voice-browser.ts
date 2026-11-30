@@ -177,6 +177,32 @@ async function main(): Promise<void> {
     check("mic opened with echo cancellation, noise suppression and auto gain", constraints.length > 0 && json(constraints[0].audio) === json({ echoCancellation: true, noiseSuppression: true, autoGainControl: true }), constraints[0]);
     const quick = (await harness(page, "capture(100)")) as CaptureRun;
     check("a quick tap is too_short (nothing uploaded)", quick.result.error === "too_short" && quick.result.source === "none" && quick.sttRequests.length === recorded.sttRequests.length, quick.result);
+    // Escape (or a typed message) right after pressing talk cancels while getUserMedia is still pending.
+    const cancelRace = (await page.evaluate(`(async () => {
+      const { createVoiceCapture } = await import("/src/voice/capture.ts");
+      const capture = createVoiceCapture({ getLanguage: () => "kn", serverSttReady: () => true });
+      const settle = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+      const before = window.voiceHarness.liveMicTracks();
+      const opening = capture.start().catch((error) => String(error));
+      capture.cancel();
+      const started = await opening;
+      await settle(300);
+      const afterCancel = window.voiceHarness.liveMicTracks();
+      const openingAgain = capture.start().catch((error) => String(error));
+      const stopping = capture.stop();
+      capture.cancel();
+      const stopped = await stopping;
+      await openingAgain;
+      await settle(300);
+      const afterStopThenCancel = window.voiceHarness.liveMicTracks();
+      return { before, started: started ?? null, afterCancel, afterStopThenCancel, stopped: stopped.error ?? null, listening: capture.isListening };
+    })()`)) as { before: number; started: string | null; afterCancel: number; afterStopThenCancel: number; stopped: string | null; listening: boolean };
+    check("cancel while the mic is still opening: the mic is released (no live tracks)", cancelRace.started === null && cancelRace.afterCancel === cancelRace.before, cancelRace);
+    check(
+      "…stop, then cancel, while it opens: released too, and the result is cancelled",
+      cancelRace.afterStopThenCancel === cancelRace.before && cancelRace.stopped === "cancelled" && !cancelRace.listening,
+      cancelRace,
+    );
 
     await harness(page, `setSettings({ serverStt: false })`);
     const recognizer = (await page.evaluate("window.__recognition = window.voiceHarness.installFakeRecognition({ endsItselfAfterFirstRun: true })")) as { instances: number };
@@ -259,8 +285,18 @@ async function main(): Promise<void> {
     const paced = (await harness(none, `playTurn("One short line. [[show:practice]] Then a second, longer line to read.", "en")`)) as TurnRun;
     const expectedSilent = Math.max(900, "One short line.".length * 65) + Math.max(900, "Then a second, longer line to read.".length * 65);
     check(`silent turn: paced for reading (${paced.ms} ms ≈ ${expectedSilent} ms) with the action between`, paced.ms >= expectedSilent - 40 && paced.ms < expectedSilent + 500 && paced.actions.length === 1 && paced.captions.length === 2, paced);
+    const readable = (await harness(none, `playTurn("One short line. Then a second, longer line to read.", "en", false)`)) as TurnRun;
+    const expectedReadable = Math.max(900, "One short line.".length * 65) + Math.max(900, "Then a second, longer line to read.".length * 65);
+    check(
+      `speak:false (voice off): each caption held for reading (${readable.ms} ms ≈ ${expectedReadable} ms)`,
+      readable.ms >= expectedReadable - 40 && readable.ms < expectedReadable + 500 && readable.captions.length === 2,
+      readable.ms,
+    );
+    // The automated lesson checks page through captions fast with window.__curzorFastCaptions = true.
+    await none.evaluate("window.__curzorFastCaptions = true");
     const fast = (await harness(none, `playTurn("One short line. Then a second, longer line to read.", "en", false)`)) as TurnRun;
-    check(`speak:false: captions at ~14 characters per 100 ms (${fast.ms} ms)`, fast.ms >= 1400 && fast.ms < 1900, fast.ms);
+    await none.evaluate("delete window.__curzorFastCaptions");
+    check(`speak:false with window.__curzorFastCaptions: ~14 characters per 100 ms (${fast.ms} ms)`, fast.ms >= 1400 && fast.ms < 1900, fast.ms);
     await none.close();
   } finally {
     await browser.close();

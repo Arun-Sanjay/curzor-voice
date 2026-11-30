@@ -91,7 +91,17 @@ export function createSpeechService(settings: ServerSettings): SpeechService {
   const rejected = new Map<SpeechProviderName, string>();
   const cache = new TtsCache();
   const diskCache = createDiskTtsCache(settings.ttsCacheDir);
-  const inFlight = new Map<string, Promise<SynthesizedSpeech & { provider: SpeechProviderName }>>();
+  const inFlight = new Map<string, Promise<SpokenAudio>>();
+
+  /** Audio this provider already made for the sentence (memory, then disk), or null. */
+  const savedSpeech = async (provider: TtsProvider, language: LanguageCode, text: string): Promise<SynthesizedSpeech | null> => {
+    const key = `${provider.name}|${language}|${text}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const saved = diskCache ? await diskCache.read(provider, language, text) : null;
+    if (saved) cache.set(key, saved);
+    return saved;
+  };
 
   const usable = <T extends { name: SpeechProviderName }>(order: T[]): T[] => order.filter((provider) => !rejected.has(provider.name));
 
@@ -151,33 +161,30 @@ export function createSpeechService(settings: ServerSettings): SpeechService {
         const status = ttsStatus();
         throw new SpeechUnavailableError(status.ready ? `No server voice speaks ${language}; using the browser's voice` : status.message);
       }
-      for (const provider of providers) {
-        const hit = cache.get(`${provider.name}|${language}|${text}`);
-        if (hit) return { ...hit, provider: provider.name, cached: true };
-      }
-      if (diskCache) {
-        for (const provider of providers) {
-          const saved = await diskCache.read(provider, language, text);
-          if (!saved) continue;
-          cache.set(`${provider.name}|${language}|${text}`, saved);
-          return { ...saved, provider: provider.name, cached: true };
-        }
-      }
+      // Only the primary's saved audio is used up front. A backup's is used only
+      // once the voices before it have failed on this sentence (below), so a line
+      // the backup once spoke never plays in place of a working primary voice.
+      const primary = providers[0];
+      const saved = await savedSpeech(primary, language, text);
+      if (saved) return { ...saved, provider: primary.name, cached: true };
+
       // A prefetch and a replay of the same sentence share one provider call.
       const flightKey = `${language}|${text}`;
       const pending = inFlight.get(flightKey);
       if (pending) return { ...(await pending), cached: true };
 
-      const call = (async () => {
+      const call = (async (): Promise<SpokenAudio> => {
         let lastError: unknown = null;
         for (const provider of providers) {
+          const backupSaved = provider === primary ? null : await savedSpeech(provider, language, text);
+          if (backupSaved) return { ...backupSaved, provider: provider.name, cached: true };
           const startedAt = Date.now();
           try {
             const speech = await provider.synthesize(text, language, AbortSignal.timeout(providerTimeoutMilliseconds));
             cache.set(`${provider.name}|${language}|${text}`, speech);
             diskCache?.write(provider, language, text, speech);
             console.log(`[tts] ${provider.name} ${language} ${text.length} chars → ${Math.round(speech.audio.length / 1024)} KB ${speech.contentType} in ${Date.now() - startedAt} ms`);
-            return { ...speech, provider: provider.name };
+            return { ...speech, provider: provider.name, cached: false };
           } catch (error) {
             lastError = error;
             noteFailure(error, "tts");
@@ -187,7 +194,7 @@ export function createSpeechService(settings: ServerSettings): SpeechService {
       })();
       inFlight.set(flightKey, call);
       try {
-        return { ...(await call), cached: false };
+        return await call;
       } finally {
         inFlight.delete(flightKey);
       }
