@@ -6,7 +6,7 @@ Curzor is a voice tutor for the skills a job needs. You ask out loud in Kannada,
 
 **Lessons in this build:** making a GST sales invoice and billing a customer in another state (both hands-on in Hisaab, a practice billing app), adding up a column with SUM in a spreadsheet, taking a UPI payment safely, and answering "Tell me about yourself" in a job interview. With the AI tutor on, you can ask about any topic and Curzor teaches it on the board.
 
-- **Live demo (no keys, prepared lessons with your browser's voice; use Chrome or Edge):** https://arun-sanjay.github.io/curzor-voice/
+- **Live app (no keys: prepared lessons with your browser's voice; use Chrome or Edge):** https://curzor-voice.vercel.app
 - **Demo video:** _link added at submission_
 - **Pitch deck:** [`docs/deck/Curzor-Voice-Pitch.pdf`](docs/deck/Curzor-Voice-Pitch.pdf)
 
@@ -85,6 +85,17 @@ Curzor is the builder's macOS voice tutor (Swift app + Node bridge, built before
 - the skill pack format and the GST pack;
 - keyless mode;
 - Docker.
+
+## Deploy to Vercel
+
+The web app goes to Vercel's CDN and the same Fastify server runs as one Node function for `/api/*` (Build Output API, built locally):
+
+```bash
+node deploy/vercel/build.mjs              # web build + server function → .vercel/output
+npx vercel deploy --prebuilt --prod
+```
+
+It runs keyless. Add `ANTHROPIC_API_KEY`, `SARVAM_API_KEY` or `ELEVENLABS_API_KEY` in the Vercel project's environment variables to turn on the live tutor and Indian voices.
 
 ## Develop
 

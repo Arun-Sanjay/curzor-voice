@@ -9,3 +9,7 @@ scripts/out/
 docs/deck/preview/
 .cache/
 dist-pages/
+
+# Vercel (project link, prebuilt output, and the CLI's .env.local token)
+.vercel/
+.env*.local
