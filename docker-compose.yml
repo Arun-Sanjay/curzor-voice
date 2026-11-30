@@ -17,4 +17,5 @@ services:
       ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-}
       CURZOR_STT_PROVIDER: ${CURZOR_STT_PROVIDER:-auto}
       CURZOR_TTS_PROVIDER: ${CURZOR_TTS_PROVIDER:-auto}
+      CURZOR_TTS_CACHE_DIR: ${CURZOR_TTS_CACHE_DIR:-/app/.cache/tts}
     restart: unless-stopped

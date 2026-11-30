@@ -12,6 +12,7 @@ import type { ServerSettings, SpeechProviderChoice } from "../config";
 import { normalizeAudioContentType, wavDurationMilliseconds } from "./audio";
 import { createElevenLabsStt, createElevenLabsTts } from "./elevenlabs";
 import { createSarvamStt, createSarvamTts, SARVAM_STT_MODEL } from "./sarvam";
+import { createDiskTtsCache } from "./diskTtsCache";
 import { TtsCache } from "./ttsCache";
 import { SpeechProviderError, type SttProvider, type SynthesizedSpeech, type TtsProvider } from "./types";
 
@@ -89,6 +90,7 @@ export function createSpeechService(settings: ServerSettings): SpeechService {
   /** Providers whose key was rejected: skipped from then on, and the status says why. */
   const rejected = new Map<SpeechProviderName, string>();
   const cache = new TtsCache();
+  const diskCache = createDiskTtsCache(settings.ttsCacheDir);
   const inFlight = new Map<string, Promise<SynthesizedSpeech & { provider: SpeechProviderName }>>();
 
   const usable = <T extends { name: SpeechProviderName }>(order: T[]): T[] => order.filter((provider) => !rejected.has(provider.name));
@@ -153,6 +155,14 @@ export function createSpeechService(settings: ServerSettings): SpeechService {
         const hit = cache.get(`${provider.name}|${language}|${text}`);
         if (hit) return { ...hit, provider: provider.name, cached: true };
       }
+      if (diskCache) {
+        for (const provider of providers) {
+          const saved = await diskCache.read(provider, language, text);
+          if (!saved) continue;
+          cache.set(`${provider.name}|${language}|${text}`, saved);
+          return { ...saved, provider: provider.name, cached: true };
+        }
+      }
       // A prefetch and a replay of the same sentence share one provider call.
       const flightKey = `${language}|${text}`;
       const pending = inFlight.get(flightKey);
@@ -165,6 +175,7 @@ export function createSpeechService(settings: ServerSettings): SpeechService {
           try {
             const speech = await provider.synthesize(text, language, AbortSignal.timeout(providerTimeoutMilliseconds));
             cache.set(`${provider.name}|${language}|${text}`, speech);
+            diskCache?.write(provider, language, text, speech);
             console.log(`[tts] ${provider.name} ${language} ${text.length} chars → ${Math.round(speech.audio.length / 1024)} KB ${speech.contentType} in ${Date.now() - startedAt} ms`);
             return { ...speech, provider: provider.name };
           } catch (error) {

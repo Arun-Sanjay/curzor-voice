@@ -27,6 +27,8 @@ export type ServerSettings = {
   packsDirOverride: string | null;
   /** CURZOR_WEB_DIST, if set. */
   webDistOverride: string | null;
+  /** CURZOR_TTS_CACHE_DIR: where synthesized sentences are kept (default .cache/tts); null when "off". */
+  ttsCacheDir: string | null;
 };
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
@@ -84,6 +86,7 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): ServerSettin
     ttsChoice: parseChoice(readEnvValue(env, "CURZOR_TTS_PROVIDER"), "CURZOR_TTS_PROVIDER"),
     packsDirOverride: readEnvValue(env, "CURZOR_PACKS_DIR"),
     webDistOverride: readEnvValue(env, "CURZOR_WEB_DIST"),
+    ttsCacheDir: parseCacheDirectory(readEnvValue(env, "CURZOR_TTS_CACHE_DIR")),
   };
 }
 
@@ -104,4 +107,10 @@ export function loadDotEnvFile(): string | null {
     }
   }
   return null;
+}
+
+/** "off" (or "none", "0") turns the audio cache off; unset means .cache/tts under the working folder. */
+function parseCacheDirectory(value: string | null): string | null {
+  if (value === null) return ".cache/tts";
+  return /^(off|none|0|false)$/i.test(value) ? null : value;
 }

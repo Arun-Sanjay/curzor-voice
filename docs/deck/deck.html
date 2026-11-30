@@ -477,7 +477,7 @@ table.dep td:last-child { color: var(--text); }
     </tbody>
   </table>
   <div class="cost-notes">
-    <div><b>Narration cached:</b> the narration is fixed text, so its audio can be made once per language and reused (planned; it saves ₹15 a lesson). The server already puts the tutor persona in Claude's prompt cache. Cost then grows with questions asked, not minutes taught.</div>
+    <div><b>Narration cached:</b> the narration is fixed text, so the server keeps each spoken line on disk, once per language and voice, and every later learner hears the saved audio (built; it saves about ₹15 a lesson). The server also puts the tutor persona in Claude's prompt cache. Cost then grows with questions asked, not minutes taught.</div>
     <div><b>Rates:</b> Claude Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 per million input/output tokens · Sarvam STT ₹0.49/min, Bulbul V3 ₹3 per 1,000 chars · ElevenLabs Scribe Realtime $0.22/hr, v3 $0.08 per 1,000 chars.</div>
   </div>
   <div class="foot"><span class="src">Sources: Anthropic, Sarvam and ElevenLabs API pricing pages · PTI via ThePrint, 19 Nov 2026: ₹93.32 per US$, rounded up to ₹94. Token and character counts are our estimates.</span><span class="pg">10 / 15</span></div>
@@ -491,7 +491,7 @@ table.dep td:last-child { color: var(--text); }
     <thead><tr><th>Dependency</th><th>Used for</th><th>Cost today</th><th>If it gets costly or stops</th></tr></thead>
     <tbody>
       <tr><td>Claude (Anthropic): Opus 5.5 default, Sonnet 5.5, Haiku 5.5</td><td>Live answers, quiz grading, drawing any topic on the board</td><td>$4 / $20, $2 / $10, $0.10 / $0.50 per million tokens</td><td>Drop a tier with one setting (CURZOR_MODEL); prompt caching; skill packs teach with no AI; the pack's FAQ and keyword grading answer common questions offline. The model sits behind one interface, so others can be added.</td></tr>
-      <tr><td>Sarvam AI: speech-to-text, Bulbul voices</td><td>Indian-language speech in and out</td><td>₹0.49 a minute; ₹3 per 1,000 characters</td><td>Switch to ElevenLabs or the browser's speech with one setting. Narration is fixed text, so its audio can be made once per language and reused instead of paid for per learner (planned).</td></tr>
+      <tr><td>Sarvam AI: speech-to-text, Bulbul voices</td><td>Indian-language speech in and out</td><td>₹0.49 a minute; ₹3 per 1,000 characters</td><td>Switch to ElevenLabs or the browser's speech with one setting. Narration is fixed text, so its audio is made once per language and voice, saved on disk and reused, instead of paid for per learner (built).</td></tr>
       <tr><td>ElevenLabs: Scribe, voices</td><td>Second speech provider</td><td>$0.22 an hour; $0.04–$0.08 per 1,000 characters</td><td>Switch to Sarvam or the browser.</td></tr>
       <tr><td>Browser speech (Chrome, Edge)</td><td>Keyless voice in and out</td><td>Free</td><td>If a language has no voice, captions are paced on screen instead, and the typed box always works.</td></tr>
       <tr><td>Excalidraw (MIT), React, Fastify</td><td>Board, interface, server</td><td>Free, open source</td><td>Bundled in the Docker image; nothing loads from a CDN, so there is no outside service to lose.</td></tr>
@@ -538,7 +538,7 @@ table.dep td:last-child { color: var(--text); }
     <div class="col">
       <h2>For the finale · by 13 Dec</h2>
       <div class="ritem"><h3>Real-software mode <span class="built">overlay already built</span></h3><p>Connect Curzor's Mac desktop overlay, already built in Swift, to the same tutor server. It points at buttons in any app, finding them with Accessibility and on-screen text recognition.</p></div>
-      <div class="ritem"><h3>Narration audio cache</h3><p>Make each lesson's narration audio once per language and reuse it: about ₹15 less per lesson, and instant replays.</p></div>
+      <div class="ritem"><h3>Pack audio prepared ahead <span class="built">disk cache already built</span></h3><p>Every spoken line is already saved once per language and voice and reused. Next: prepare a new pack's audio before the first learner starts, so even the first run plays instantly.</p></div>
       <div class="ritem"><h3>Windows companion, first version</h3><p>The same tutor protocol on Windows, for training-centre PCs.</p></div>
       <div class="ritem"><h3>AI-authored skill packs</h3><p>Claude drafts a skill pack from a centre's syllabus PDF using Curzor's existing prep pipeline; a trainer reviews it before learners see it.</p></div>
       <div class="ritem"><h3>Centre dashboard</h3><p>Batch progress and where learners struggle, built from their skill cards.</p></div>
@@ -565,7 +565,7 @@ table.dep td:last-child { color: var(--text); }
       <div class="win"><div class="h">PromptWars × SST: #1 of 874</div><div class="s">#1 on the leaderboard and #2 overall, with LEXGUARD.</div></div>
       <div class="win"><div class="h">Meta PyTorch OpenEnv: Top 100 of ~20,000</div><div class="s">Among the top 100 of about 20,000 participants.</div></div>
       <div class="win"><div class="h">Built Curzor, a Mac voice tutor</div><div class="s">Swift app with a Node and Claude engine. Its teaching engine (markers, board layout, voice-timed drawing, lessons) now powers Curzor Voice on the web.</div></div>
-      <div class="confirm">[Arun, before submitting: (1) add “built by voice with Wispr Flow” here only if it is true; (2) add your GitHub and email; then delete this note.]</div>
+      <div class="win"><div class="h">Code</div><div class="s">github.com/Arun-Sanjay/curzor-voice · runs with one command: docker compose up</div></div>
     </div>
   </div>
   <div class="foot"><span class="src"><span class="brand">Curzor Voice</span> · India Runs on Voice, Round 2 · Theme: Livelihoods</span><span class="pg">14 / 15</span></div>

@@ -7,3 +7,4 @@ dist/
 web/public/fonts/
 scripts/out/
 docs/deck/preview/
+.cache/
