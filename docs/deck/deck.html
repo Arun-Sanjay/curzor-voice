@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Curzor Voice: pitch deck (India Runs on Voice, Round 2)</title>
 <meta name="author" content="S Arun Sanjay">
-<meta name="description" content="Curzor: learn job software by voice, in your own language. Pitch deck for India Runs on Voice, Round 2, theme Livelihoods.">
+<meta name="description" content="Curzor: learn job software by voice, in your own language. Pitch deck for India Runs on Voice, Round 2, theme Livelihoods and small business.">
 <style>
 /* Fonts are local files so the deck renders the same offline (no CDN). */
 @font-face { font-family: "Inter"; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2-variations"); font-weight: 100 900; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
@@ -79,7 +79,15 @@ b, strong { font-weight: 700; color: var(--text); }
 .fact { padding: 16px 24px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 23px; color: var(--soft); }
 .fact b { color: var(--text); }
 
-/* ---------- 02 problem ---------- */
+/* ---------- 02 at a glance ---------- */
+.glance { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+.gl { display: grid; grid-template-columns: 58px 1fr; gap: 26px; align-items: start; padding: 14px 30px 16px; border-radius: 18px; background: rgba(20,20,24,0.9); border: 1px solid var(--line); }
+.gl .num { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; background: var(--blue-soft); color: #9cc4ff; }
+.gl h3 { margin: 0 0 6px; font-size: 27px; line-height: 1.2; font-weight: 750; letter-spacing: -0.01em; }
+.gl h3 .see { margin-left: 8px; font-size: 17px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.gl p { margin: 0; font-size: 23px; line-height: 1.4; color: var(--soft); }
+
+/* ---------- 03 problem ---------- */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 42px; }
 .points { display: flex; flex-direction: column; gap: 22px; }
 .point { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; padding: 22px 26px; border-radius: 18px; background: rgba(20,20,24,0.88); border: 1px solid var(--line); }
@@ -92,7 +100,7 @@ b, strong { font-weight: 700; color: var(--text); }
 .stat .d { font-size: 23px; line-height: 1.34; color: var(--soft); }
 .stat .d .src-tag { display: block; margin-top: 4px; font-size: 17px; }
 
-/* ---------- 03 solution ---------- */
+/* ---------- 04 solution ---------- */
 .steps5 { display: flex; flex-direction: column; gap: 14px; margin-top: 36px; }
 .step5 { display: grid; grid-template-columns: 74px 230px 1fr; align-items: center; gap: 22px; padding: 15px 30px; border-radius: 18px; background: rgba(20,20,24,0.9); border: 1px solid var(--line); }
 .step5 .num { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; background: var(--blue-soft); color: #9cc4ff; }
@@ -101,14 +109,14 @@ b, strong { font-weight: 700; color: var(--text); }
 .step5.ok .num { background: rgba(52,199,89,0.16); color: var(--green); }
 .note-bar { margin-top: 20px; padding: 18px 30px; border-radius: 18px; border: 1px dashed rgba(59,139,255,0.45); background: rgba(59,139,255,0.06); font-size: 25px; line-height: 1.4; color: var(--soft); }
 
-/* ---------- 04 why voice ---------- */
+/* ---------- 05 why voice ---------- */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 40px; }
 .grid2 .card { min-height: 220px; }
 .big-quote { margin-top: 26px; display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; padding: 26px 34px; border-radius: 20px; background: linear-gradient(90deg, rgba(59,139,255,0.16), rgba(59,139,255,0.04)); border: 1px solid rgba(59,139,255,0.3); }
 .big-quote .n { font-size: 74px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; line-height: 1; }
 .big-quote .d { font-size: 26px; line-height: 1.42; color: var(--soft); }
 
-/* ---------- 05 demo flow ---------- */
+/* ---------- 06 demo flow ---------- */
 .demo { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; margin-top: 34px; }
 .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: f; }
 .flow li { counter-increment: f; display: grid; grid-template-columns: 50px 1fr; gap: 16px; align-items: center; padding: 11px 20px; border-radius: 14px; background: rgba(20,20,24,0.88); border: 1px solid var(--line); font-size: 22.5px; line-height: 1.36; color: var(--soft); }
@@ -163,19 +171,6 @@ table.t.cmp td { padding: 12px 18px; }
 .legend { margin-top: 10px; font-size: 18px; color: var(--faint); }
 .summary-line { margin-top: 16px; padding: 14px 22px; border-radius: 14px; background: rgba(59,139,255,0.08); border: 1px solid rgba(59,139,255,0.28); font-size: 21px; line-height: 1.42; color: var(--soft); }
 
-/* ---------- 07 how it works ---------- */
-.pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 40px; position: relative; }
-.stage { position: relative; margin-right: 28px; padding: 24px 24px 22px; border-radius: 18px; background: rgba(20,20,24,0.92); border: 1px solid var(--line); min-height: 336px; }
-.stage:last-child { margin-right: 0; }
-.stage:not(:last-child)::after { content: ""; position: absolute; right: -24px; top: 50%; width: 20px; height: 20px; border-top: 3px solid var(--blue); border-right: 3px solid var(--blue); transform: translateY(-50%) rotate(45deg); }
-.stage .k { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
-.stage h3 { margin: 10px 0 12px; font-size: 28px; line-height: 1.18; font-weight: 750; }
-.stage p { margin: 0; font-size: 21px; line-height: 1.42; color: var(--soft); }
-.stage .mono { display: block; margin-top: 10px; font-size: 17px; line-height: 1.5; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 26px; }
-.grid3 .card p { font-size: 22px; }
-.grid3 .card h3 { font-size: 27px; }
-
 /* ---------- 08 market ---------- */
 .market { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; margin-top: 36px; }
 .who { display: flex; flex-direction: column; gap: 16px; }
@@ -190,22 +185,23 @@ table.t.cmp td { padding: 12px 18px; }
 .tier .row1 { display: flex; align-items: baseline; gap: 18px; }
 .tier .lvl { font-size: 20px; font-weight: 800; letter-spacing: 0.08em; color: #9cc4ff; min-width: 70px; }
 .tier.som .lvl { color: #7fe39b; }
-.tier .big { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; }
+.tier .big { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; flex: none; }
 .tier .what { font-size: 25px; color: var(--soft); }
 .tier .how { margin-top: 8px; font-size: 21px; line-height: 1.42; color: var(--muted); }
 .method { margin-top: 14px; font-size: 18px; line-height: 1.45; color: var(--faint); }
 
 /* ---------- 09 business ---------- */
-.biz { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
-.biz .card { padding: 28px 32px; }
+.biz { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+.biz .card { padding: 22px 32px 24px; }
 .biz .card h3 { font-size: 30px; }
-.biz .card .price { font-size: 52px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin: 2px 0 10px; }
+.biz .card .price { font-size: 52px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin: 0 0 8px; }
 .biz .card .price small { font-size: 24px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
 .biz .card p { font-size: 23px; }
 
 /* ---------- 10 cost ---------- */
 .assume { margin-top: 26px; padding: 20px 28px; border-radius: 16px; background: rgba(20,20,24,0.9); border: 1px solid var(--line); font-size: 22px; line-height: 1.45; color: var(--soft); }
 .assume b { color: var(--text); }
+#s10 h1.title { font-size: 56px; }
 table.cost td:nth-child(n+2), table.cost th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.cost td:nth-last-child(-n+2) { font-size: 27px; font-weight: 800; color: var(--text); }
 table.cost td:last-child { color: #9cc4ff; }
@@ -216,7 +212,7 @@ table.cost tr.worst td:nth-last-child(2) { color: var(--amber); }
 
 /* ---------- 11 dependencies ---------- */
 table.dep { font-size: 20.5px; margin-top: 28px; }
-table.dep td { padding: 13px 16px; }
+table.dep td { padding: 11px 16px; }
 table.dep th { padding: 0 16px 12px; }
 table.dep td:first-child { width: 330px; }
 table.dep td:nth-child(2) { width: 300px; }
@@ -238,14 +234,13 @@ table.dep td:last-child { color: var(--text); }
 .strip .card h3 { font-size: 24px; margin-bottom: 8px; }
 .strip .card p { font-size: 21.5px; }
 
-/* ---------- 13 roadmap ---------- */
-.road { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 30px; margin-top: 30px; }
-.road .col h2 { margin: 0 0 16px; font-size: 24px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
-.road .col.next h2 { color: var(--muted); }
-.ritem { padding: 15px 26px; border-radius: 18px; background: rgba(20,20,24,0.92); border: 1px solid var(--line); margin-bottom: 12px; }
-.ritem h3 { margin: 0 0 6px; font-size: 27px; font-weight: 750; }
-.ritem p { margin: 0; font-size: 21.5px; line-height: 1.42; color: var(--soft); }
-.ritem .built { display: inline-block; margin-left: 10px; padding: 2px 12px; border-radius: 999px; font-size: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(52,199,89,0.16); color: #7fe39b; vertical-align: middle; }
+/* ---------- 13 launch plan in numbers ---------- */
+table.plan { margin-top: 32px; font-size: 22.5px; line-height: 1.4; }
+table.plan td { padding: 18px 18px; }
+table.plan td:first-child { width: 250px; color: #9cc4ff; }
+table.plan td:nth-child(2) { width: 740px; }
+table.plan td:nth-child(3) { width: 380px; color: var(--text); }
+table.plan td:nth-child(3) b { color: #8ff0a8; }
 
 /* ---------- 14 builder ---------- */
 .builder { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 50px; margin-top: 50px; align-items: start; }
@@ -272,10 +267,10 @@ table.dep td:last-child { color: var(--text); }
 
 <!-- 01 ─ Title -->
 <section class="slide s-title" id="s01">
-  <div class="kicker">India Runs on Voice · Scaler × Wispr Flow · Round 2 · Theme: Livelihoods</div>
+  <div class="kicker">India Runs on Voice · Scaler × Wispr Flow · Round 2 · Theme: Livelihoods and small business</div>
   <div class="wordmark"><div class="logo" aria-hidden="true"></div><div class="name">Curzor</div></div>
   <h1>Learn job skills by voice, <span class="blue">in your own language.</span></h1>
-  <p class="sub">Ask out loud in Kannada, Hindi or English. Curzor explains on a whiteboard while it talks, points an arrow at the right button, <b>checks every step you do</b>, catches wrong clicks, and quizzes you by voice.</p>
+  <p class="sub">A voice tutor for <b>young job seekers who think in Kannada or Hindi</b>, on the computer tasks that shops and offices hire for. Ask out loud: Curzor explains on a whiteboard as it talks; in a practice billing app it points at the right button, <b>ticks a step only when you have done it</b> and catches wrong clicks; then it quizzes you by voice.</p>
   <div class="chips">
     <span class="chip"><span class="kn">ಕನ್ನಡ</span><small>Kannada</small></span>
     <span class="chip"><span class="hi">हिन्दी</span><small>Hindi</small></span>
@@ -284,66 +279,79 @@ table.dep td:last-child { color: var(--text); }
     <span class="chip live">తెలుగు<small>Telugu, live tutor</small></span>
   </div>
   <div class="facts">
-    <div class="fact">Skills: <b>billing, spreadsheets, UPI, interviews</b></div>
-    <div class="fact">Starts with <b>docker compose up</b></div>
-    <div class="fact">Teaches with <b>no API keys</b></div>
+    <div class="fact">5 lessons: <b>2 hands-on GST invoices, SUM, safe UPI, interview</b></div>
+    <div class="fact">Try it: <b>curzor-voice.vercel.app</b></div>
+    <div class="fact">Works with no paid AI: <b>₹0 a lesson</b></div>
   </div>
   <div class="foot"><span class="src"><span class="brand">S Arun Sanjay</span> · solo builder · RVCE Bengaluru</span><span class="pg">01 / 15</span></div>
 </section>
 
-<!-- 02 ─ Problem -->
+<!-- 02 ─ At a glance -->
 <section class="slide" id="s02">
-  <div class="kicker">The problem</div>
-  <h1 class="title">Young Indians get stuck on job software: <span class="accent">alone, and in a language that isn't theirs.</span></h1>
+  <div class="kicker">Curzor at a glance</div>
+  <h1 class="title">The whole pitch, <span class="accent">in four answers.</span></h1>
+  <div class="glance">
+    <div class="gl"><div class="num">1</div><div><h3>Problem and solution <span class="see">Slides 3–7</span></h3><p>Young job seekers need computer skills for billing and office jobs, and learn them alone, in a language that isn't theirs. Only <b>1 in 10</b> young Indians can use a basic spreadsheet formula <span class="src-tag">NSS 2020-21</span>, and only <b>1 in 10</b> Indians speaks English <span class="src-tag">Census 2011</span>. <b>Curzor tutors them by voice, in their own language</b>: it explains on a whiteboard, points at the right button and checks every step in a practice billing app, then quizzes them.</p></div></div>
+    <div class="gl"><div class="num">2</div><div><h3>Who it is for, and the addressable market <span class="see">Slides 8–9</span></h3><p><b>Learners:</b> job seekers for billing, accounts, retail and office roles; <b>9.3 crore</b> young Indians are not in a job, education or training (25% of 37 crore aged 15–29) <span class="src-tag">PLFS 2025 × MoSPI 2022</span>. <b>Buyers:</b> computer-training centres and government skilling; government skilling alone trains <b>~34 lakh</b> learners a year <span class="src-tag">derived from PIB, Aug 2025</span>. Our target, a plan: <b>1 lakh</b> paid learners a year by year 3, about <b>₹3 crore a year</b>.</p></div></div>
+    <div class="gl"><div class="num">3</div><div><h3>What it depends on, and the fallback <span class="see">Slides 10–11</span></h3><p><b>Claude</b> (Opus, Sonnet or Haiku 5.5) for live answers; <b>Sarvam AI</b> or <b>ElevenLabs</b> for Indian-language speech; the browser's own voice for free. A lesson costs <b>₹0</b> with no paid AI, or <b>₹7 to ₹18</b> with the live tutor on Haiku or Sonnet, under the ~₹30 a centre would pay (₹74 at worst) <span class="src-tag">our estimate</span>. If a provider gets costly, one setting switches to a cheaper model or provider; even at double today's prices, a Haiku course costs under half its ₹299 price. <b>If every provider stops, the prepared Kannada, Hindi and English lessons still teach.</b></p></div></div>
+    <div class="gl"><div class="num">4</div><div><h3>Launch plan (go-to-market) <span class="see">Slides 12–13</span></h3><p><b>Bengaluru first:</b> walk in to 30 computer-training centres near RVCE; sign 5 for a free Kannada pilot, 100 learners (Dec 2026 – Feb 2027); it passes if 3 of 5 agree to pay. Then <b>50 paying Karnataka centres</b> at ₹299 a learner by Jun 2027, then PMKVY training partners and ITIs (<b>12,838</b> PMKVY 4.0 centres, <b>14,615</b> ITIs <span class="src-tag">PIB, Aug 2025</span>), reaching <b>500 centres and 1 lakh learners a year by 2029</b>. All pilots, prices and targets are plans.</p></div></div>
+  </div>
+  <div class="foot"><span class="src">Try it: <span class="brand">curzor-voice.vercel.app</span> · Code: github.com/Arun-Sanjay/curzor-voice · The source of every number is on slide 15.</span><span class="pg">02 / 15</span></div>
+</section>
+
+<!-- 03 ─ Problem -->
+<section class="slide" id="s03">
+  <div class="kicker">1 · The problem</div>
+  <h1 class="title">Shops and offices hire for software skills. <span class="accent">Young Indians learn them alone, in a language that isn't theirs.</span></h1>
   <div class="two-col">
     <div class="points">
-      <div class="point"><div class="lbl">Who</div><div class="txt">Job seekers aged 15–29 aiming for <b>billing, accounts, retail and office</b> roles. Many are first-generation learners who think in Kannada or Hindi.</div></div>
+      <div class="point"><div class="lbl">Who</div><div class="txt">Job seekers aged 15–29 aiming for <b>billing, accounts, retail and office</b> jobs at shops and small firms. Many are first-generation learners who think in Kannada or Hindi.</div></div>
       <div class="point"><div class="lbl">Where</div><div class="txt">On the real screen: which button, which field, why the tax changed. <b>There is nobody to ask.</b></div></div>
       <div class="point"><div class="lbl">Videos fail</div><div class="txt">English video tutorials are one-way. They <b>can't hear a question</b>, can't see your screen and <b>never notice a wrong click</b>.</div></div>
       <div class="point"><div class="lbl">Classes</div><div class="txt">One trainer, a full room. Learners wait their turn, and practice time at the computer is short.</div></div>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n blue">13.6%</div><div class="d">urban youth (15–29) unemployment in 2025<span class="src-tag">PLFS 2025, MoSPI</span></div></div>
-      <div class="stat"><div class="n">5.0%</div><div class="d">of 15–29 year-olds have had <b>any</b> formal vocational or technical training<span class="src-tag">PLFS 2025, MoSPI</span></div></div>
-      <div class="stat"><div class="n">25%</div><div class="d">of 15–29 year-olds are not in employment, education or training<span class="src-tag">PLFS 2025, MoSPI</span></div></div>
+      <div class="stat"><div class="n blue">10%</div><div class="d">of 15–29 year-olds can use a basic formula in a spreadsheet; <b>5.7% in rural India</b><span class="src-tag">NSS 78th round, 2020-21 (MoSPI)</span></div></div>
       <div class="stat"><div class="n">10.6%</div><div class="d">of Indians speak English as a first, second or third language: <b>about 1 in 10</b><span class="src-tag">Census of India 2011</span></div></div>
-      <div class="stat"><div class="n">41%</div><div class="d">of certified PMKVY short-term trainees were placed in jobs (2015–22)<span class="src-tag">CAG Report No. 20 of 2025</span></div></div>
+      <div class="stat"><div class="n">13.6%</div><div class="d">urban youth (15–29) unemployment in 2025<span class="src-tag">PLFS 2025, MoSPI</span></div></div>
+      <div class="stat"><div class="n">5.0%</div><div class="d">of 15–29 year-olds have had <b>any</b> formal vocational or technical training<span class="src-tag">PLFS 2025, MoSPI</span></div></div>
+      <div class="stat"><div class="n">41%</div><div class="d">of certified trainees in PMKVY short-term courses (the government's main skilling scheme) were placed in jobs, 2015–22<span class="src-tag">CAG Report No. 20 of 2025</span></div></div>
     </div>
   </div>
-  <div class="foot"><span class="src">Sources: MoSPI, PLFS Annual Report 2025 (Jan–Dec 2025) · ORGI, Census of India 2011, bilingualism table C-18 · CAG Report No. 20 of 2025, PMKVY audit. Full links on slide 15.</span><span class="pg">02 / 15</span></div>
+  <div class="foot"><span class="src">Sources: MoSPI, NSS Report No. 589, Multiple Indicator Survey 2020-21 · MoSPI, PLFS 2025 · Census of India 2011, table C-18 · CAG Report No. 20 of 2025. Full links on slide 15.</span><span class="pg">03 / 15</span></div>
 </section>
 
-<!-- 03 ─ Solution -->
-<section class="slide" id="s03">
-  <div class="kicker">The solution</div>
-  <h1 class="title">Curzor is a patient trainer for every learner, <span class="accent">who speaks their language.</span></h1>
+<!-- 04 ─ Solution -->
+<section class="slide" id="s04">
+  <div class="kicker">1 · The solution</div>
+  <h1 class="title">Curzor is a patient one-to-one trainer <span class="accent">that speaks every learner's language.</span></h1>
   <div class="steps5">
     <div class="step5"><div class="num">1</div><div class="w">Ask</div><div class="t">Hold Space and ask out loud, in your own mix: <b>“GST bill hege maadodu?”</b> <span class="roman">(How do I make a GST bill?)</span></div></div>
     <div class="step5"><div class="num">2</div><div class="w">Board</div><div class="t">Curzor explains the idea on a <b>whiteboard that draws itself in step with its voice</b>.</div></div>
-    <div class="step5"><div class="num">3</div><div class="w">Do</div><div class="t">It opens the software and <b>points an arrow at the exact button</b> to press next.</div></div>
-    <div class="step5 ok"><div class="num">4</div><div class="w">Checked</div><div class="t">A step is ticked only when <b>the app's state proves you did it</b>. Wrong clicks are caught and corrected by voice.</div></div>
-    <div class="step5"><div class="num">5</div><div class="w">Quiz</div><div class="t">A spoken quiz. A wrong answer is <b>re-explained from another angle</b>. A skill card records what you can do.</div></div>
+    <div class="step5"><div class="num">3</div><div class="w">Do</div><div class="t">For software skills it opens a practice app and <b>points an arrow at the exact button</b> to press next.</div></div>
+    <div class="step5 ok"><div class="num">4</div><div class="w">Checked</div><div class="t">A step is ticked only when <b>the app's state proves you did it</b>. Wrong clicks get a spoken correction.</div></div>
+    <div class="step5"><div class="num">5</div><div class="w">Quiz</div><div class="t">Spoken quiz: a wrong answer is <b>re-explained from another angle</b>. A skill card shows what you can do.</div></div>
   </div>
-  <div class="note-bar">Each skill is <b>one JSON skill pack</b>: the lesson, practice steps, common mistakes, quiz and FAQ. New skills need no code, and <b>a pack teaches even with no AI key</b>.</div>
-  <div class="foot"><span class="src">Round 2 build: five lessons in Kannada, Hindi and English (GST billing and IGST hands-on in Hisaab; spreadsheet SUM, UPI payments and interview answers on the board). Tamil and Telugu through the live AI tutor.</span><span class="pg">03 / 15</span></div>
+  <div class="note-bar">Each skill is <b>one lesson file, a “skill pack”</b>: the lesson, practice steps, common mistakes, quiz and FAQ. A new skill needs no programming, and <b>a pack still teaches with no paid AI switched on</b>.</div>
+  <div class="foot"><span class="src">Lessons in Kannada, Hindi and English: a GST sales invoice and an inter-state (IGST) invoice, hands-on in Hisaab; adding up a column with SUM, taking a UPI payment safely and answering “Tell me about yourself”, on the board. Tamil and Telugu work through the live AI tutor.</span><span class="pg">04 / 15</span></div>
 </section>
 
-<!-- 04 ─ Why voice -->
-<section class="slide" id="s04">
+<!-- 05 ─ Why voice -->
+<section class="slide" id="s05">
   <div class="kicker">Why voice is essential</div>
-  <h1 class="title">While you learn software, <span class="accent">your voice is the only free channel.</span></h1>
+  <h1 class="title">Hands on the mouse, eyes on the screen: <span class="accent">speaking is the only way left to ask for help.</span></h1>
   <div class="grid2">
-    <div class="card"><h3>Hands and eyes are busy</h3><p>Your hands are on the mouse and keyboard, and your eyes are on the screen. <b>Speaking is the only way left to ask</b>, and you never leave the task.</p></div>
+    <div class="card"><h3>Hands and eyes are busy</h3><p>Typing a question means letting go of the mouse and looking away from the task. <b>Asking out loud, you never leave the task.</b></p></div>
     <div class="card"><h3>“Where is the button?” is a spoken question</h3><p>People ask it out loud, mid-task, in their own words. Typing it in English is exactly the barrier these learners face.</p></div>
     <div class="card"><h3>Your language, exact button names</h3><p>Curzor explains in Kannada or Hindi and says buttons exactly as they appear on screen: <b class="kn">“Sales Invoice ಮೇಲೆ click ಮಾಡಿ”</b> <span class="roman">(Sales Invoice mēle click māḍi: click on Sales Invoice)</span>.</p></div>
-    <div class="card"><h3>Interrupt any time</h3><p>Talk over Curzor and it <b>stops at once</b>, answers, then carries on from where it stopped. Nothing it hadn't said yet is lost.</p></div>
+    <div class="card"><h3>Interrupt any time</h3><p>Hold Space (or the mic) while Curzor is talking: it <b>stops at once</b>, answers, then carries on from where it stopped. Nothing it hadn't said yet is lost.</p></div>
   </div>
-  <div class="big-quote"><div class="n">98%</div><div class="d">of India's internet users, <b>870 million people</b>, used Indic languages online in 2024, and <b>140 million</b> already use voice commands. <span class="src-tag">IAMAI–Kantar, Internet in India 2024</span></div></div>
-  <div class="foot"><span class="src">Source: IAMAI and Kantar, “Internet in India 2024” (ICUBE). Full link on slide 15.</span><span class="pg">04 / 15</span></div>
+  <div class="big-quote"><div class="n">98%</div><div class="d">of India's internet users, <b>870 million people</b>, used Indic languages online in 2024, and <b>140 million</b> already use voice commands. <span class="src-tag">IAMAI–Kantar, Internet in India 2024</span><br><b>Why now:</b> Indian-language speech AI is now cheap enough for one-to-one tutoring: ₹0.49 a minute to hear a learner and ₹3 per 1,000 characters to answer <span class="src-tag">Sarvam</span>, so a live lesson on our planned setup costs <b>₹7 to ₹18</b> <span class="src-tag">our estimate, slide 10</span>.</div></div>
+  <div class="foot"><span class="src">Sources: IAMAI and Kantar, “Internet in India 2024” (ICUBE) · Sarvam AI API pricing. Full links on slide 15.</span><span class="pg">05 / 15</span></div>
 </section>
 
-<!-- 05 ─ Demo flow -->
-<section class="slide" id="s05">
+<!-- 06 ─ Demo flow -->
+<section class="slide" id="s06">
   <div class="kicker">The core flow in the demo</div>
   <h1 class="title">Make a GST sales invoice from zero, <span class="accent">by voice.</span></h1>
   <div class="demo">
@@ -365,7 +373,7 @@ table.dep td:last-child { color: var(--text); }
       <div class="brow"><span class="bx">Price Rs 1,000</span><span class="arr">+</span><span class="bx">GST 18% = Rs 180</span></div>
       <div class="brow"><span class="blabel hl">Same state</span><span class="arr">→</span><span class="bx b">CGST 9% = Rs 90</span><span class="bx g">SGST 9% = Rs 90</span></div>
       <div class="brow"><span class="blabel">Other state</span><span class="arr">→</span><span class="bx o">IGST 18% = Rs 180</span><span class="sticky">Integrated GST:<br>one tax</span></div>
-      <div class="bnote">The labels are the ones the lesson draws, in English like the software; the voice explains them in Kannada. The yellow note was added when the learner asked “IGST andre enu?”.</div>
+      <div class="bnote">The board's example is a ceiling fan at 18% GST; Hisaab bills rice at 5%. Labels are in English like the software; the voice explains them in Kannada. The yellow note was added when the learner asked “IGST andre enu?”.</div>
     </div>
     <div class="checks">
       <div class="ct">Hisaab step list · ticked only by the app's state</div>
@@ -383,12 +391,12 @@ table.dep td:last-child { color: var(--text); }
     </div>
     </div>
   </div>
-  <div class="foot"><span class="src">Hisaab is Curzor's own generic billing app, not a copy of any product; its business, parties and items are fictional.</span><span class="pg">05 / 15</span></div>
+  <div class="foot"><span class="src">Hisaab is Curzor's own generic billing app, not a copy of any product; its business, parties and items are fictional.</span><span class="pg">06 / 15</span></div>
 </section>
 
-<!-- 06 ─ What is new -->
-<section class="slide" id="s06">
-  <div class="kicker">What's new</div>
+<!-- 07 ─ What is different -->
+<section class="slide" id="s07">
+  <div class="kicker">What's different</div>
   <h1 class="title">Others talk. <span class="accent">Curzor teaches, points and checks.</span></h1>
   <table class="t cmp">
     <thead><tr><th style="width:470px">What the learner gets</th><th class="us">Curzor</th><th>Gemini Live</th><th>Copilot Vision</th><th>YouTube tutorials</th><th>Training-centre class</th></tr></thead>
@@ -398,77 +406,58 @@ table.dep td:last-child { color: var(--text); }
       <tr><td>Proves each step was done, from the app's own state</td><td class="us"><span class="yes">Yes</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="part">Partly</span></td></tr>
       <tr><td>Catches a wrong click and corrects it by voice</td><td class="us"><span class="yes">Yes</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="part">Partly</span></td></tr>
       <tr><td>Indian languages, with button names kept as on screen</td><td class="us"><span class="yes">Yes</span></td><td><span class="yes">Yes</span><span class="cell-note">Hindi + 8 languages</span></td><td><span class="part">Partly</span><span class="cell-note">launched US-first</span></td><td><span class="part">Partly</span></td><td><span class="yes">Yes</span></td></tr>
-      <tr><td>Teaches with no AI keys, even on a centre's LAN</td><td class="us"><span class="yes">Yes</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="part">Partly</span><span class="cell-note">saved videos</span></td><td><span class="yes">Yes</span></td></tr>
+      <tr><td>Keeps teaching with no paid AI, even when the centre's internet is down</td><td class="us"><span class="yes">Yes</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="part">Partly</span><span class="cell-note">saved videos</span></td><td><span class="yes">Yes</span></td></tr>
       <tr><td>One-to-one attention for every learner</td><td class="us"><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td></tr>
     </tbody>
   </table>
   <div class="summary-line"><b>In one line:</b> Copilot Vision points but isn't built to check your step; Gemini Live speaks Indian languages but isn't built to point at software buttons; videos are one-way; classes don't scale. <b>Only Curzor teaches the idea, points, proves each step and catches wrong clicks, in the learner's language.</b></div>
   <div class="legend">Yes = built for it · Partly = limited · No = not a stated feature. Gemini Live and Copilot Vision are general assistants; Curzor is built to teach a job skill step by step.</div>
-  <div class="foot"><span class="src">Sources: Google blogs (3 Oct 2024; 20 Aug 2025) · Microsoft Windows blog (12 Jun 2025). Full links on slide 15; checked 30 Nov 2026.</span><span class="pg">06 / 15</span></div>
-</section>
-
-<!-- 07 ─ How it works -->
-<section class="slide" id="s07">
-  <div class="kicker">How it works</div>
-  <h1 class="title">Voice in, a tutor that thinks in markers, <span class="accent">voice and actions out in sync.</span></h1>
-  <div class="pipe">
-    <div class="stage"><div class="k">1 · Voice in</div><h3>Hold Space, speak</h3><p>Audio goes to <b>Sarvam</b> or <b>ElevenLabs Scribe</b> speech-to-text. No key: the browser's own speech recognition.</p></div>
-    <div class="stage"><div class="k">2 · Tutor</div><h3>Claude, with context</h3><p><b>Claude Opus 5.5</b> (or Sonnet / Haiku) gets the question with the language, skill pack, current step, app state and board.</p></div>
-    <div class="stage"><div class="k">3 · Markers</div><h3>Text with actions</h3><p>The reply streams as speech text with markers inside it:<span class="mono">[[point:dash.sales-invoice]]<br>[[canvas:new board …]]<br>[[draw:node gst|GST 18%]]<br>[[lesson:passed]]</span></p></div>
-    <div class="stage"><div class="k">4 · Voice out</div><h3>Spoken in sync</h3><p>Sentence by sentence through <b>Sarvam Bulbul</b>, ElevenLabs or the browser's voice. <b>Each marker runs when the voice reaches it.</b></p></div>
-    <div class="stage"><div class="k">5 · Act and check</div><h3>Board, arrow, tick</h3><p>The board draws, the arrow moves, and the <b>step engine checks Hisaab's state</b> after every click and keystroke.</p></div>
-  </div>
-  <div class="grid3">
-    <div class="card"><h3>Skill packs</h3><p>One JSON file per skill: narrated concept with board markers, practice steps with state checks and common mistakes, spoken quiz, FAQ. <b>They run with no AI at all.</b></p></div>
-    <div class="card"><h3>Reused from Curzor (Mac)</h3><p>The streaming marker parser, automatic board layout (7 layouts, boxes never overlap), voice-timed drawing and the lesson flow, ported from Curzor's engine.</p></div>
-    <div class="card"><h3>New for Round 2</h3><p>Web app, Hisaab practice app, step checker, Indian-language voice layer, tutor API and Docker. <b>One container on port 3000</b>: Node 24 + Fastify, React + Excalidraw.</p></div>
-  </div>
-  <div class="foot"><span class="src">Providers are swappable by setting: CURZOR_MODEL, CURZOR_STT_PROVIDER, CURZOR_TTS_PROVIDER (auto | sarvam | elevenlabs | none). Nothing loads from a CDN at runtime.</span><span class="pg">07 / 15</span></div>
+  <div class="foot"><span class="src">Sources: Google blogs (3 Oct 2024; 20 Aug 2025) · Microsoft Windows blog (12 Jun 2025). Full links on slide 15; checked 30 Nov 2026.</span><span class="pg">07 / 15</span></div>
 </section>
 
 <!-- 08 ─ Who + market -->
 <section class="slide" id="s08">
-  <div class="kicker">Who it's for, and how many</div>
+  <div class="kicker">2 · Who it is for, and the addressable market</div>
   <h1 class="title">Built for learners. <span class="accent">Bought by those who train them.</span></h1>
   <div class="market">
     <div class="who">
       <div class="card"><h3>Learners</h3><p>Job seekers aged 15–29 for billing, accounts, retail and office roles; first-generation and regional-language learners.</p></div>
       <div class="card"><h3>Buyers</h3><p>Computer-training centres, government skilling programmes (PMKVY, ITIs, Jan Shikshan Sansthan) and colleges. The government already funds this: <b>₹8,800 crore</b> Skill India Programme outlay, 2022-23 to 2025-26 <span class="src-tag">PIB, Feb 2025</span></p></div>
-      <div class="card"><h3>Why this first skill</h3><p><b>1.67 crore</b> active GST taxpayers <span class="src-tag">GSTN, 30 Jun 2026</span> and <b>8.7 crore</b> Udyam MSME registrations <span class="src-tag">PIB, Jun 2026</span>: every one of them needs someone who can bill.</p></div>
+      <div class="card"><h3>Why billing first</h3><p><b>1.67 crore</b> active GST taxpayers must bill under GST rules <span class="src-tag">GSTN, 30 Jun 2026</span>, and <b>8.7 crore</b> MSMEs are registered on Udyam <span class="src-tag">PIB, Jun 2026</span>. The ones that hire need staff who can bill.</p></div>
     </div>
     <div class="funnel">
-      <div class="tier tam"><div class="row1"><span class="lvl">TAM</span><span class="big">37 crore</span><span class="what">young Indians aged 15–29</span></div><div class="how">≈ <b>₹11,000 crore</b> if each took one ₹299 skill course. <span class="src-tag">MoSPI, Youth in India 2022 (27.2% of 136 crore, 2021)</span></div></div>
-      <div class="tier sam"><div class="row1"><span class="lvl">SAM</span><span class="big">~34 lakh</span><span class="what">learners a year in government skilling</span></div><div class="how">PMKVY ~16 lakh + ITIs ~13 lakh + JSS ~4 lakh a year → ≈ <b>₹100 crore a year</b> at ₹299. <span class="src-tag">derived from PIB, 4 Aug 2025</span></div></div>
-      <div class="tier som"><div class="row1"><span class="lvl">SOM</span><span class="big">1 lakh</span><span class="what">learner seats a year, by year 3</span></div><div class="how">500 centres × 200 learners, about 2% of the 27,000+ PMKVY 4.0 centres and ITIs → ≈ <b>₹3 crore a year</b>. <span class="src-tag">our target</span></div></div>
-      <div class="method">Method: per-year figures are scheme totals divided by years (PMKVY 1.64 crore trained, Jul 2015 to Jun 2025; ITIs 92.7 lakh enrolled over the 2018–2024 sessions; JSS 31.4 lakh, 2018-19 to Jun 2025). Private centres and colleges are not counted. ₹299 is our proposed seat price.</div>
+      <div class="tier tam"><div class="row1"><span class="lvl">TAM</span><span class="big">9.3 crore</span><span class="what">young Indians not in a job, education or training</span></div><div class="how">Total addressable market: 25% of the 37 crore Indians aged 15–29. ≈ <b>₹2,800 crore</b> if each took one ₹299 course (one-time). <span class="src-tag">PLFS 2025 × MoSPI Youth in India 2022, our estimate</span></div></div>
+      <div class="tier sam"><div class="row1"><span class="lvl">SAM</span><span class="big">~34 lakh</span><span class="what">learners a year in government skilling</span></div><div class="how">PMKVY ~16.4 lakh + ITIs ~13.2 lakh + JSS ~4.3 lakh a year → ≈ <b>₹100 crore a year</b> at ₹299. Interview and UPI-safety lessons suit every trainee. <span class="src-tag">derived from PIB, 4 Aug 2025</span></div></div>
+      <div class="tier som"><div class="row1"><span class="lvl">SOM</span><span class="big">1 lakh</span><span class="what">paid learners a year, by year 3</span></div><div class="how">500 centres × 200 learners, about 2% of the 27,000+ PMKVY 4.0 centres and ITIs → ≈ <b>₹3 crore a year</b>. <span class="src-tag">our target</span></div></div>
+      <div class="method">Method: per-year figures are scheme totals divided by years (PMKVY 1.64 crore trained, Jul 2015 to Jun 2025; ITIs 92.7 lakh enrolled over the 2018–2024 sessions; JSS 31.4 lakh, 2018-19 to Jun 2025). Not counted, so SAM is a floor: private computer-training centres (our first buyers) and colleges. ₹299 is our proposed price per learner.</div>
     </div>
   </div>
-  <div class="foot"><span class="src">Sources: MoSPI Youth in India 2022 · GSTN “9 Years of GST” (30 Jun 2026) · PIB MSME backgrounder (Jun 2026) · PIB, MSDE reply of 4 Aug 2025 · PIB, Cabinet decision of 7 Feb 2025.</span><span class="pg">08 / 15</span></div>
+  <div class="foot"><span class="src">Sources: MoSPI PLFS 2025 · MoSPI Youth in India 2022 · GSTN “9 Years of GST” (30 Jun 2026) · PIB MSME backgrounder (Jun 2026) · PIB, MSDE reply of 4 Aug 2025 · PIB, Cabinet decision of 7 Feb 2025.</span><span class="pg">08 / 15</span></div>
 </section>
 
 <!-- 09 ─ Business model -->
 <section class="slide" id="s09">
-  <div class="kicker">Business model</div>
-  <h1 class="title">Centres and programmes <span class="accent">pay per learner seat.</span></h1>
+  <div class="kicker">Business model (proposed)</div>
+  <h1 class="title">Centres would pay ₹299 a learner; <span class="accent">AI and voice cost ₹70 to ₹180 of it.</span></h1>
   <div class="biz">
-    <div class="card"><span class="tag">Training centres</span><h3>Centre seat</h3><div class="price">₹299 <small>per learner, per skill course (proposed)</small></div><p>About 10 short lessons, the live AI tutor, Indian-language voice and a skill card. AI + voice cost per course, with narration audio cached: <b>~₹70</b> (Haiku 5.5 + Sarvam) to <b>~₹180</b> (Sonnet 5.5 + Sarvam).</p></div>
-    <div class="card"><span class="tag">Government programmes</span><h3>Pay per certified learner</h3><div class="price">&lt; 4% <small>of today's cost per certificate</small></div><p>Paid against the skill card (steps done without help, mistakes caught, quiz score). Public money spent today: <b>~₹8,400</b> per certified PMKVY candidate (₹9,261 crore used for 1.10 crore certified, 2015–22). <span class="src-tag">CAG 2025</span></p></div>
-    <div class="card"><span class="tag">Individuals</span><h3>Free tier</h3><p>Prepared skill packs with the browser's own voice <b>cost us ₹0 to serve</b>, so learners can start free. Live AI questions are capped each month; a low-cost personal plan lifts the cap.</p></div>
-    <div class="card"><span class="tag">Content</span><h3>Skill-pack marketplace</h3><p>Trainers and centres write skill packs (JSON, no code) for billing, Excel, data entry and retail point-of-sale, and <b>earn a revenue share</b> when other centres use them.</p></div>
+    <div class="card"><span class="tag">Training centres</span><h3>Centre course</h3><div class="price">₹299 <small>per learner, per skill course (proposed)</small></div><p>About 10 short lessons, the live AI tutor, Indian-language voice and a skill card. AI + voice cost per course, with narration audio saved: <b>~₹70</b> (Haiku 5.5 + Sarvam) to <b>~₹180</b> (Sonnet 5.5 + Sarvam).</p></div>
+    <div class="card"><span class="tag">Government programmes</span><h3>Paid on results</h3><div class="price">₹299 <small>per certified learner (proposed)</small></div><p>Paid against the skill card (steps done without help, mistakes caught, quiz score). That adds <b>under 4%</b> to the <b>~₹8,400</b> of public money spent per certified PMKVY candidate today (₹9,261 crore for 1.10 crore certified, 2015–22). <span class="src-tag">CAG 2025</span></p></div>
+    <div class="card"><span class="tag">Individuals</span><h3>Free tier</h3><p>Prepared skill packs with the browser's own voice <b>cost us ₹0 in AI and voice fees</b>, so learners can start free. Planned: a monthly cap on live AI questions, lifted by a low-cost personal plan.</p></div>
+    <div class="card"><span class="tag">Content · later</span><h3>Skill-pack marketplace</h3><p>Planned: trainers and centres write skill packs, with no coding, for billing, Excel, data entry and retail point-of-sale, and <b>earn a share</b> when other centres use them.</p></div>
   </div>
-  <div class="bottom-line"><b>Margin per centre seat</b>, before hosting and with narration audio cached: <b>~41%</b> if every lesson runs live on Sonnet 5.5, <b>~77%</b> on Haiku 5.5, and higher as prepared lessons replace live turns. Centre seats run on Sonnet and Haiku; Opus 5.5, our demo default, is kept for the hardest questions.</div>
-  <div class="foot"><span class="src">Sources: CAG Report No. 20 of 2025 (PMKVY, 2015–22). Course cost = 10 lessons × the per-lesson costs on slide 10; ₹299 is a proposed price.</span><span class="pg">09 / 15</span></div>
+  <div class="bottom-line"><b>Margin per learner</b>, before hosting and with narration audio saved: <b>~41%</b> if every lesson runs live on Sonnet 5.5, <b>~77%</b> on Haiku 5.5, and higher as prepared lessons replace live turns. Centre courses would run on Sonnet or Haiku, chosen with one setting; Opus 5.5 is our demo default.</div>
+  <div class="foot"><span class="src">Sources: CAG Report No. 20 of 2025 (PMKVY, 2015–22). Course cost = 10 lessons × the per-lesson costs on slide 10. All prices and tiers on this slide are plans.</span><span class="pg">09 / 15</span></div>
 </section>
 
 <!-- 10 ─ Cost per lesson -->
 <section class="slide" id="s10">
   <div class="kicker">Unit economics</div>
-  <h1 class="title">A 10-minute lesson costs <span class="accent">₹0 to about ₹44.</span></h1>
-  <div class="assume"><b>One GST lesson:</b> prepared narration of ~5,000 characters (no LLM needed) · <b>6 live AI turns</b> (3 learner questions + 3 quiz gradings), each ~8,000 input + ~400 output tokens · ~1,800 characters of live speech · ~2 minutes of learner speech · <b>₹94 = US$1</b>.</div>
+  <h1 class="title">A lesson costs us ₹0 with no paid AI, or ₹7 to ₹18 with the live tutor on Haiku or Sonnet. <span class="accent">A centre would pay about ₹30.</span></h1>
+  <div class="assume"><b>One GST lesson:</b> prepared narration of ~5,000 characters (no AI needed) · <b>6 live AI turns</b> (3 learner questions + 3 quiz gradings), each ~8,000 input + ~400 output tokens · ~1,800 characters of live speech · ~2 minutes of learner speech · <b>₹94 = US$1</b>.</div>
   <table class="t cost">
-    <thead><tr><th>Setup</th><th>Claude</th><th>Speech in</th><th>Voice out</th><th>Per lesson today</th><th>Narration cached</th></tr></thead>
+    <thead><tr><th>Setup</th><th>Claude</th><th>Speech in</th><th>Voice out</th><th>Per lesson today</th><th>Narration saved</th></tr></thead>
     <tbody>
-      <tr class="zero"><td>Keyless: skill pack + the browser's own voice</td><td>not used</td><td>free</td><td>free</td><td>₹0</td><td>₹0</td></tr>
+      <tr class="zero"><td>No paid AI: skill pack + the browser's own voice</td><td>not used</td><td>free</td><td>free</td><td>₹0</td><td>₹0</td></tr>
       <tr><td>Skill pack + Sarvam voice, no live AI</td><td>not used</td><td>₹0.98</td><td>₹15.00</td><td>~₹16</td><td>~₹1</td></tr>
       <tr><td>Live tutor: Claude Haiku 5.5 + Sarvam</td><td>₹0.56</td><td>₹0.98</td><td>₹20.40</td><td>~₹22</td><td>~₹7</td></tr>
       <tr><td>Live tutor: Claude Sonnet 5.5 + Sarvam</td><td>₹11.28</td><td>₹0.98</td><td>₹20.40</td><td>~₹33</td><td>~₹18</td></tr>
@@ -477,7 +466,7 @@ table.dep td:last-child { color: var(--text); }
     </tbody>
   </table>
   <div class="cost-notes">
-    <div><b>Narration cached:</b> the narration is fixed text, so the server keeps each spoken line on disk, once per language and voice, and every later learner hears the saved audio (built; it saves about ₹15 a lesson). The server also puts the tutor persona in Claude's prompt cache. Cost then grows with questions asked, not minutes taught.</div>
+    <div><b>Narration saved:</b> lesson narration is fixed text, so each spoken line is recorded once per language and voice and replayed for every later learner (this saves about ₹15 a lesson). Cost then grows with questions asked, not minutes taught. A centre's ₹299 course is about 10 lessons, so about ₹30 a lesson.</div>
     <div><b>Rates:</b> Claude Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 per million input/output tokens · Sarvam STT ₹0.49/min, Bulbul V3 ₹3 per 1,000 chars · ElevenLabs Scribe Realtime $0.22/hr, v3 $0.08 per 1,000 chars.</div>
   </div>
   <div class="foot"><span class="src">Sources: Anthropic, Sarvam and ElevenLabs API pricing pages · PTI via ThePrint, 19 Nov 2026: ₹93.32 per US$, rounded up to ₹94. Token and character counts are our estimates.</span><span class="pg">10 / 15</span></div>
@@ -485,40 +474,41 @@ table.dep td:last-child { color: var(--text); }
 
 <!-- 11 ─ Dependencies and risks -->
 <section class="slide" id="s11">
-  <div class="kicker">Dependencies and risks</div>
+  <div class="kicker">3 · What it depends on</div>
   <h1 class="title">If a dependency gets costly or stops, <span class="accent">there is a fallback.</span></h1>
+  <div class="assume"><b>How it runs:</b> voice in → speech-to-text → Claude → voice out, with the board and arrow in step. Each provider can be swapped with one setting.</div>
   <table class="t dep">
     <thead><tr><th>Dependency</th><th>Used for</th><th>Cost today</th><th>If it gets costly or stops</th></tr></thead>
     <tbody>
-      <tr><td>Claude (Anthropic): Opus 5.5 default, Sonnet 5.5, Haiku 5.5</td><td>Live answers, quiz grading, drawing any topic on the board</td><td>$4 / $20, $2 / $10, $0.10 / $0.50 per million tokens</td><td>Drop a tier with one setting (CURZOR_MODEL); prompt caching; skill packs teach with no AI; the pack's FAQ and keyword grading answer common questions offline. The model sits behind one interface, so others can be added.</td></tr>
-      <tr><td>Sarvam AI: speech-to-text, Bulbul voices</td><td>Indian-language speech in and out</td><td>₹0.49 a minute; ₹3 per 1,000 characters</td><td>Switch to ElevenLabs or the browser's speech with one setting. Narration is fixed text, so its audio is made once per language and voice, saved on disk and reused, instead of paid for per learner (built).</td></tr>
-      <tr><td>ElevenLabs: Scribe, voices</td><td>Second speech provider</td><td>$0.22 an hour; $0.04–$0.08 per 1,000 characters</td><td>Switch to Sarvam or the browser.</td></tr>
-      <tr><td>Browser speech (Chrome, Edge)</td><td>Keyless voice in and out</td><td>Free</td><td>If a language has no voice, captions are paced on screen instead, and the typed box always works.</td></tr>
-      <tr><td>Excalidraw (MIT), React, Fastify</td><td>Board, interface, server</td><td>Free, open source</td><td>Bundled in the Docker image; nothing loads from a CDN, so there is no outside service to lose.</td></tr>
-      <tr><td>Internet at the centre</td><td>Live AI and cloud voice</td><td>The centre's own</td><td>The server can run on the centre's LAN: board, practice app, step checks, captions and typed answers keep working.</td></tr>
+      <tr><td>Claude (Anthropic): Opus 5.5 default, Sonnet 5.5, Haiku 5.5</td><td>Live answers, quiz grading, drawing any topic on the board</td><td>$4 / $20, $2 / $10, $0.10 / $0.50 per million tokens</td><td><b>Costly:</b> one setting moves to Haiku 5.5, ₹0.56 of AI per lesson (1/40 of Opus). <b>Stops:</b> prepared lessons, step checks, FAQ answers and quizzes marked from answer keys keep teaching in Kannada, Hindi and English; only free-form questions, and Tamil and Telugu, pause until another AI model is plugged in.</td></tr>
+      <tr><td>Sarvam AI: speech-to-text, Bulbul voices</td><td>Indian-language speech in and out</td><td>₹0.49 a minute; ₹3 per 1,000 characters</td><td>Switch to ElevenLabs or the browser's speech with one setting. Narration audio is made once per language and voice, saved and replayed.</td></tr>
+      <tr><td>ElevenLabs: Scribe, voices</td><td>Second speech provider</td><td>$0.22 an hour; $0.04–$0.08 per 1,000 chars</td><td>Switch to Sarvam or the browser.</td></tr>
+      <tr><td>Browser speech (Chrome, Edge)</td><td>Free voice in and out, no account needed</td><td>Free</td><td>If a language has no voice, captions are paced on screen instead, and the typed box always works.</td></tr>
+      <tr><td>Open-source software (Excalidraw, React, Fastify)</td><td>Board, screens, server</td><td>Free</td><td>Shipped inside Curzor, so there is no outside service to lose.</td></tr>
+      <tr><td>Internet and hosting</td><td>Live AI and cloud voice; the public demo on Vercel</td><td>The centre's own; hosting is extra</td><td>Runs on any server or on a computer inside the centre: the board, practice app, step checks, captions and typed answers keep working offline.</td></tr>
     </tbody>
   </table>
-  <div class="bottom-line"><b>Bottom line:</b> if every AI and voice provider stopped tomorrow, Curzor would still teach the whole GST lesson from its skill pack, with the browser's voice or with captions.</div>
+  <div class="bottom-line"><b>Bottom line:</b> if every AI and voice price doubled, a centre course on Haiku 5.5 + Sarvam would cost about ₹140 of the ₹299 price. If every provider stopped, the prepared Kannada, Hindi and English lessons would still teach from the skill pack, with the browser's voice or captions.</div>
   <div class="foot"><span class="src">Sources: Anthropic Claude API pricing · Sarvam API pricing · ElevenLabs API pricing (all checked 30 Nov 2026). Full links on slide 15.</span><span class="pg">11 / 15</span></div>
 </section>
 
 <!-- 12 ─ Go-to-market -->
 <section class="slide" id="s12">
-  <div class="kicker">Go-to-market</div>
+  <div class="kicker">4 · Launch plan (go-to-market)</div>
   <h1 class="title">Bengaluru first, <span class="accent">then skilling centres across India.</span></h1>
   <div class="phases">
     <div class="phase"><div class="when">Dec 2026 – Feb 2027</div><h3>First 100 learners</h3><ul>
-      <li><b>5 Bengaluru computer-training centres × 20 learners</b>: free pilot, Kannada first.</li>
+      <li><b>Walk in to 30 computer-training centres near RVCE</b> with a 5-minute Kannada demo on the owner's own PC; sign 5 for a free pilot, 20 learners each, Kannada first, in return for sharing learners' skill cards.</li>
       <li><b>RVCE community pilot</b>: student volunteers run weekend sessions with first-time learners.</li>
-      <li>Measure steps done without help, mistakes caught, quiz score and time to a first correct invoice.</li>
+      <li><b>Pass mark to go paid</b> (our target): 3 of the 5 centres agree to pay ₹299 a learner for their next batch. We track steps done without help, mistakes caught and time to a first correct invoice.</li>
     </ul></div>
     <div class="phase"><div class="when">Mar – Jun 2027</div><h3>First paying centres</h3><ul>
-      <li><b>50 centres in Karnataka</b> at ₹299 per learner seat, sold with pilot results.</li>
+      <li><b>50 centres in Karnataka</b> at ₹299 a learner, sold with pilot results.</li>
       <li>Local demand: <b>11.2 lakh</b> active GST taxpayers in Karnataka alone. <span class="src-tag">GSTN, Jun 2026</span></li>
-      <li>Add prepared Hindi, Tamil and Telugu packs; centre-owner referrals.</li>
+      <li>Add prepared Tamil and Telugu packs (Kannada, Hindi and English are ready); centre-owner referrals.</li>
     </ul></div>
     <div class="phase"><div class="when">Jul – Dec 2027</div><h3>Skilling programmes</h3><ul>
-      <li>Approach NSDC training partners: <b>12,838</b> PMKVY 4.0 centres and <b>14,615</b> ITIs. <span class="src-tag">PIB, Aug 2025</span></li>
+      <li>Approach <b>PMKVY training partners</b> (<b>12,838</b> PMKVY 4.0 centres; PMKVY is the government's main skilling scheme) and <b>14,615 ITIs</b> (government industrial training institutes). <span class="src-tag">PIB, Aug 2025</span></li>
       <li>Price per certified learner, paid against the skill card.</li>
       <li>Apply to list skill packs on the Skill India Digital Hub.</li>
     </ul></div>
@@ -527,30 +517,24 @@ table.dep td:last-child { color: var(--text); }
     <div class="card"><h3>Content partners</h3><p>GST practitioners and billing and Excel trainers write skill packs and earn a share each time a centre uses them.</p></div>
     <div class="card"><h3>Channels</h3><p>Training-centre owner networks, college placement cells, short Kannada and Hindi demo videos, and local shops that hire billing staff.</p></div>
   </div>
-  <div class="foot"><span class="src">Sources: GSTN “9 Years of GST” (Karnataka: 11,23,466 active taxpayers, 30 Jun 2026) · PIB, MSDE reply of 4 Aug 2025 (training centres). All pilots and targets are plans.</span><span class="pg">12 / 15</span></div>
+  <div class="foot"><span class="src">Sources: GSTN “9 Years of GST” (Karnataka: 11,23,466 active taxpayers, 30 Jun 2026) · PIB, MSDE reply of 4 Aug 2025 (training centres). All pilots, prices and targets are plans.</span><span class="pg">12 / 15</span></div>
 </section>
 
-<!-- 13 ─ Roadmap -->
+<!-- 13 ─ Launch plan in numbers -->
 <section class="slide" id="s13">
-  <div class="kicker">Roadmap</div>
-  <h1 class="title">To the finale on 13 Dec, <span class="accent">and after it.</span></h1>
-  <div class="road">
-    <div class="col">
-      <h2>For the finale · by 13 Dec</h2>
-      <div class="ritem"><h3>Real-software mode <span class="built">overlay already built</span></h3><p>Connect Curzor's Mac desktop overlay, already built in Swift, to the same tutor server. It points at buttons in any app, finding them with Accessibility and on-screen text recognition.</p></div>
-      <div class="ritem"><h3>Pack audio prepared ahead <span class="built">disk cache already built</span></h3><p>Every spoken line is already saved once per language and voice and reused. Next: prepare a new pack's audio before the first learner starts, so even the first run plays instantly.</p></div>
-      <div class="ritem"><h3>Windows companion, first version</h3><p>The same tutor protocol on Windows, for training-centre PCs.</p></div>
-      <div class="ritem"><h3>AI-authored skill packs</h3><p>Claude drafts a skill pack from a centre's syllabus PDF using Curzor's existing prep pipeline; a trainer reviews it before learners see it.</p></div>
-      <div class="ritem"><h3>Centre dashboard</h3><p>Batch progress and where learners struggle, built from their skill cards.</p></div>
-    </div>
-    <div class="col next">
-      <h2>Next · Q1 2027</h2>
-      <div class="ritem"><h3>Low-bandwidth mode</h3><p>Cached narration audio stored on the device too, so a lesson plays over a phone hotspot.</p></div>
-      <div class="ritem"><h3>More hands-on skills</h3><p>A practice spreadsheet app, Hisaab's twin for Excel, so the SUM lesson gets checked steps too; then purchase entries, payment receipts and spoken interview practice.</p></div>
-      <div class="ritem"><h3>Pilot results</h3><p>Publish pilot numbers: steps without help, mistakes caught, quiz scores, time to a first correct invoice.</p></div>
-    </div>
-  </div>
-  <div class="foot"><span class="src">Already in Curzor (Mac): step pointing via Accessibility, then Vision text recognition, then Claude; and a prep pipeline that turns PDFs into lessons.</span><span class="pg">13 / 15</span></div>
+  <div class="kicker">4 · Launch plan in numbers</div>
+  <h1 class="title">From 5 pilot centres <span class="accent">to 500 paying ones.</span></h1>
+  <table class="t plan">
+    <thead><tr><th>When</th><th>How we reach them</th><th>Target</th><th>Move on when</th></tr></thead>
+    <tbody>
+      <tr><td>Dec&nbsp;2026 – Feb&nbsp;2027</td><td>Walk in to 30 computer-training centres near RVCE (south-west Bengaluru) with a 5-minute Kannada demo; sign 5. RVCE volunteers run weekend sessions.</td><td><b>5 centres, 100 learners</b>, free</td><td>7 in 10 learners make a correct GST invoice without help, and 3 of the 5 centres agree to pay</td></tr>
+      <tr><td>Mar – Jun&nbsp;2027</td><td>Send pilot results and a 1-minute Kannada demo video to 300 Karnataka centre owners through owner WhatsApp groups and pilot-centre referrals; plan for 1 in 6 to buy.</td><td><b>50 centres, 2,000 paid learners</b> at ₹299 ≈ ₹6 lakh</td><td>8 in 10 paying centres buy a second batch</td></tr>
+      <tr><td>Jul – Dec&nbsp;2027</td><td>PMKVY training partners and ITIs, Karnataka first; apply to list skill packs on the Skill India Digital Hub.</td><td><b>100 centres, 10,000 paid learners</b> ≈ ₹30 lakh</td><td>One programme agrees to pay per certified learner</td></tr>
+      <tr><td>2028 – 2029</td><td>Beyond Karnataka, in Hindi, Tamil and Telugu; skill packs written by partner trainers; referrals from paying centres.</td><td><b>500 centres, 1 lakh paid learners a year</b> ≈ ₹3 crore (SOM, slide 8)</td><td>–</td></tr>
+    </tbody>
+  </table>
+  <div class="bottom-line"><b>Pilot cost to us:</b> 100 learners × 10 lessons ≈ ₹7,000 of AI and voice on Haiku 5.5 + Sarvam, narration saved (₹29,000 on Opus 5.5), or ₹0 with no paid AI.</div>
+  <div class="foot"><span class="src">Every number on this slide is a plan or a target, not a result. Costs from slide 10.</span><span class="pg">13 / 15</span></div>
 </section>
 
 <!-- 14 ─ Builder -->
@@ -559,16 +543,15 @@ table.dep td:last-child { color: var(--text); }
   <div class="builder">
     <div>
       <div class="who-big">S Arun Sanjay</div>
-      <div class="role">Solo builder<br>CSE, RVCE Bengaluru <span style="white-space:nowrap">(2024–2028)</span><br>Founder, Teron</div>
+      <div class="role">Solo builder<br>CSE, RVCE Bengaluru <span style="white-space:nowrap">(2024–2028)</span></div>
     </div>
     <div class="wins">
-      <div class="win"><div class="h">PromptWars × SST: #1 of 874</div><div class="s">#1 on the leaderboard and #2 overall, with LEXGUARD.</div></div>
+      <div class="win"><div class="h">PromptWars × SST: #1 of 874 on the leaderboard, #2 overall</div><div class="s">With LEXGUARD.</div></div>
       <div class="win"><div class="h">Meta PyTorch OpenEnv: Top 100 of ~20,000</div><div class="s">Among the top 100 of about 20,000 participants.</div></div>
-      <div class="win"><div class="h">Built Curzor, a Mac voice tutor</div><div class="s">Swift app with a Node and Claude engine. Its teaching engine (markers, board layout, voice-timed drawing, lessons) now powers Curzor Voice on the web.</div></div>
-      <div class="win"><div class="h">Code</div><div class="s">github.com/Arun-Sanjay/curzor-voice · runs with one command: docker compose up</div></div>
+      <div class="win"><div class="h">Code and live app</div><div class="s">Code: github.com/Arun-Sanjay/curzor-voice<br>Runs with one command: docker compose up<br>Live app: curzor-voice.vercel.app</div></div>
     </div>
   </div>
-  <div class="foot"><span class="src"><span class="brand">Curzor Voice</span> · India Runs on Voice, Round 2 · Theme: Livelihoods</span><span class="pg">14 / 15</span></div>
+  <div class="foot"><span class="src"><span class="brand">Curzor Voice</span> · India Runs on Voice, Round 2 · Theme: Livelihoods and small business</span><span class="pg">14 / 15</span></div>
 </section>
 
 <!-- 15 ─ Sources -->
@@ -576,7 +559,8 @@ table.dep td:last-child { color: var(--text); }
   <div class="kicker">Sources</div>
   <h1 class="title">Every number in this deck, with its source.</h1>
   <div class="sources">
-    <div class="srcitem"><div class="st"><span>PLFS 2025</span>MoSPI, Periodic Labour Force Survey, Annual Report 2025 (Jan–Dec 2025), press note</div><div class="used">Youth unemployment 9.9%, urban 13.6%; vocational training 5.0%; NEET 25.0% (ages 15–29)</div><div class="u">https://www.mospi.gov.in/uploads/latestReleases/latest_release_1774607827733_3e8964a9-268b-4cc9-ad65-cfc8a9e32f08_Press_note_AR_PLFS_2025_23032025_V2.1_26032026_final.pdf</div></div>
+    <div class="srcitem"><div class="st"><span>NSS 2020-21</span>MoSPI, NSS Report No. 589, Multiple Indicator Survey in India (78th round, 2020-21), Statement 18</div><div class="used">Ages 15–29 able to use basic arithmetic formulae in a spreadsheet: 10.0% (rural 5.7%, urban 20.3%); stated by respondents, not tested</div><div class="u">https://www.mospi.gov.in/sites/default/files/publication_reports/MultipleIndicatorSurveyinIndiaf.pdf</div></div>
+    <div class="srcitem"><div class="st"><span>PLFS 2025</span>MoSPI, Periodic Labour Force Survey, Annual Report 2025 (Jan–Dec 2025), press note</div><div class="used">Youth unemployment 9.9%, urban 13.6%; vocational training 5.0%; NEET 25.0% (ages 15–29), × 37 crore = 9.3 crore (TAM)</div><div class="u">https://www.mospi.gov.in/uploads/latestReleases/latest_release_1774607827733_3e8964a9-268b-4cc9-ad65-cfc8a9e32f08_Press_note_AR_PLFS_2025_23032025_V2.1_26032026_final.pdf</div></div>
     <div class="srcitem"><div class="st"><span>Census 2011</span>ORGI, Census of India 2011, C-18 Population by bilingualism, trilingualism, age and sex</div><div class="used">English as first, second or third language: ~12.9 crore people, 10.6%</div><div class="u">https://censusindia.gov.in/nada/index.php/catalog/43470</div></div>
     <div class="srcitem"><div class="st"><span>CAG 2025</span>CAG Report No. 20 of 2025, Performance Audit of PMKVY (2015–22)</div><div class="used">₹10,194 cr released, ₹9,261 cr utilised, 1.10 cr certified; 41% of 56.14 lakh STT/SP certified placed</div><div class="u">https://cag.gov.in/uploads/download_audit_report/2025/Report-No.-20-of-2025_PA-PMKVY_English-PDF-A-06943abec463479.68516873.pdf</div></div>
     <div class="srcitem"><div class="st"><span>IAMAI–Kantar</span>Internet in India 2024 (ICUBE)</div><div class="used">870 million (98%) used Indic languages online; 140 million voice users</div><div class="u">https://www.iamai.in/sites/default/files/research/Kantar_%20IAMAI%20report_2024_.pdf</div></div>
@@ -593,7 +577,7 @@ table.dep td:last-child { color: var(--text); }
     <div class="srcitem"><div class="st"><span>Google 2025</span>Google blog, 20 Aug 2025: Gemini Live visual guidance on camera</div><div class="u">https://blog.google/products/gemini/gemini-live-updates-august-2025/</div></div>
     <div class="srcitem"><div class="st"><span>Google 2024</span>Google India blog, 3 Oct 2024: Gemini Live in Hindi + 8 Indian languages</div><div class="u">https://blog.google/intl/en-in/company-news/outreach-initiatives/google-for-india-2024-bringing-ai-to-every-indian-across-our-products/</div></div>
   </div>
-  <div class="foot"><span class="src">All links checked on 30 Nov 2026. Estimates (TAM, SAM, SOM, cost per lesson) are ours, with methods shown on slides 8 and 10.</span><span class="pg">15 / 15</span></div>
+  <div class="foot"><span class="src">All links checked on 30 Nov 2026. Estimates (TAM, SAM, SOM, cost per lesson) are ours, with methods on slides 8 and 10; launch targets on slides 12–13 are plans.</span><span class="pg">15 / 15</span></div>
 </section>
 
 </body>
